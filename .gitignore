@@ -1,0 +1,30 @@
+# Build artifacts
+build/
+out/
+*.o
+*.obj
+*.elf
+*.uf2
+*.bin
+*.map
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake-build-*/
+
+# IDE/editor
+.vscode/
+.idea/
+*.code-workspace
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Python (optional helper scripts)
+__pycache__/
+*.pyc

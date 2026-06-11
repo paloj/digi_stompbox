@@ -1,0 +1,13 @@
+#ifndef MODES_H
+#define MODES_H
+
+typedef enum {
+    MODE_KICK = 0,
+    MODE_SNARE,
+    MODE_KICK_SNARE_ALTERNATING,
+    MODE_KICK_AUTOLOOP,
+    MODE_SNARE_AUTOLOOP,
+    MODE_KICK_SNARE_ALTERNATING_AUTOLOOP
+} stomp_mode_t;
+
+#endif // MODES_H
