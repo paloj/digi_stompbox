@@ -29,6 +29,10 @@ Optional:
 - LEDs -> GPIO/PWM
 - Audio out -> chosen DAC/PWM/I2S frontend into output stage
 
+## Pinout and Integration
+
+See [PINOUT_DETAILED.md](PINOUT_DETAILED.md) for a comprehensive pin map, component connections, signal conditioning, and design guidelines.
+
 ## Notes
 
 - Analog mode circuitry exists already and is outside this repo scope.

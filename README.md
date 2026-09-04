@@ -72,6 +72,7 @@ See [docs/LATENCY.md](docs/LATENCY.md) for details.
 - `firmware/` - Pico firmware source and build files
 - `hardware/` - Hardware planning, interface notes, and pin mapping docs
 - `docs/` - Architecture, mode definitions, latency strategy, and roadmap
+- `tools/` - Test generation, latency parsing, and Windows debug GUI
 
 ## Getting Started
 
@@ -79,6 +80,16 @@ See [docs/LATENCY.md](docs/LATENCY.md) for details.
 2. Clone this repository.
 3. Review [firmware/README.md](firmware/README.md).
 4. Implement and tune stomp detection and sample playback modules.
+
+## Windows GUI (Testing and Debug)
+
+Use the desktop GUI during firmware bring-up and latency testing:
+
+1. Install Python dependency: `pip install pyserial`
+2. Launch PowerShell GUI starter: `tools/windows_gui/launch_windows_gui.ps1 -InstallDeps`
+3. Connect to Pico COM port and observe live detector/audio events
+
+Main GUI file: [tools/windows_gui/stompbox_debug_gui.py](tools/windows_gui/stompbox_debug_gui.py)
 
 ## Initial Milestones
 
