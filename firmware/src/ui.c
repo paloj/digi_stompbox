@@ -1,5 +1,8 @@
 #include "ui.h"
 
+#include <stdio.h>
+#include <string.h>
+
 typedef struct {
     const char *const *labels;
     uint8_t item_count;
@@ -37,6 +40,11 @@ static const ui_screen_definition_t g_screen_definitions[] = {
 };
 
 static ui_state_t g_ui_state;
+
+static void ui_copy_text(char *destination, size_t destination_size, const char *source)
+{
+    snprintf(destination, destination_size, "%s", source);
+}
 
 static void ui_open_screen(ui_screen_t screen)
 {
@@ -138,4 +146,45 @@ ui_action_t ui_take_pending_action(void)
     ui_action_t action = g_ui_state.pending_action;
     g_ui_state.pending_action = UI_ACTION_NONE;
     return action;
+}
+
+void ui_build_display_frame(ui_display_frame_t *frame)
+{
+    const ui_screen_definition_t *definition;
+
+    if (!frame) {
+        return;
+    }
+
+    memset(frame, 0, sizeof(*frame));
+    ui_copy_text(frame->title, sizeof(frame->title), ui_get_screen_title());
+
+    if (g_ui_state.screen == UI_SCREEN_PERFORM) {
+        ui_copy_text(frame->rows[0], sizeof(frame->rows[0]), "KICK       120 BPM");
+        ui_copy_text(frame->rows[1], sizeof(frame->rows[1]), "kick.wav");
+        ui_copy_text(frame->rows[2], sizeof(frame->rows[2]), "FSR: ready SD: ready");
+        return;
+    }
+
+    definition = &g_screen_definitions[g_ui_state.screen];
+    frame->selected_row = g_ui_state.selected_item % UI_DISPLAY_ROWS;
+    for (uint8_t row = 0; row < UI_DISPLAY_ROWS; ++row) {
+        uint8_t item = g_ui_state.selected_item + row;
+        if (item < definition->item_count) {
+            ui_copy_text(frame->rows[row], sizeof(frame->rows[row]), definition->labels[item]);
+        }
+    }
+}
+
+void ui_format_mirror_frame(char *buffer, size_t buffer_size)
+{
+    ui_display_frame_t frame;
+
+    if (!buffer || buffer_size == 0) {
+        return;
+    }
+
+    ui_build_display_frame(&frame);
+    snprintf(buffer, buffer_size, "OLED|%s|%u|%s|%s|%s",
+             frame.title, frame.selected_row, frame.rows[0], frame.rows[1], frame.rows[2]);
 }

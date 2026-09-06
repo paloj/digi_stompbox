@@ -1,20 +1,20 @@
 # Digital Stompbox
 
-Digital stompbox firmware and hardware planning project for a busker-friendly foot percussion device based on Raspberry Pi Pico.
+Firmware and hardware prototype for a busker-friendly foot-percussion device based on Raspberry Pi Pico W.
 
 ## Project Goal
 
-Build a durable stompbox that detects taps from piezo sensors and plays low-latency drum samples (kick, snare, and more), with optional tempo auto-looping and a simple OLED-driven UI.
+Build a durable stompbox that detects taps from a conditioned piezo input and plays low-latency drum samples, with tempo auto-looping, pressure gestures, and an OLED-driven user interface.
 
 ## Core Requirements
 
 - Very low playback latency
-- Raspberry Pi Pico as the CPU
-- Piezo-based stomp detection
+- Raspberry Pi Pico W as the CPU
+- Piezo-based stomp detection through an existing analog-conditioning board
 - Multiple play modes
-- Small I2C OLED display (1" to 3")
-- Off / Analog / Digital selector (analog path handled by an existing PCB)
-- Standard audio output jack
+- DIYSER 1.3-inch I2C OLED, rotary encoder, confirm, and back controls
+- Pololu 1.5-inch square force-sensing resistor for pressure and long-press gestures
+- CS4344 I2S DAC path, adapted internally from 3.5 mm to the enclosure's 1/4-inch output jack
 - Portable, busker-oriented workflow
 
 ## Planned Modes
@@ -33,27 +33,29 @@ Autoloop detects tempo from a few user taps, then continues sample playback at t
 ## Hardware Scope
 
 In scope:
-- Raspberry Pi Pico
-- 3x piezo sensors on stomp area
-- Small I2C OLED display
-- Rotary encoder with push
-- Footswitch (start/stop and control)
-- Potentiometer for output level
-- SD card reader for loading samples (and optionally settings)
+
+- Raspberry Pi Pico W
+- Existing analog board and main conditioned piezo input on ADC0
+- Optional second conditioned piezo input on ADC1
+- Pololu FSR pressure input on ADC2
+- DIYSER 1.3-inch I2C OLED, encoder, confirm, and back controls
+- SD card reader for sample packs and future persistent presets
 - SPI flash for fast-access storage
-- Audio output jack
-- Tempo LED and status LEDs
-- USB-C power input
+- CS4344 I2S DAC module and 1/4-inch enclosure output
+- Tempo and status LEDs
+- USB 5 V input
 
 Optional:
+
 - 18650 battery power path
-- Force sensor for long-press detection on stomp surface
 - Gyro sensor as fallback stomp detection (likely not implemented initially)
 
 Out of scope for this repository (already existing):
-- Analog stompbox signal path PCB implementation details
+
+- Raw piezo conditioning circuit design on the existing analog board
 
 No wireless planned at this stage:
+
 - No Bluetooth
 - No Wi-Fi
 
@@ -65,7 +67,7 @@ No wireless planned at this stage:
 - Use fixed-size ring buffers for audio output and event queues
 - Keep UI and storage tasks decoupled from real-time audio path
 
-See [docs/LATENCY.md](docs/LATENCY.md) for details.
+See [docs/LATENCY_MEASUREMENT.md](docs/LATENCY_MEASUREMENT.md) for details.
 
 ## Repository Layout
 
@@ -79,7 +81,8 @@ See [docs/LATENCY.md](docs/LATENCY.md) for details.
 1. Install Raspberry Pi Pico SDK toolchain.
 2. Clone this repository.
 3. Review [firmware/README.md](firmware/README.md).
-4. Implement and tune stomp detection and sample playback modules.
+4. Follow [hardware/README.md](hardware/README.md) for the confirmed prototype wiring.
+5. Build and flash firmware once the Pico SDK/toolchain is installed.
 
 ## Windows GUI (Testing and Debug)
 
@@ -91,14 +94,25 @@ Use the desktop GUI during firmware bring-up and latency testing:
 
 Main GUI file: [tools/windows_gui/stompbox_debug_gui.py](tools/windows_gui/stompbox_debug_gui.py)
 
-## Initial Milestones
+The GUI also includes an OLED emulator: it runs menu navigation without a Pico and can mirror display frames from a connected Pico. See [docs/OLED_EMULATOR.md](docs/OLED_EMULATOR.md).
 
-1. Basic audio output with preloaded kick sample
-2. Reliable tap detection from 3x piezos
-3. Mode engine with kick/snare/alternating logic
-4. Tempo detection and autoloop
-5. OLED menu and encoder navigation
-6. SD sample loading + SPI flash cache strategy
+## Current Status
+
+- Hardware pin map and first-pass PCB component guidance are documented.
+- The firmware has detector, playback, tempo, settings, crossfade, and menu-state foundations.
+- The playback engine supports configurable two-voice crossfades for same-sample and alternating-sample transitions.
+- The Windows debug GUI and OLED emulator work without PlatformIO.
+- Pico SDK build/flash, physical inputs, SD sample loading, CS4344/I2S output, physical OLED rendering, and persistent presets remain to be integrated and validated.
+
+## Next Hardware Milestone
+
+Validate the end-to-end path on the Dupont prototype:
+
+```text
+Stomp surface -> piezo -> existing analog board -> Pico ADC0 -> trigger/sample playback -> audio output
+```
+
+Then measure latency across sample rates and bit depths before designing the main PCB.
 
 ## Contributing
 

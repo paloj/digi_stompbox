@@ -46,6 +46,97 @@ class SerialReader(threading.Thread):
                 self.output_queue.put(line)
 
 
+class OledEmulator:
+    SCREEN_ITEMS = {
+        "Perform": [],
+        "Menu": ["Playback", "Samples", "Crossfade", "Presets", "Inputs", "Output", "Diagnostics", "System"],
+        "Playback": ["Mode", "Tempo", "Autoloop", "Quantize", "Return"],
+        "Samples": ["Sample 1", "Sample 2", "Browse SD", "Test Sample", "Editor (future)", "Return"],
+        "SD Card": ["Refresh Card", "Select File", "Return"],
+        "Crossfade": ["Preset", "Same Sample", "Sample 1 to 2", "Sample 2 to 1", "Return"],
+        "Presets": ["Load", "Save", "Rename", "Return"],
+        "Inputs": ["Main Piezo", "Piezo 2", "Force Sensor", "Calibrate", "Return"],
+        "Output": ["Output Gain", "Mono Mix", "DAC Status", "Return"],
+        "Diagnostics": ["Input Monitor", "Audio Monitor", "Latency Test", "SD Status", "Firmware Info", "Return"],
+        "Sample Test": ["Play Sample 1", "Play Sample 2", "Stop", "Return"],
+        "Sample Editor": ["Not Available", "Return"],
+        "System": ["Display", "Factory Reset", "Firmware Info", "Return"],
+    }
+    MAIN_DESTINATIONS = ["Playback", "Samples", "Crossfade", "Presets", "Inputs", "Output", "Diagnostics", "System"]
+
+    def __init__(self, canvas: tk.Canvas, status_var: tk.StringVar):
+        self.canvas = canvas
+        self.status_var = status_var
+        self.screen = "Perform"
+        self.selected = 0
+        self.mirror_enabled = False
+        self.draw()
+
+    def set_mirror_enabled(self, enabled: bool) -> None:
+        self.mirror_enabled = enabled
+        self.status_var.set("Mirror mode" if enabled else "Simulator mode")
+
+    def move(self, delta: int) -> None:
+        if self.mirror_enabled:
+            return
+        items = self.SCREEN_ITEMS[self.screen]
+        if items:
+            self.selected = (self.selected + delta) % len(items)
+            self.draw()
+
+    def activate(self) -> None:
+        if self.mirror_enabled:
+            return
+        if self.screen == "Perform":
+            self.screen, self.selected = "Menu", 0
+        elif self.screen == "Menu":
+            self.screen, self.selected = self.MAIN_DESTINATIONS[self.selected], 0
+        elif self.SCREEN_ITEMS[self.screen][self.selected] == "Return":
+            self.screen, self.selected = "Menu", 0
+        self.draw()
+
+    def back(self) -> None:
+        if self.mirror_enabled:
+            return
+        self.screen, self.selected = ("Perform", 0) if self.screen == "Menu" else ("Menu", 0)
+        self.draw()
+
+    def consume_mirror_frame(self, line: str) -> bool:
+        if not line.startswith("OLED|"):
+            return False
+        fields = line.split("|", 5)
+        if len(fields) != 6:
+            return True
+        try:
+            selected = int(fields[2])
+        except ValueError:
+            return True
+        self.draw(title=fields[1], rows=fields[3:6], selected=selected)
+        return True
+
+    def draw(self, title: str | None = None, rows: list[str] | None = None, selected: int | None = None) -> None:
+        title = title if title is not None else self.screen
+        if rows is None:
+            if self.screen == "Perform":
+                rows = ["KICK       120 BPM", "kick.wav", "FSR: ready SD: ready"]
+                selected = -1
+            else:
+                items = self.SCREEN_ITEMS[self.screen]
+                rows = items[self.selected:self.selected + 3]
+                rows += [""] * (3 - len(rows))
+                selected = 0
+        selected = -1 if selected is None else selected
+        self.canvas.delete("all")
+        self.canvas.create_rectangle(4, 4, 324, 180, fill="#0e251d", outline="#a8cf70", width=3)
+        self.canvas.create_text(14, 18, text=title[:21], fill="#d8f5a2", anchor="w", font=("Courier New", 13, "bold"))
+        self.canvas.create_line(12, 35, 316, 35, fill="#7faa5a")
+        for index, row in enumerate(rows[:3]):
+            y = 52 + index * 39
+            if index == selected:
+                self.canvas.create_rectangle(12, y - 13, 316, y + 14, fill="#d8f5a2", outline="")
+            self.canvas.create_text(18, y, text=row[:21], fill="#0e251d" if index == selected else "#d8f5a2", anchor="w", font=("Courier New", 11, "bold"))
+
+
 class DebugGui:
     TIMESTAMP_RE = re.compile(r"\[(\d+)\]")
 
@@ -77,6 +168,7 @@ class DebugGui:
 
         self._build_connection_panel()
         self._build_control_panel()
+        self._build_oled_panel()
         self._build_metrics_panel()
         self._build_log_panel()
 
@@ -154,6 +246,29 @@ class DebugGui:
         ttk.Label(frame, text="Custom cmd").grid(row=1, column=4, padx=(12, 4), pady=(10, 2), sticky="w")
         ttk.Entry(frame, textvariable=self.custom_cmd_var, width=24).grid(row=1, column=5, columnspan=2, padx=(0, 8), pady=(10, 2))
         ttk.Button(frame, text="Send", command=self._send_custom_command).grid(row=1, column=7, padx=4, pady=(10, 2))
+
+    def _build_oled_panel(self) -> None:
+        frame = ttk.LabelFrame(self.main, text="OLED Emulator", padding=10)
+        frame.pack(fill=tk.X, pady=(8, 0))
+
+        self.oled_mode_var = tk.BooleanVar(value=False)
+        self.oled_status_var = tk.StringVar(value="Simulator mode")
+
+        self.oled_canvas = tk.Canvas(frame, width=328, height=184, highlightthickness=0, background="#1b1b1b")
+        self.oled_canvas.grid(row=0, column=0, rowspan=2, padx=(0, 14))
+        self.oled_emulator = OledEmulator(self.oled_canvas, self.oled_status_var)
+
+        ttk.Button(frame, text="Up", command=lambda: self.oled_emulator.move(-1)).grid(row=0, column=1, padx=3, pady=2, sticky="ew")
+        ttk.Button(frame, text="Down", command=lambda: self.oled_emulator.move(1)).grid(row=0, column=2, padx=3, pady=2, sticky="ew")
+        ttk.Button(frame, text="Select", command=self.oled_emulator.activate).grid(row=0, column=3, padx=3, pady=2, sticky="ew")
+        ttk.Button(frame, text="Back", command=self.oled_emulator.back).grid(row=0, column=4, padx=3, pady=2, sticky="ew")
+        ttk.Checkbutton(
+            frame,
+            text="Mirror Pico frames",
+            variable=self.oled_mode_var,
+            command=lambda: self.oled_emulator.set_mirror_enabled(self.oled_mode_var.get()),
+        ).grid(row=1, column=1, columnspan=2, padx=3, pady=(8, 2), sticky="w")
+        ttk.Label(frame, textvariable=self.oled_status_var).grid(row=1, column=3, columnspan=2, padx=3, pady=(8, 2), sticky="w")
 
     def _build_metrics_panel(self) -> None:
         frame = ttk.LabelFrame(self.main, text="Live Metrics", padding=10)
@@ -356,6 +471,9 @@ class DebugGui:
             return None
 
     def _parse_event_line(self, line: str) -> None:
+        if self.oled_mode_var.get() and self.oled_emulator.consume_mirror_frame(line):
+            return
+
         ts = self._extract_ts(line)
 
         if "Hit detected" in line and "DETECTOR" in line:

@@ -27,6 +27,8 @@ static const audio_sample_t kick_sample = {
 
 int main(void)
 {
+    char oled_mirror_frame[UI_MIRROR_FRAME_MAX];
+
     // Initialize subsystems
     settings_init();
     audio_playback_init();
@@ -37,6 +39,9 @@ int main(void)
         .debounce_ms = 50,       // Minimum time between hits
     };
     detector_init(&detector_cfg);
+
+    ui_format_mirror_frame(oled_mirror_frame, sizeof(oled_mirror_frame));
+    printf("%s\n", oled_mirror_frame);
 
     printf("=== Digital Stompbox Tap-to-Audio Test ===\n");
     printf("Listening for tap events...\n\n");

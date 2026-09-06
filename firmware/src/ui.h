@@ -2,7 +2,12 @@
 #define UI_H
 
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
+
+#define UI_DISPLAY_ROWS 3
+#define UI_DISPLAY_TEXT_MAX 22
+#define UI_MIRROR_FRAME_MAX 128
 
 typedef enum {
     UI_SCREEN_PERFORM,
@@ -46,11 +51,19 @@ typedef struct {
     ui_action_t pending_action;
 } ui_state_t;
 
+typedef struct {
+    char title[UI_DISPLAY_TEXT_MAX];
+    char rows[UI_DISPLAY_ROWS][UI_DISPLAY_TEXT_MAX];
+    uint8_t selected_row;
+} ui_display_frame_t;
+
 void ui_init(void);
 void ui_handle_input(ui_input_t input);
 const ui_state_t *ui_get_state(void);
 const char *ui_get_screen_title(void);
 const char *ui_get_selected_item_label(void);
 ui_action_t ui_take_pending_action(void);
+void ui_build_display_frame(ui_display_frame_t *frame);
+void ui_format_mirror_frame(char *buffer, size_t buffer_size);
 
 #endif // UI_H
