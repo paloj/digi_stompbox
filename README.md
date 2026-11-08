@@ -1,6 +1,12 @@
 # Digital Stompbox
 
-Firmware and hardware prototype for a busker-friendly foot-percussion device based on Raspberry Pi Pico W.
+Firmware and hardware prototypes for a busker-friendly foot-percussion device.
+
+Current bring-up targets the **WeAct Studio STM32F405 CoreBoard**: see
+[Prototype_2_STM32F405](Prototype_2_STM32F405/README.md) for the standalone
+VS Code + PlatformIO LED/USB Hello World test. `Prototype_1/` preserves the
+earlier ESP32-C3 plan, which was never built. The Pico firmware and the
+Pico-specific requirements below remain as historical design work.
 
 ## Project Goal
 
@@ -71,12 +77,19 @@ See [docs/LATENCY_MEASUREMENT.md](docs/LATENCY_MEASUREMENT.md) for details.
 
 ## Repository Layout
 
+- `Prototype_2_STM32F405/` - Current STM32F405 PlatformIO bring-up test
+- `Prototype_2_STM32F405/diagnostics/` - Separate RAM/CPU/clock/flash-read diagnostics
+- `Prototype_2_STM32F405/audio_latency/` - Alternating kick/snare PCM5102A playback, latency measurement and immediate retrigger live mode
+- `Prototype_1/` - Preserved, unbuilt ESP32-C3 prototype plan
 - `firmware/` - Pico firmware source and build files
 - `hardware/` - Hardware planning, interface notes, and pin mapping docs
 - `docs/` - Architecture, mode definitions, latency strategy, and roadmap
 - `tools/` - Test generation, latency parsing, and Windows debug GUI
 
 ## Getting Started
+
+For the current STM32 prototype, follow [its quick start](Prototype_2_STM32F405/README.md).
+The steps below apply to the earlier Pico implementation.
 
 1. Install Raspberry Pi Pico SDK toolchain.
 2. Clone this repository.

@@ -1,0 +1,26 @@
+(version 1)
+
+# Standard through-via construction only.
+(rule "No microvias or blind/buried vias"
+  (constraint disallow micro_via blind_via buried_via))
+
+# Pads and through vias may traverse L2; do not ban those objects.
+(rule "L2 continuous ground - no routed tracks"
+  (layer "In1.Cu")
+  (constraint disallow track))
+
+(rule "L2 zones must use GND"
+  (layer "In1.Cu")
+  (condition "A.Type == 'Zone' && A.NetName != 'GND'")
+  (constraint disallow zone))
+
+(rule "USB pair length skew"
+  (condition "A.hasNetclass('USB_HS')")
+  (constraint skew (max 0.127mm) (within_diff_pairs)))
+
+# Optional LOCAL BGA escape rule. After placing the MCU, draw a rule area
+# named BGA_ESCAPE around its fanout on the required copper layers, then
+# uncomment this block. Leave the nets in their functional net classes.
+# (rule "Local BGA escape clearance"
+#   (condition "A.intersectsArea('BGA_ESCAPE') && B.intersectsArea('BGA_ESCAPE')")
+#   (constraint clearance (min 0.09mm)))

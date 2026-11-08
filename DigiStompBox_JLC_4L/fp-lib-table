@@ -1,0 +1,17 @@
+(fp_lib_table
+  (version 7)
+  (lib
+    (name "easyeda2kicad")
+    (type "KiCad")
+    (uri "${KIPRJMOD}/libs/easyeda2kicad.pretty")
+    (options "")
+    (descr "Project-local easyeda2kicad footprint library")
+  )
+  (lib
+    (name "PJ-102A")
+    (type "KiCad")
+    (uri "${KIPRJMOD}/libs/PJ-102A.pretty")
+    (options "")
+    (descr "SnapEDA PJ-102A footprint library")
+  )
+)

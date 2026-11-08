@@ -1,0 +1,17 @@
+(sym_lib_table
+  (version 7)
+  (lib
+    (name "easyeda2kicad")
+    (type "KiCad")
+    (uri "${KIPRJMOD}/libs/easyeda2kicad.kicad_sym")
+    (options "")
+    (descr "Project-local easyeda2kicad symbol library")
+  )
+  (lib
+    (name "PJ-102A")
+    (type "KiCad")
+    (uri "${KIPRJMOD}/libs/PJ-102A.kicad_sym")
+    (options "")
+    (descr "SnapEDA PJ-102A symbol library")
+  )
+)

@@ -1,0 +1,110 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "a1054041-372f-4a6f-95fc-9d72b705bac3")
+	(paper "A4")
+	(title_block
+		(title "Digi StompBox - MIMXRT1064DVL6B")
+		(rev "0.1")
+	)
+	(lib_symbols)
+	(sheet
+		(at 15.24 16.51)
+		(size 63.5 33.02)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "2a5b64fe-e4fe-4a4e-ad51-f18bba412fe5")
+		(property "Sheetname" "PWR_IN"
+			(at 15.24 15.7984 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "pwr_in.kicad_sch"
+			(at 15.24 50.1146 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "DigiStompBox_JLC_4L"
+				(path "/a1054041-372f-4a6f-95fc-9d72b705bac3"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 82.55 16.51)
+		(size 69.85 33.02)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "b05c4a0e-ec64-48bd-b32f-b01e25381037")
+		(property "Sheetname" "MCU_ABC"
+			(at 82.55 15.7984 0)
+			(show_name yes)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "mcu_abc.kicad_sch"
+			(at 82.55 50.1146 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "DigiStompBox_JLC_4L"
+				(path "/a1054041-372f-4a6f-95fc-9d72b705bac3"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)
