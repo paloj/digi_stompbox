@@ -1,10 +1,19 @@
 #include <Arduino.h>
 #include "sample.h"
 #include "rom_bootloader.h"
+#include "voice_mixer.h"
+#include "panel_ui.h"
+#include "hit_gate.h"
+#include "settings.h"
+#include "firmware_version.h"
 
 #ifndef AUDIO_START_LIVE
 #define AUDIO_START_LIVE 0
 #endif
+#ifndef PIEZO_RETRIGGER_US
+#define PIEZO_RETRIGGER_US 15000
+#endif
+static_assert(PIEZO_RETRIGGER_US >= 0 && PIEZO_RETRIGGER_US <= 1000000, "Invalid piezo guard interval");
 
 namespace {
 constexpr uint32_t triggerPin = PA1;
@@ -25,22 +34,113 @@ uint32_t latestAdcValue = 2048, previousAdcIndex = 256;
 uint16_t txBuffer[128] = {}; // Two halves, each 32 stereo frames.
 volatile bool ready = false, waiting = false, pending = false, detected = false;
 volatile uint32_t triggerCycles = 0, onsetCycles = 0;
-volatile uint32_t position = audioFrames, dmaErrors = 0, ignored = 0, callbacks = 0;
+volatile uint32_t dmaErrors = 0, ignored = 0, callbacks = 0;
 volatile uint32_t watchdogIrqs = 0;
 volatile uint32_t observedLow = 4095, observedHigh = 0, observedSamples = 0;
 uint32_t adcOverruns = 0;
 uint32_t baseline = 2048, completedAt = 0, successes = 0, timeouts = 0, softwareTests = 0;
 bool softwareTrigger = false;
 volatile bool liveMode = false, modeChanging = true, audioMuted = false;
-volatile uint32_t nextSample = 0, pendingSample = 0, measuredSample = 0;
-uint32_t playingSample = 0;
+volatile PlayPattern playbackPattern = PlayPattern::Alternating;
+volatile Groove selectedGroove = Groove::Rock;
+volatile Cymbal selectedCymbal = Cymbal::Hihat;
+volatile uint8_t crashEvery = 0;
+volatile uint32_t patternPhase = 0, pendingMask = 0, measuredMask = 1;
+uint32_t lastLatencyUs = 0;
+static_assert(audioClipCount == 5, "Expected kick, snare, hihat, ride and crash");
+VoiceMixer mixer(audioPcm, audioLengths, audioClipCount);
+GrooveClock grooveClock;
+ClockSettings clockSettings;
+VolumeSettings volumeSettings;
+RoutingSettings routingSettings;
+DeviceSettings savedSettings, observedSettings;
+bool haveSavedSettings = false, settingsPending = false, settingsError = false;
+uint32_t settingsChangedAt = 0;
+volatile uint32_t audioFrameClock = 0;
+volatile uint32_t activeVoices = 0; // K=1, S=2, HH=4, ride=8, crash=16.
 // SPSC queue: EXTI (or main with IRQs masked) produces, I2S ISR consumes.
 constexpr uint32_t liveQueueSize = 8;
 uint32_t liveQueue[liveQueueSize] = {};
+uint32_t liveTimes[liveQueueSize] = {};
+constexpr uint32_t clockFootEvent = 0x80000000U;
 volatile uint32_t liveWrite = 0, liveRead = 0, liveAccepted = 0, livePlayed = 0, liveOverflow = 0;
 struct SampleStats { uint32_t count = 0, timeouts = 0; float sum = 0, low = 1e9f, high = 0; };
-SampleStats sampleStats[2];
+SampleStats sampleStats[3]; // kick, snare, simultaneous kick+snare.
 bool healthReset = true;
+HitGate hitGate(PIEZO_RETRIGGER_US);
+volatile uint32_t rawEdges = 0, bounceRejected = 0, lastRawUs = 0, minRawGapUs = UINT32_MAX;
+bool haveRawEdge = false;
+struct EdgeRecord { uint32_t us, gap, phase, mask, result; }; // 0=accepted, 1=guard, 2=queue full, 3=software
+constexpr uint32_t traceSize = 16;
+EdgeRecord edgeTrace[traceSize] = {};
+volatile uint32_t traceWrite = 0, traceRead = 0, traceDropped = 0;
+volatile bool traceEnabled = false;
+
+GrooveSettings currentGrooveSettings() { return {selectedGroove, selectedCymbal, crashEvery}; }
+uint32_t currentHitMask(uint32_t phase) {
+    return playbackPattern == PlayPattern::Groove ? grooveMask(currentGrooveSettings(), phase) : patternMask(playbackPattern, phase);
+}
+
+void recordEdge(uint32_t us, uint32_t gap, uint32_t phase, uint32_t mask, uint32_t result) {
+    if (!traceEnabled) return;
+    const uint32_t write = traceWrite;
+    if (write - traceRead >= traceSize) { ++traceDropped; return; }
+    edgeTrace[write % traceSize] = {us, gap, phase, mask, result};
+    __DMB();
+    traceWrite = write + 1;
+}
+
+DeviceSettings captureSettings() {
+    DeviceSettings result;
+    result.pattern = playbackPattern;
+    result.groove = currentGrooveSettings();
+    result.clock = clockSettings;
+    result.panel = panelPreferences();
+    result.volumes = volumeSettings;
+    result.live = liveMode;
+    result.routing = routingSettings;
+    return result;
+}
+void serviceSettings(bool force = false) {
+    static uint32_t lastCheck = 0, lastAttempt = 0;
+    const uint32_t now = millis();
+    if (!force && now - lastCheck < 100) return;
+    lastCheck = now;
+    const auto current = captureSettings();
+    if (!SettingsCodec::equal(current, observedSettings)) {
+        observedSettings = current;
+        settingsChangedAt = now;
+    }
+    settingsPending = !haveSavedSettings || !SettingsCodec::equal(current, savedSettings);
+    if (!settingsPending) { settingsError = false; return; }
+    noInterrupts();
+    const bool quiet = !waiting && !pending && !activeVoices && liveRead == liveWrite &&
+                       !grooveClock.running() && !grooveClock.learning() && !grooveClock.awaitingTempo() &&
+                       (!haveRawEdge || micros() - lastRawUs >= 2000000U);
+    if (!quiet || (!force && (now - settingsChangedAt < 2000 || (settingsError && now - lastAttempt < 5000)))) {
+        interrupts();
+        return;
+    }
+    // Atomically exclude new triggers, then drain the zero-filled DMA halves.
+    modeChanging = true;
+    audioMuted = true;
+    interrupts();
+    delay(3);
+    noInterrupts();
+    const bool ok = settingsSave(current);
+    audioMuted = false;
+    modeChanging = false;
+    interrupts();
+    healthReset = true;
+    lastAttempt = millis();
+    settingsError = !ok;
+    if (ok) {
+        savedSettings = current;
+        haveSavedSettings = true;
+        settingsPending = false;
+        Serial.println("SETTINGS SAVED (64-byte Flash record)");
+    } else Serial.println("SETTINGS SAVE FAILED; settings remain pending, retry when stopped");
+}
 
 bool maintenanceCommand(int command) {
     if (command == '?') {
@@ -59,6 +159,7 @@ bool maintenanceCommand(int command) {
 }
 
 void fatal(const char *message) {
+    panelMessage("AUDIO ERROR",message);
     while (true) {
         if (Serial) Serial.println(message);
         while (Serial.available()) maintenanceCommand(Serial.read());
@@ -81,22 +182,49 @@ void adcFailure(HAL_StatusTypeDef status, unsigned sample) {
     Serial.println(RCC->APB2ENR, HEX);
     fatal("FATAL ADC conversion: send the diagnostic register line");
 }
-void trigger() {
+void requestHit(bool manual) {
     if (modeChanging) { ++ignored; return; }
     if (liveMode) {
+        const uint32_t now = micros();
+        uint32_t gap = 0;
+        if (!manual) {
+            ++rawEdges;
+            if (haveRawEdge) {
+                gap = now - lastRawUs;
+                if (gap < minRawGapUs) minRawGapUs = gap;
+            }
+            lastRawUs = now;
+            haveRawEdge = true;
+            if (!hitGate.allows(now)) {
+                ++bounceRejected;
+                recordEdge(now, gap, patternPhase, 0, 1);
+                return;
+            }
+        }
         const uint32_t write = liveWrite;
-        if (write - liveRead >= liveQueueSize) { ++liveOverflow; return; }
-        liveQueue[write % liveQueueSize] = nextSample;
-        nextSample ^= 1;
+        if (write - liveRead >= liveQueueSize) {
+            ++liveOverflow;
+            recordEdge(now, gap, patternPhase, 0, 2);
+            return;
+        }
+        const uint32_t phase = patternPhase;
+        const uint32_t mask = playbackPattern == PlayPattern::Groove ? clockFootEvent : currentHitMask(phase);
+        liveTimes[write % liveQueueSize] = audioFrameClock;
+        liveQueue[write % liveQueueSize] = mask;
+        if (playbackPattern != PlayPattern::Groove) patternPhase = phase + 1;
+        if (!manual) hitGate.accepted(now);
         __DMB();
         liveWrite = write + 1;
         ++liveAccepted;
+        recordEdge(now, gap, phase, mask == clockFootEvent ? 0 : mask, manual ? 3 : 0);
         return;
     }
     if (!ready || waiting) { ++ignored; return; }
     ready = false;
-    measuredSample = pendingSample = nextSample;
-    nextSample ^= 1;
+    const uint32_t mask = currentHitMask(patternPhase);
+    if (mask == 0 || mask > 3) { ++ignored; ready = true; return; }
+    ++patternPhase;
+    measuredMask = pendingMask = mask;
     triggerCycles = DWT->CYCCNT;
     observedLow = 4095; observedHigh = 0; observedSamples = 0;
     detected = false;
@@ -105,29 +233,43 @@ void trigger() {
     __HAL_ADC_ENABLE_IT(&adc, ADC_IT_AWD);
     pending = true;
 }
+void trigger() { requestHit(false); }
 void fill(unsigned offset) {
     ++callbacks;
     if (audioMuted) {
+        audioFrameClock += 32;
         for (unsigned i = 0; i < 64; ++i) txBuffer[offset + i] = 0;
         return;
     }
     if (liveMode && liveRead != liveWrite) {
         const uint32_t read = liveRead;
         __DMB();
-        playingSample = liveQueue[read % liveQueueSize];
+        const uint32_t mask = liveQueue[read % liveQueueSize];
+        const uint32_t eventTime = liveTimes[read % liveQueueSize];
         __DMB();
         liveRead = read + 1;
-        position = 0;
-        ++livePlayed;
+        if (mask == clockFootEvent) grooveClock.foot(eventTime);
+        else { mixer.startMask(mask); ++livePlayed; }
     } else if (pending) {
-        playingSample = pendingSample;
-        position = 0; pending = false;
+        mixer.startMask(pendingMask);
+        pending = false;
     }
     for (unsigned frame = 0; frame < 32; ++frame) {
-        const uint16_t value = position < audioFrames ? static_cast<uint16_t>(audioClips[playingSample].pcm[position++]) : 0;
-        txBuffer[offset + frame * 2] = value;
-        txBuffer[offset + frame * 2 + 1] = value;
+        if (liveMode && playbackPattern == PlayPattern::Groove) {
+            if (grooveClock.tick(audioFrameClock)) {
+                mixer.startMask(currentHitMask(grooveClock.phase() - 1));
+                ++livePlayed;
+            }
+            if (grooveClock.takeCountHit()) mixer.startCount(); // Hihat count-in, independent of groove cymbal.
+            if (grooveClock.takeStopCrash()) mixer.start(4);
+            patternPhase = grooveClock.phase();
+        }
+        ++audioFrameClock;
+        const auto value = mixer.nextStereo();
+        txBuffer[offset + frame * 2] = static_cast<uint16_t>(value.left);
+        txBuffer[offset + frame * 2 + 1] = static_cast<uint16_t>(value.right);
     }
+    activeVoices = mixer.activeMask();
 }
 void initAudio() {
     RCC_PeriphCLKInitTypeDef clock = {};
@@ -287,9 +429,8 @@ void captureLevel(const char *label) {
             if (maintenanceCommand(command)) continue;
             if (command == 'd') captureLevel("IDLE");
             if (command == 't') {
-                pendingSample = nextSample;
-                nextSample ^= 1;
-                Serial.print("DIAGNOSTIC sample="); Serial.println(audioClips[pendingSample].name);
+                pendingMask = currentHitMask(patternPhase++);
+                Serial.print("DIAGNOSTIC sample="); Serial.println(voiceMaskName(pendingMask));
                 pending = true;
                 delay(50);
                 captureLevel("TONE");
@@ -368,11 +509,21 @@ void calibrate() {
 void selectMode(bool playLive) {
     noInterrupts();
     modeChanging = true;
+    if (!playLive && playbackPattern == PlayPattern::Groove) playbackPattern = PlayPattern::Alternating;
     ready = waiting = pending = detected = false;
     audioMuted = true;
-    position = audioFrames;
+    mixer.stop();
+    activeVoices = 0;
     liveRead = liveWrite = 0;
-    nextSample = 0;
+    hitGate.reset();
+    haveRawEdge = false;
+    rawEdges = bounceRejected = lastRawUs = 0;
+    minRawGapUs = UINT32_MAX;
+    traceWrite = traceRead = traceDropped = 0;
+    patternPhase = 0;
+    const auto def = grooveDefinition(selectedGroove);
+    const uint8_t quarters = selectedGroove == Groove::Ballad68 || selectedGroove == Groove::Waltz34 ? 3 : 4;
+    grooveClock.configure(clockSettings, def.steps, quarters);
     interrupts();
     if (adc.Instance) {
         __HAL_ADC_DISABLE_IT(&adc, ADC_IT_AWD | ADC_IT_OVR);
@@ -391,6 +542,7 @@ void selectMode(bool playLive) {
     ignored = liveAccepted = livePlayed = liveOverflow = 0;
     for (auto &stats : sampleStats) stats = SampleStats{};
     softwareTrigger = false;
+    lastLatencyUs = 0;
     liveMode = playLive;
     if (!playLive) {
         // Quiet output while measuring the bias. Mode transitions may pause;
@@ -406,10 +558,100 @@ void selectMode(bool playLive) {
     ready = true;
     modeChanging = false;
     interrupts();
-    Serial.println(playLive ? "MODE=LIVE: alternating kick/snare, retrigger enabled, ADC measurement OFF" :
+    Serial.println(playLive ? "MODE=LIVE: five voices; foot transport + audio frame clock; ADC OFF" :
                               "MODE=LATENCY: alternating kick/snare, separate statistics, wait for READY");
-    Serial.println("Keys: p=live, m=latency, t=hit, d=diagnostics, b=ROM DFU, ?=device identity");
-    Serial.println("READY next=kick1.wav");
+    Serial.println("Mixer: 5 independent voices / 5, per-channel stereo routing (-13.98 dB per voice)");
+    Serial.print("LIVE piezo retrigger guard_us="); Serial.println(PIEZO_RETRIGGER_US);
+    Serial.println("Keys: p=live, m=latency, 1..5=pattern, g=groove, f=foot mode, n=foot rate, +/-=BPM, t=hit, T=tap tempo, z=tempo reset, e=trace, d=diagnostics, b=DFU, ?=identity");
+    Serial.print("FOOT mode="); Serial.print(footModeName(clockSettings.mode));
+    Serial.print(" rate="); Serial.print(footRateName(clockSettings.rate));
+    Serial.print(" bpm="); Serial.println(clockSettings.bpm);
+    Serial.print("PATTERN="); Serial.println(patternName(playbackPattern));
+    if (playbackPattern == PlayPattern::Groove) {
+        const auto settings = currentGrooveSettings();
+        Serial.print("GROOVE="); Serial.print(grooveDefinition(settings.groove).name);
+        Serial.print(" cymbal="); Serial.print(settings.cymbal == Cymbal::Hihat ? "hihat" : "ride");
+        Serial.print(" crash_every="); Serial.println(settings.crashEvery);
+    }
+    Serial.print("READY next="); Serial.println(voiceMaskName(currentHitMask(patternPhase)));
+}
+void applyPlayPattern(PlayPattern selected) {
+    if (selected >= PlayPattern::Count) return;
+    noInterrupts();
+    modeChanging = true;
+    playbackPattern = selected;
+    interrupts();
+    selectMode(selected == PlayPattern::Groove || liveMode); // Groove playback is externally clocked LIVE only.
+}
+void applyGrooveAction(const PanelAction &action) {
+    noInterrupts();
+    modeChanging = true;
+    if (action.type == PanelActionType::ApplyGroove && action.groove.groove < Groove::Count) {
+        selectedGroove = action.groove.groove;
+        playbackPattern = PlayPattern::Groove;
+    }
+    if (action.type == PanelActionType::ApplyCymbal) selectedCymbal = action.groove.cymbal;
+    if (action.type == PanelActionType::ApplyCrash && validCrashInterval(action.groove.crashEvery))
+        crashEvery = action.groove.crashEvery;
+    interrupts();
+    selectMode(playbackPattern == PlayPattern::Groove || liveMode);
+}
+void applyClockAction(const PanelAction &action) {
+    if (action.type == PanelActionType::HomeTempoReset) {
+        noInterrupts();
+        const bool toggled = grooveClock.toggleNextCount();
+        const bool enabled = grooveClock.nextCountEnabled();
+        if (toggled) {
+            liveRead = liveWrite = 0;
+            hitGate.reset();
+            mixer.stop();
+            activeVoices = patternPhase = 0;
+        }
+        interrupts();
+        if (toggled) {
+            Serial.print("NEXT START COUNT-IN "); Serial.println(enabled ? "ON" : "OFF");
+            return;
+        }
+    }
+    if (action.type == PanelActionType::ResetTempo || action.type == PanelActionType::HomeTempoReset) {
+        selectMode(liveMode);
+        noInterrupts();
+        grooveClock.resetTempo();
+        liveRead = liveWrite = 0;
+        hitGate.reset();
+        interrupts();
+        Serial.println("TEMPO RESET: count physical taps; final two taps set tempo, then bar one");
+        return;
+    }
+    if (action.type == PanelActionType::FinishTap) {
+        noInterrupts();
+        clockSettings.bpm = grooveClock.bpm();
+        grooveClock.finishTap();
+        liveRead = liveWrite = 0;
+        hitGate.reset();
+        interrupts();
+        Serial.print("TAP TEMPO saved BPM="); Serial.println(clockSettings.bpm);
+        return;
+    }
+    if (action.type == PanelActionType::ApplyFootMode && action.clock.mode < FootMode::Count)
+        clockSettings.mode = action.clock.mode;
+    if (action.type == PanelActionType::ApplyFootRate && action.clock.rate < FootRate::Count)
+        clockSettings.rate = action.clock.rate;
+    if (action.type == PanelActionType::ApplyBpm && action.clock.bpm >= 20 && action.clock.bpm <= 300)
+        clockSettings.bpm = action.clock.bpm;
+    if (action.type == PanelActionType::ApplyStopCrash) clockSettings.crashOnStop = action.clock.crashOnStop;
+    if (action.type == PanelActionType::ApplyStopDelay && action.clock.stopDelaySeconds >= 1 && action.clock.stopDelaySeconds <= 10)
+        clockSettings.stopDelaySeconds = action.clock.stopDelaySeconds;
+    if (action.type == PanelActionType::ApplyStartCounter) clockSettings.startCounter = action.clock.startCounter;
+    if (action.type == PanelActionType::ApplyCountBeats && action.clock.countBeats >= 1 && action.clock.countBeats <= 16)
+        clockSettings.countBeats = action.clock.countBeats;
+    applyPlayPattern(PlayPattern::Groove);
+    if (action.type == PanelActionType::BeginTap) {
+        noInterrupts();
+        grooveClock.beginTap();
+        interrupts();
+        Serial.println("TAP TEMPO: tap quarter notes on piezo (or t); confirm on panel / T to finish");
+    }
 }
 }
 
@@ -439,12 +681,30 @@ extern "C" void ADC_IRQHandler() {
 }
 
 void setup() {
+    DeviceSettings initial;
+    initial.live = AUDIO_START_LIVE != 0;
+    haveSavedSettings = settingsLoad(initial);
+    savedSettings = observedSettings = initial;
+    settingsPending = !haveSavedSettings;
+    playbackPattern = initial.pattern;
+    selectedGroove = initial.groove.groove; selectedCymbal = initial.groove.cymbal;
+    crashEvery = initial.groove.crashEvery;
+    clockSettings = initial.clock;
+    volumeSettings = initial.volumes;
+    routingSettings = initial.routing;
+    mixer.setRouting(routingSettings, true);
+    mixer.setVolumes(volumeSettings, true);
+    panelConfigure(initial.panel);
+    const bool bootLive = initial.live;
     Serial.begin(115200);
-    if (!AUDIO_START_LIVE) while (!Serial) delay(10);
-    Serial.println("WeAct audio latency v12 (USB-command ROM DFU): PCM5102A, ADC A0, DO A1");
+    panelBegin(); // Display power-up/retries and boot screen precede USB/ADC/audio waits.
+#if !defined(PANEL_ENABLED) || !PANEL_ENABLED
+    if (!bootLive) while (!Serial) delay(10);
+#endif
+    Serial.println("WeAct audio latency " STOMPBOX_FIRMWARE_VERSION " (mono/stereo + pan + info): PCM5102A, ADC A0, DO A1");
     for (const auto &clip : audioClips) {
         Serial.print("Sample: "); Serial.print(clip.name);
-        Serial.print(" frames="); Serial.print(audioFrames);
+        Serial.print(" frames="); Serial.print(clip.frames);
         Serial.print(" rate=48000 gain="); Serial.println(clip.gain, 6);
         Serial.print("Source SHA256: "); Serial.println(clip.hash);
     }
@@ -455,11 +715,12 @@ void setup() {
     Serial.print(" expected_idle="); Serial.print(activeLow ? "HIGH" : "LOW");
     Serial.print(" current="); Serial.println(digitalRead(triggerPin) == HIGH ? "HIGH" : "LOW");
     initAudio();
-    if (!AUDIO_START_LIVE) delay(1500); // Initial bias settling.
+    if (!bootLive) delay(1500); // Initial bias settling.
     Serial.print("I2SPR=0x"); Serial.println(SPI2->I2SPR, HEX);
     attachInterrupt(digitalPinToInterrupt(triggerPin), trigger, triggerEdge);
     HAL_NVIC_SetPriority(EXTI1_IRQn, 1, 0);
-    selectMode(AUDIO_START_LIVE != 0);
+    Serial.println(haveSavedSettings ? "SETTINGS RESTORED" : "SETTINGS DEFAULTS (no valid saved record)");
+    selectMode(bootLive);
 }
 
 void loop() {
@@ -470,10 +731,47 @@ void loop() {
         maintenanceCommand(command);
         if (command == 'p') selectMode(true);
         if (command == 'm') selectMode(false);
+        if (command >= '1' && command <= '5') applyPlayPattern(static_cast<PlayPattern>(command - '1'));
+        if (command == 'g') applyPlayPattern(PlayPattern::Groove);
+        if (command == 'f' || command == 'n' || command == '+' || command == '-') {
+            PanelAction action;
+            noInterrupts();
+            clockSettings.bpm = grooveClock.bpm();
+            interrupts();
+            action.clock = clockSettings;
+            if (command == 'f') {
+                action.type = PanelActionType::ApplyFootMode;
+                action.clock.mode = static_cast<FootMode>((static_cast<unsigned>(clockSettings.mode) + 1) % static_cast<unsigned>(FootMode::Count));
+            } else if (command == 'n') {
+                action.type = PanelActionType::ApplyFootRate;
+                action.clock.rate = static_cast<FootRate>((static_cast<unsigned>(clockSettings.rate) + 1) % static_cast<unsigned>(FootRate::Count));
+            } else {
+                action.type = PanelActionType::ApplyBpm;
+                if (command == '+' && action.clock.bpm < 300) ++action.clock.bpm;
+                if (command == '-' && action.clock.bpm > 20) --action.clock.bpm;
+            }
+            applyClockAction(action);
+        }
+        if (command == 'z') { PanelAction a; a.type = PanelActionType::ResetTempo; applyClockAction(a); }
+        if (command == 'T') {
+            PanelAction action;
+            noInterrupts();
+            const bool learning = grooveClock.learning();
+            interrupts();
+            action.type = learning ? PanelActionType::FinishTap : PanelActionType::BeginTap;
+            applyClockAction(action);
+        }
+        if (command == 'e') {
+            noInterrupts();
+            traceEnabled = !traceEnabled;
+            traceRead = traceWrite = traceDropped = 0;
+            interrupts();
+            Serial.print("EDGE TRACE "); Serial.println(traceEnabled ? "ON" : "OFF");
+        }
         if (command == 'd' && !liveMode && ready) feedbackDiagnostics();
         if (command == 't') {
             noInterrupts();
-            if (ready) { softwareTrigger = !liveMode; trigger(); }
+            if (ready) { softwareTrigger = !liveMode; requestHit(true); }
             interrupts();
         }
     }
@@ -485,15 +783,16 @@ void loop() {
         waiting = false;
         completedAt = millis();
         Serial.print(softwareTrigger ? "SOFTWARE " : "PIEZO ");
-        Serial.print("sample="); Serial.print(audioClips[measuredSample].name); Serial.print(' ');
+        Serial.print("sample="); Serial.print(voiceMaskName(measuredMask)); Serial.print(' ');
         const bool manual = softwareTrigger;
         softwareTrigger = false;
         if (found) {
             const float us = elapsed / float(cyclesPerUs);
+            lastLatencyUs = static_cast<uint32_t>(us);
             Serial.print("threshold_latency_us="); Serial.print(us, 2);
             if (!manual) {
                 ++successes;
-                auto &stats = sampleStats[measuredSample];
+                auto &stats = sampleStats[measuredMask - 1];
                 ++stats.count; stats.sum += us;
                 stats.low = min(stats.low, us); stats.high = max(stats.high, us);
                 Serial.print(" piezo_count="); Serial.print(successes);
@@ -505,7 +804,7 @@ void loop() {
             Serial.println();
         } else {
             ++timeouts; Serial.println("TIMEOUT: no ADC onset within 100 ms");
-            ++sampleStats[measuredSample].timeouts;
+            ++sampleStats[measuredMask - 1].timeouts;
             Serial.print("ADC observed samples/min/max: "); Serial.print(observedSamples);
             Serial.print('/'); Serial.print(observedLow); Serial.print('/'); Serial.println(observedHigh);
             Serial.print("ADC window low/high: "); Serial.print(ADC1->LTR);
@@ -519,7 +818,7 @@ void loop() {
         }
         Serial.print("timeouts/dma_errors/ignored_edges: "); Serial.print(timeouts);
         Serial.print('/'); Serial.print(dmaErrors); Serial.print('/'); Serial.println(ignored);
-        Serial.print("sample_timeouts="); Serial.println(sampleStats[measuredSample].timeouts);
+        Serial.print("sample_timeouts="); Serial.println(sampleStats[measuredMask - 1].timeouts);
     }
     if (!liveMode && !ready && !waiting && millis() - completedAt >= 3000) {
         // Require return to quiet bias; never arm on an ongoing waveform.
@@ -527,10 +826,10 @@ void loop() {
         const bool doHigh = digitalRead(triggerPin) == HIGH;
         const bool triggerIdle = doHigh == activeLow;
         const bool feedbackQuiet = value > baseline - 40 && value < baseline + 40;
-        const bool audioDone = position >= audioFrames && !pending;
+        const bool audioDone = activeVoices == 0 && !pending;
         if (triggerIdle && feedbackQuiet && audioDone) {
             ready = true;
-            Serial.print("READY next="); Serial.println(audioClips[nextSample].name);
+            Serial.print("READY next="); Serial.println(voiceMaskName(currentHitMask(patternPhase)));
         } else {
             static uint32_t lastRearmReport = 0;
             if (millis() - lastRearmReport >= 1000) {
@@ -569,11 +868,84 @@ void loop() {
         previousCallbacks = callbacks;
         previousAdcBlocks = adcDmaBlocks;
     }
-    static uint32_t lastLiveReport = 0, reportedLiveHits = 0;
-    if (liveMode && Serial && millis() - lastLiveReport >= 1000 && livePlayed != reportedLiveHits) {
+    static uint32_t lastLiveReport = 0, reportedLiveHits = 0, reportedRejected = 0;
+    if (liveMode && Serial && millis() - lastLiveReport >= 1000 &&
+        (livePlayed != reportedLiveHits || bounceRejected != reportedRejected)) {
         lastLiveReport = millis(); reportedLiveHits = livePlayed;
+        reportedRejected = bounceRejected;
         Serial.print("LIVE accepted/started/queue_overflow: "); Serial.print(liveAccepted);
         Serial.print('/'); Serial.print(livePlayed); Serial.print('/'); Serial.print(liveOverflow);
-        Serial.print(" next="); Serial.println(audioClips[nextSample].name);
+        Serial.print(" active_voice_mask="); Serial.print(activeVoices);
+        Serial.print(" next="); Serial.println(voiceMaskName(currentHitMask(patternPhase)));
+        Serial.print("PIEZO raw/retrigger_rejected: "); Serial.print(rawEdges);
+        Serial.print('/'); Serial.print(bounceRejected);
+        Serial.print(" min_raw_gap_us="); Serial.print(minRawGapUs == UINT32_MAX ? 0 : minRawGapUs);
+        Serial.print(" trace_dropped="); Serial.println(traceDropped);
     }
+    if (traceEnabled && Serial && traceRead != traceWrite) {
+        const uint32_t read = traceRead;
+        __DMB();
+        const EdgeRecord event = edgeTrace[read % traceSize];
+        __DMB();
+        traceRead = read + 1;
+        Serial.print("EDGE us="); Serial.print(event.us);
+        Serial.print(" gap_us="); Serial.print(event.gap);
+        Serial.print(" result="); Serial.print(event.result == 1 ? "GUARD" : event.result == 2 ? "QUEUE_FULL" : event.result == 3 ? "SOFTWARE" : "ACCEPT");
+        Serial.print(" phase="); Serial.print(event.phase);
+        Serial.print(" voices="); Serial.println(voiceMaskName(event.mask));
+    }
+    // Do not start a display transfer while an onset measurement waits.
+    // Encoder edge capture remains interrupt driven, including during I2C.
+    if (!waiting) {
+        noInterrupts();
+        clockSettings.bpm = grooveClock.bpm();
+        const bool clockRunning = grooveClock.running(), clockArmed = grooveClock.stopArmed(audioFrameClock);
+        const bool clockLearning = grooveClock.learning();
+        const bool awaitingTempo = grooveClock.awaitingTempo();
+        const bool counting = grooveClock.counting();
+        const uint8_t countPosition = grooveClock.countPosition();
+        const bool nextCountEnabled = grooveClock.nextCountEnabled();
+        const uint32_t tapIntervals = grooveClock.intervals();
+        const bool beatOn = liveMode && playbackPattern == PlayPattern::Groove && grooveClock.beatOn(audioFrameClock);
+        const uint32_t phase = patternPhase;
+        interrupts();
+        const PanelStatus status{playbackPattern, liveMode, ready, activeVoices,
+                                 liveMode ? liveAccepted : successes, liveOverflow,
+                                 currentHitMask(patternPhase), lastLatencyUs, currentGrooveSettings(), phase,
+                                 clockSettings, clockRunning, clockArmed, clockLearning, tapIntervals, beatOn, awaitingTempo, counting, countPosition, nextCountEnabled,
+                                 volumeSettings, settingsPending, settingsError, routingSettings};
+        const PanelAction action = panelPoll(status, true);
+        if (action.type == PanelActionType::ApplyVolume && action.volumeChannel < 7 && action.volumePercent <= 100) {
+            volumeSettings.percent[action.volumeChannel] = action.volumePercent;
+            noInterrupts();
+            mixer.setVolumes(volumeSettings);
+            interrupts();
+        }
+        if (action.type == PanelActionType::ApplyPan && action.volumeChannel < 6 && action.pan >= -100 && action.pan <= 100) {
+            routingSettings.pan[action.volumeChannel] = action.pan;
+            noInterrupts();
+            mixer.setRouting(routingSettings);
+            interrupts();
+        }
+        if (action.type == PanelActionType::ApplyOutputMode && action.outputMode < OutputMode::Count) {
+            routingSettings.mode = action.outputMode;
+            noInterrupts();
+            mixer.setRouting(routingSettings);
+            interrupts();
+        }
+        if (action.type == PanelActionType::SaveSettings) {
+            selectMode(liveMode);
+            serviceSettings(true);
+        }
+        if (action.type == PanelActionType::ApplyPattern) applyPlayPattern(action.pattern);
+        if (action.type == PanelActionType::ToggleRunMode) selectMode(!liveMode);
+        if (action.type == PanelActionType::ApplyGroove || action.type == PanelActionType::ApplyCymbal ||
+            action.type == PanelActionType::ApplyCrash) applyGrooveAction(action);
+        if (action.type == PanelActionType::ApplyFootMode || action.type == PanelActionType::ApplyFootRate ||
+            action.type == PanelActionType::ApplyBpm || action.type == PanelActionType::BeginTap ||
+            action.type == PanelActionType::FinishTap || action.type == PanelActionType::ApplyStopCrash ||
+            action.type == PanelActionType::ResetTempo || action.type == PanelActionType::ApplyStopDelay ||
+            action.type == PanelActionType::ApplyStartCounter || action.type == PanelActionType::ApplyCountBeats || action.type == PanelActionType::HomeTempoReset) applyClockAction(action);
+    }
+    serviceSettings();
 }

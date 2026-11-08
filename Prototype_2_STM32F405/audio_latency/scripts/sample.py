@@ -1,4 +1,4 @@
-"""Embed kick1.wav and snare1.wav as 48 kHz mono PCM16; sources unchanged."""
+"""Embed five mono PCM16 voices at 48 kHz; source files remain unchanged."""
 import hashlib
 import math
 import struct
@@ -6,6 +6,8 @@ import wave
 from pathlib import Path
 
 TARGET_RATE = 48000
+SAMPLE_NAMES = ('kick1', 'snare1', 'hihat1', 'ride1', 'crash1')
+PCM_BUDGET_BYTES = 900000  # Leave space for code/fonts in the 1 MiB flash.
 
 
 def resample(samples, rate):
@@ -39,7 +41,9 @@ def generate(root, output):
     output.mkdir(parents=True, exist_ok=True)
     text = '#pragma once\n#include <stdint.h>\n'
     clips = []
-    for name in ('kick1', 'snare1'):
+    frame_counts = []
+    total_bytes = 0
+    for name in SAMPLE_NAMES:
         source = root.parent.parent / 'audiofiles' / (name + '.wav')
         digest = hashlib.sha256(source.read_bytes()).hexdigest()
         with wave.open(str(source), 'rb') as stream:
@@ -49,20 +53,28 @@ def generate(root, output):
             data = stream.readframes(stream.getnframes())
         samples = struct.unpack('<%dh' % (len(data) // 2), data)
         samples, gain = resample(samples, rate)
-        if len(samples) != 96000:
-            raise ValueError(name + '.wav must be exactly 2 seconds (96000 frames at 48 kHz)')
+        if not samples:
+            raise ValueError(name + '.wav must not be empty')
+        total_bytes += len(samples) * 2
+        if total_bytes > PCM_BUDGET_BYTES:
+            raise ValueError('Combined PCM sample data exceeds the 900000-byte flash budget')
+        frame_counts.append(len(samples))
         with wave.open(str(output / (name + '_48k_mono.wav')), 'wb') as stream:
             stream.setparams((1, 2, TARGET_RATE, len(samples), 'NONE', 'not compressed'))
             stream.writeframes(struct.pack('<%dh' % len(samples), *samples))
         text += 'static const int16_t audio_%s[] = {\n' % name
         text += ',\n'.join(','.join(map(str, samples[i:i + 32])) for i in range(0, len(samples), 32))
         text += '\n};\n'
-        clips.append('{audio_%s, "%s.wav", "%s", %.9ff}' % (name, name, digest, gain))
+        clips.append('{audio_%s, %d, "%s.wav", "%s", %.9ff}' % (name, len(samples), name, digest, gain))
         print('Audio: %s.wav %d -> %d Hz, %d frames, gain=%.6f, source SHA256=%s' %
               (name, rate, TARGET_RATE, len(samples), gain, digest))
-    text += 'struct AudioClip { const int16_t *pcm; const char *name; const char *hash; float gain; };\n'
+    text += 'struct AudioClip { const int16_t *pcm; uint32_t frames; const char *name; const char *hash; float gain; };\n'
     text += 'static const AudioClip audioClips[] = {\n' + ',\n'.join(clips) + '\n};\n'
-    text += 'static constexpr uint32_t audioFrames = 96000;\n'
+    text += 'static constexpr uint32_t audioClipCount = %d;\n' % len(clips)
+    text += 'static constexpr uint32_t audioFrames = %d;\n' % max(frame_counts)
+    text += 'static const int16_t *const audioPcm[] = {' + ','.join('audio_' + name for name in SAMPLE_NAMES) + '};\n'
+    text += 'static constexpr uint32_t audioLengths[] = {' + ','.join(map(str, frame_counts)) + '};\n'
+    print('Combined PCM: %d bytes / %d-byte budget' % (total_bytes, PCM_BUDGET_BYTES))
     header = output / 'sample.h'
     if not header.exists() or header.read_text(encoding='ascii') != text:
         header.write_text(text, encoding='ascii')

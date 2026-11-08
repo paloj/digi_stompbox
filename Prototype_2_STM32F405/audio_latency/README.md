@@ -1,7 +1,62 @@
 # PCM5102A audio latency / audioviivetesti
 
-**v12:** USB-komento ja automaattinen ROM-DFU-siirtyminen uploadissa.
-Iskut vuorottelevat edelleen **kick1 → snare1 → kick1 → snare1**.
+**v26:** OLEDin kylmäkäynnistyksen korjaus: virtojen asettumisaika,
+I2C-väylän vapautus ja uusintayritykset. Näyttö alustetaan ennen USB-/ADC-
+odotuksia; näyttöversio ei odota USB-monitoria tallennetussa LATENCY-tilassa.
+[Kylmäkäynnistyksen testiohje](PANEL_WIRING.md#kylmäkäynnistys--v26).
+
+**v25:** Output mode Mono/Stereo, Mixerissä samplekohtainen Pan sekä erillinen
+Count-in-pan. Säädöt kuuluvat heti 10 ms pehmennyksellä ja tallentuvat pysyvästi.
+Info näyttää firmware-, core-/kirjastoversiot ja käytetyt moduulit.
+[Tarkempi käyttöohje](MIXER_SETTINGS.md#output-mode-ja-pan--v25).
+
+**v24:** [Mixer-volumet ja pysyvät asetukset](MIXER_SETTINGS.md).
+Kick/Snare/Hihat/Ride/Crash, Count-in ja Master 0–100 %, 10 ms pehmennys.
+Automaattinen tallennus pysähdyksissä tai Save settings.
+Kaikki käyttäjän asetukset palautetaan Flashista käynnistyksessä.
+
+**v23:** Tempo resetin jälkeen kotinäytön BACK vaihtaa count-inin On/Off
+vain seuraavaa aloitusta varten. Näyttö kertoo Next count-in:ON/OFF.
+Valikon oletus säilyy; kesken opetuksen vaihto aloittaa laskennan alusta.
+
+**v22:** Start counter käyttää kaikki valitut laskentaiskut fyysisinä
+polkaisuina. Jokainen soittaa hihatin heti, ja vain viimeisten kahden
+polkaisun väli määrää aloitustempon. Komppi alkaa seuraavalla neljäsosalla.
+Katso [alkulaskennan ohje](FOOT_CONTROL.md#hihat-alkulaskenta-tempo-resetin-jälkeen--v22).
+
+**v21 (aiempi toiminta):** Start counter On/Off ja Count-in beats 1–16 (oletus Off / 4).
+Tempo resetin jälkeen ensimmäinen polkaisu soittaa hihatin heti; toinen
+opettaa tempon ja loppulaskenta jatkuu automaattisesti ennen kompin aloitusta.
+Katso [alkulaskennan ohje](FOOT_CONTROL.md#hihat-alkulaskenta-tempo-resetin-jälkeen--v22).
+
+**v20:** Kotinäytön BACK-toiminto valittavissa (oletus Tempo reset). Resetin
+jälkeen automaattitilat mittaavat uuden tempon kahdesta polkaisusta ennen
+soittoa. Auto stop delay säädettävissä 1–10 s, hitaan foot raten suoja säilyy.
+Katso [käyttöohje](FOOT_CONTROL.md#kotinäytön-back-ja-tempo-reset--v20).
+
+**v19:** Auto continue -pysäytyksen viritys 2 s (hitailla foot rateilla
+vähintään 2,5 polkaisuväliä), tempoindikaattori Circle / Line / Off,
+Crash on stop -valinta ja viisi valikkoriviä ilman alareunan painikeohjeita.
+Katso [jalkaohjauksen käyttöohje](FOOT_CONTROL.md).
+
+**v18:** Foot follow ja Auto continue omaksuvat selvän temponmuutoksen
+kahdesta yhtäpitävästä polkaisuvälistä. Foot follow odottaa 2,5 väliä ennen
+pysähtymistä, jotta myös hidastaminen onnistuu kesken soiton.
+
+**v17:** [Jalkaohjaus: Manual step, Foot follow, Auto continue, Loop start/stop,
+Foot rate, BPM ja Tap tempo](FOOT_CONTROL.md).
+
+**v16:** kymmenen piezolla askellettavaa komppia, hihat/ride-valinta ja crash
+joka 1–64. iskulle. Katso [komppivalikon käyttö ja kaavat](GROOVES.md).
+Viisi itsenäistä toistoääntä, kiinteä 1/5-miksaustaso. Näyttö ja kytkentä:
+[OLED + encoder + painikkeet ja soittotapavalikko](PANEL_WIRING.md).
+Oletusympäristö on nyt `weact_f405_panel`: LIVE-soitto ilman USB-monitorin
+odotusta tai ADC-kalibrointia. Vanhat ympäristöt säilyvät `-e`-valinnalla.
+
+Kickillä ja snarella on omat yhtäaikaiset toistoäänet. Vuorottelutilassa iskut
+vuorottelevat **kick1 → snare1 → kick1 → snare1**. Uusi kick aloittaa vain
+kickin alusta, ja uusi snare vain snaren. USB-komento ja automaattinen
+ROM-DFU-upload säilyvät käytössä.
 Molemmat nykyiset [kick1.wav](../../audiofiles/kick1.wav) ja
 [snare1.wav](../../audiofiles/snare1.wav) ovat 2 s / 48 kHz / mono PCM16.
 Kytkentä ja mittauskynnykset säilyvät samoina.
@@ -11,11 +66,69 @@ Kytkentä ja mittauskynnykset säilyvät samoina.
 | Komento monitorissa | Toiminta |
 |---|---|
 | `m` | LATENCY: vuorottelu ja ADC-viivemittaus, odota aina READY |
-| `p` | LIVE: vuorottelu ilman kolmen sekunnin odotusta, uusi isku käynnistää seuraavan näytteen kesken edellisen |
+| `p` | LIVE: kick/snare soivat päällekkäin, vain saman äänen uudelleenliipaisu katkaisee sen |
 | `t` | Ohjelmallinen isku; käyttää ja vaihtaa vuorottelun seuraavan samplen |
 | `d` | Paluusignaalin diagnostiikka, vain LATENCY-tilan READY-vaiheessa; poistu resetillä |
 | `b` | Pysäytä soitto ja siirry resetin kautta STM32:n ROM-DFU-bootloaderiin |
 | `?` | Vastaa `DIGI_STOMPBOX_F405 BOOT_API=1`, jota upload-skripti käyttää tunnistukseen |
+| `1`..`5` | Kick, Snare, vuorottelu, snare joka toisella kickillä, molemmat yhdessä |
+| `g` | Valittu komppi LIVE-tilassa; ohjaus Foot mode -asetuksen mukaan |
+| `f` / `n` | Seuraava Foot mode / Foot rate |
+| `+` / `-` | BPM ylös / alas yhdellä |
+| `z` | Tempo reset: odota kahden polkaisun uusi tempo |
+| `T` | Tap tempo -opetus päälle / tallenna ja poistu |
+| `e` | LIVE-reunaloki päälle/pois, ei Serial-tulostusta ISR:ssä |
+
+## v15: piezon uudelleenliipaisusuoja ja reunaloki
+
+Jos LM393 antaa yhdestä fyysisestä iskusta useamman nousevan reunan, jokainen
+reuna kulutti v14:ssa soittokaavan askeleen. Tällöin snare voi kuulua kahdella
+peräkkäisellä napautuksella, vaikka ohjelman hyväksymät reunat vuorottelevat.
+Tämä on tutkittava selitys käyttäjän noin kerran 40 iskussa havaitsemalle
+ilmiölle, ei vielä varmistettu laitevika. Myös jonon eteneminen tarkastettiin:
+täysi jono ei kuluta soittokaavan askelta.
+
+v15 LIVE-suodatus on **15 000 µs hyväksytystä fyysisestä reunasta**. Ensimmäinen
+reuna jonotetaan heti; ohjelma ei odota suodatusikkunan loppua ennen soittoa.
+Liian aikainen uusi reuna hylätään eikä se muuta vuorottelun vaihetta, jonon
+sisältöä tai viimeisen hyväksytyn reunan aikaa. Hylätty häiriö ei siis pidennä
+ikkunaa. Myös aito uusi isku alle 15 ms:n sisällä hylätään. Tämä on eri asia
+kuin aiempi kolmen sekunnin mittausodotus, jota LIVE ei edelleenkään käytä.
+
+Säädä tarvittaessa `platformio.ini`:n yhteistä `PIEZO_RETRIGGER_US=15000`
+-build-lippua. Arvo `0` poistaa suojan raakasignaalin tutkimiseksi. Tämä ei ole
+osoitus siitä, että 15 ms suodattaisi kaikki juuri tämän moduulin jälkireunat;
+reunaloki kertoo myös pidemmistä väleistä. `t` ohittaa fyysisen piezon suojan
+ja käyttää silti yhden askeleen kaavasta. LATENCY-tilan vanha READY-viritys
+säilyy, eikä siihen lisätä uutta 15 ms:n ehtoa.
+
+Kuuntelutesti:
+
+1. Lataa v15, valitse Kick / Snare ja LIVE, avaa COM4 ja lähetä `e`.
+2. Soita 50–100 napautusta muuttamatta valintaa tai lähettämättä `t`:tä välissä.
+3. Lähetä loki, varsinkin jos kuulet saman snaren kahdesti. `e` uudelleen sulkee lokin.
+4. Vertaa tarvittaessa erillistä `t`-komentosarjaa: jos sekin tekee virheen,
+   selvitys ei rajoitu piezon ylimääräisiin reunoihin.
+
+```text
+EDGE us=100000 gap_us=0 result=ACCEPT phase=0 voices=kick1.wav
+EDGE us=100400 gap_us=400 result=GUARD phase=1 voices=none
+EDGE us=300000 gap_us=199600 result=ACCEPT phase=1 voices=snare1.wav
+```
+
+`phase` on kaavan indeksi ennen reunan käsittelyä. ACCEPT kuluttaa askeleen,
+GUARD ja QUEUE_FULL eivät. SOFTWARE merkitsee `t`-komentoa. `gap_us` mittaa
+kahden peräkkäisen **raakareunan** väliä; suodatus käyttää aikaa viimeisestä
+hyväksytystä fyysisestä reunasta. `PIEZO raw/retrigger_rejected` kertoo
+fyysiset reunat ja suojan hylkäykset. `min_raw_gap_us` kertoo lyhimmän välin.
+Tilan tai soittotavan vaihto nollaa laskurit. Trace on 16 tapahtuman rengas;
+`trace_dropped` pitää olla nolla, jotta tapahtumalokia voidaan pitää kattavana.
+Serial-tulostus tapahtuu pääsilmukassa, ei piezo- tai audio-ISR:ssä.
+
+17 host-testiä läpäisi, myös 100 hyväksytyn iskun sarjat ylimääräisillä reunoilla
+40. ja 80. iskun jälkeen molemmissa käyttäjän mainitsemissa kaavoissa.
+Testit kattavat myös ensimmäisen iskun, raja-ajan ja mikrosekuntilaskurin
+kiertymisen. Suojan riittävyys ja audion ajoitus pitää vielä varmistaa kortilla.
 
 ## Automaattinen DFU uploadissa (v12)
 
@@ -84,15 +197,17 @@ Host-testit eivät avaa oikeaa COM-porttia eivätkä kirjoita laitteelle.
 14 testiä läpäisi; v12:n molemmat DFU-ympäristöt kääntyivät onnistuneesti.
 LATENCY Flash 427 908 B / SRAM 6 084 B; LIVE Flash 427 876 B / SRAM 6 084 B.
 
-Oletusfirmware käynnistyy LATENCY-tilaan. Molemmat tilanvalintakomennot
-katkaisevat nykyisen toiston, nollaavat tilastot/jonon ja aloittavat kickistä.
+Näyttöympäristön oletustila on LIVE; `weact_f405` käynnistyy LATENCY-tilaan.
+Molemmat tilanvalintakomennot
+katkaisevat nykyisen toiston, nollaavat tilastot/jonon ja aloittavat valitun
+soittokaavan alusta.
 LATENCY-tilaan siirtyminen kalibroi A0:n uudelleen; älä lyö piezoa kalibroinnissa.
 Muutoksen aikana tulevat reunat ohitetaan. LIVE-tilaan siirtyminen pysäyttää ADC:n,
 joten soittotila ei tarvitse takaisinkytkentää eikä odota A0:n rauhoittumista.
 
 ### Viivemittaus
 
-Ensimmäinen hyväksytty isku soittaa kickin, toinen snaren jne. Varattuna ohitetut
+Vuorottelutilassa ensimmäinen hyväksytty isku soittaa kickin, toinen snaren jne. Varattuna ohitetut
 reunat eivät vaihda seuraavaa samplea. Ohjelmallinen `t` vaihtaa samplea mutta
 sen tulos jätetään piezotilastoista pois. Timeout vaihtaa järjestyksen normaalisti,
 koska näyte käynnistettiin. Raportin `min/mean/max_us` kuuluu vain rivillä
@@ -113,13 +228,25 @@ näytteiden alkuja ennen johtopäätöksiä ohjelmistoviiveestä.
 
 Lähetä `p` ja odota `MODE=LIVE`. Sen jälkeen ei odoteta READY-viestejä iskujen
 välillä: jokainen nouseva DO-reuna jonottaa seuraavan äänen heti.
-Ei lisättyä debounce-/lukitusaikaa. Useampi DO-reuna yhdestä piezoiskusta voi
-siksi aiheuttaa useamman uudelleenliipaisun; säädä tarvittaessa moduulin
-herkkyyttä ja tarkista signaali ennen ohjelmallisen suodatuksen lisäämistä.
+v15 suodattaa hyväksyttyä fyysistä iskua alle 15 ms seuraavat uudet reunat.
+Ensimmäinen reuna käynnistää soiton ilman suodatusikkunan odotusta; yllä oleva
+reunaloki auttaa tunnistamaan LM393:n ylimääräiset reunat ja liian pitkän jälkivärähtelyn.
 
-Tämä versio on **yksiääninen**: uusi isku katkaisee vanhan näytteen ja aloittaa
-seuraavan alusta. Näytteitä ei miksata päällekkäin eikä katkosta vielä häivytetä;
-nopeassa uudelleenliipaisussa voi kuulua napsahdus. I2S/DMA toimii silti jatkuvasti.
+Tämä versio on **viisiääninen**: kick, snare, hihat, ride ja crash luetaan
+omista Flash-taulukoistaan omilla toistokohdillaan ja miksataan samaan
+I2S/DMA-ulostuloon. Molemmissa DAC-kanavissa on sama mono-miksaus.
+Uusi saman näytteen isku aloittaa vain sen alusta; muut hännät jatkuvat.
+Yhtä näytettä kohden on yksi aktiivinen ääni. Uudelleenliipaisun katkosta
+ei häivytetä, joten siitä voi kuulua napsahdus.
+
+Miksaus on kaikkien viiden äänen summa / 5 käyttäen 32-bittistä välisummaa.
+Kunkin äänen kerroin on aina **0,2 (-13,98 dB)** myös yksin soidessaan.
+Taso on noin 8 dB hiljaisempi kuin v15:n kahden äänen miksauksessa.
+Täystasoisten PCM16-näytteiden summa ei näin leikkaudu. Lähteitä ei muuteta.
+Myös LATENCY-tilassa taso muuttuu, mutta ADC-kynnys pysyy ±80 countissa;
+viivelukuja ei pidä verrata aiempiin huomioimatta tasoeroa.
+Komppien tauot, ruudukot ja crash-laskenta on kuvattu [komppiohjeessa](GROOVES.md).
+
 Normaalisti uusi ääni pääsee nykyisellä puskurilla ulos noin 0,67–1,33 ms:n
 jonotusviiveellä, minkä lisäksi tulevat DAC:n viive ja näytteen oma atakki.
 LIVE tarkoittaa testin keinotekoisen odotusajan poistamista, ei nollan mikrosekunnin
@@ -129,7 +256,9 @@ Kahdeksan tapahtuman jono säilyttää hyvin tiheiden reunojen järjestyksen.
 DMA käsittelee yhden uuden liipaisun per 32-kehyksen puolipuskuri. Jonon täyttyessä
 uusi reuna hylätään, eikä vuorottelu vaihdu hylätystä reunasta. Monitori tulostaa
 enintään kerran sekunnissa `LIVE accepted/started/queue_overflow`, kun toistoja
-on aloitettu. Jonotuspiikit voivat lisätä viivettä; tämä tila ei raportoi ADC-viiveitä.
+on aloitettu. `active_voice_mask=1` tarkoittaa kickiä, `2` snarea, `3` molempia
+ja `0` hiljaisuutta (tilanne tulostushetkellä). Jonotuspiikit voivat lisätä
+viivettä; tämä tila ei raportoi ADC-viiveitä.
 
 ### LIVE suoraan käynnistyksessä
 
@@ -141,7 +270,7 @@ pio run -d Prototype_2_STM32F405/audio_latency -e weact_f405_live -t upload
 ```
 
 Tämä käynnistyy LIVE-tilaan myös ilman COM-yhteyttä. Monitorin voi avata myöhemmin
-ja siirtyä `m`:llä mittaukseen. Tavallinen oletusympäristö odottaa USB-yhteyttä
+ja siirtyä `m`:llä mittaukseen. `weact_f405`-ympäristö odottaa USB-yhteyttä
 ja käynnistyy mittaustilaan.
 
 Erillinen PlatformIO-projekti WeAct STM32F405RG:lle. Piezo tulee käyttäjän
@@ -378,9 +507,9 @@ DAC:n oma hiljaisuuden tunnistus voi silti vaikuttaa ensimmäisen äänen nousuu
 
 ## Näyte ja varmennus
 
-Nykyiset lähteet ovat repositorion `audiofiles/kick1.wav` ja
-`audiofiles/snare1.wav`: molemmat mono PCM16, 48 000 Hz, 96 000 kehystä
-eli 2 sekuntia. Lähteitä ei muokata, trimmata eikä normalisoida buildissä.
+Nykyiset lähteet ovat repositorion `audiofiles/`-kansion kick1, snare1,
+hihat1, ride1 ja crash1 WAV-tiedostot. Kaikki ovat mono PCM16 / 48 000 Hz.
+Hihat on 24 000 kehystä (0,5 s), muut 96 000 kehystä (2 s). Lähteitä ei muokata, trimmata eikä normalisoida buildissä.
 PCM-data säilyy näissä 48 kHz:n tiedostoissa bittitarkasti. SHA256:
 
 - kick1: `bd7de9263e25f9fda5a8658ea7a0ad7b0e43d9dc412d2a8f0d1522446da3f7bf`
@@ -393,12 +522,13 @@ ohjelma käyttää näitä tasoja sellaisinaan.
 Blackman-ikkunoidulla sinc-interpolaatiolla (160 vaihetta). Jos interpolaatio
 ylittää PCM16-alueen, koko näytteelle käytetään yhtenäistä vaimennusta
 leikkautumisen välttämiseksi. Nykyisissä 48 kHz:n näytteissä kerroin on 1,0.
-48 kHz:n mono PCM16 hyväksytään suoraan; muut formaatit tai muu kuin
-kahden sekunnin pituus hylätään selvällä virheellä. Python-lisäpaketteja ei tarvita.
+48 kHz:n mono PCM16 hyväksytään suoraan. Tyhjät näytteet, väärä formaatti
+tai yhteensä yli 900 000 tavun PCM-data hylätään selvällä virheellä.
+Näytteiden pituudet voivat erota. Python-lisäpaketteja ei tarvita.
 
-Build tuottaa `.pio/build/<ympäristö>/generated/`-kansioon molempien
-48 kHz WAV-kopiot ja `sample.h`-taulukot: yhteensä 192 000 kehystä /
-384 000 tavua PCM-dataa. Taulukot linkitetään sisäiseen Flashiin, ei koko RAM-muistiin. WAV-otsaketta ei
+Build tuottaa `.pio/build/<ympäristö>/generated/`-kansioon kaikkien viiden
+48 kHz WAV-kopiot ja `sample.h`-taulukot: yhteensä 408 000 kehystä /
+816 000 tavua PCM-dataa. Taulukot linkitetään sisäiseen Flashiin, ei koko RAM-muistiin. WAV-otsaketta ei
 lähetetä DAC:lle. DMA käyttää tavallisen SRAM:n pientä stereopuskuria.
 Näytteen nimi, pituus, muunnoskerroin ja lähteen hash näkyvät käynnistyksessä.
 
@@ -426,6 +556,23 @@ Laitteella tarkistetaan seuraavaksi:
    ja kummankin näytteen mittauslaskurit ovat nollattu.
 4. LIVE-käynnistysympäristö: reset ilman COM-monitoria; piezo soittaa vuorotellen.
    Mode-siirtymät ja nopea uudelleenliipaisu vaativat tämän fyysisen varmennuksen.
+
+### v13:n varmennus
+
+Molemmat ympäristöt kääntyivät onnistuneesti: LATENCY Flash 428 132 B,
+LIVE Flash 428 100 B; SRAM 6 100 B kummassakin. Kaikki 15 host-testiä läpäisi.
+`test_voice_mixer.cpp` suorittaa varsinaisen firmware-mikserin testit C++14:n
+vakioevaluoinnilla ARM-kääntäjässä: toisen äänen aloitus ja loppuminen eivät
+katkaise toista, vain valittu ääni alkaa uudelleen, äänten summa ei ylivuoda,
+ja lopetettu ääni ei lue taulukon lopun yli. `test_mixer.py` sisällyttää tämän
+normaaliin unittest-ajoon. Testit eivät avaa laitetta tai flashaa firmwarea.
+
+Laitteella varmennettava kuuntelu: valitse `p` ja napauta kick → snare → kick
+noin 200–400 ms:n välein. Snaren tulee soida ensimmäisen kickin päälle ja
+jatkua seuraavan kickin alkaessa. Tarkista molemmilla äänillä ja toista myös
+`t`-komennolla, jotta mahdolliset LM393:n ylimääräiset reunat voidaan erottaa
+toisto-ongelmasta. Tämä kuuntelu ja prosessorin ajoitus oikealla kortilla ovat
+vielä tekemättä; käännös ja mixeritestit eivät yksin varmista I2S:n ajoitusta.
 
 Lähteet:
 

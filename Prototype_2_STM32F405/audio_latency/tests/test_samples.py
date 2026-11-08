@@ -22,9 +22,9 @@ class Samples(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             builder.generate(project, output)
 
-    def test_both_embedded_arrays_match_actual_48k_sources(self):
+    def test_all_five_embedded_arrays_match_actual_48k_sources(self):
         sources = [PROJECT.parent.parent / "audiofiles" / (name + ".wav")
-                   for name in ("kick1", "snare1")]
+                   for name in builder.SAMPLE_NAMES]
         before = [hashlib.sha256(p.read_bytes()).hexdigest() for p in sources]
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary)
@@ -32,15 +32,17 @@ class Samples(unittest.TestCase):
             header = (output / "sample.h").read_text()
             for source, digest in zip(sources, before):
                 with wave.open(str(source), "rb") as w:
+                    expected_frames = 24000 if source.stem == "hihat1" else 96000
                     self.assertEqual((w.getnchannels(), w.getsampwidth(), w.getframerate(), w.getnframes()),
-                                     (1, 2, 48000, 96000))
-                    original = w.readframes(96000)
+                                     (1, 2, 48000, expected_frames))
+                    original = w.readframes(expected_frames)
                 with wave.open(str(output / (source.stem + "_48k_mono.wav")), "rb") as w:
-                    self.assertEqual(w.readframes(96000), original)
+                    self.assertEqual(w.getnframes(), expected_frames)
+                    self.assertEqual(w.readframes(expected_frames), original)
                 array = re.search(r"audio_" + source.stem + r"\[\] = \{(.*?)\};", header, re.S).group(1)
                 values = list(map(int, re.findall(r"-?\d+", array)))
                 self.assertEqual(struct.pack("<%dh" % len(values), *values), original)
-                self.assertIn('{audio_%s, "%s", "%s"' % (source.stem, source.name, digest), header)
+                self.assertIn('{audio_%s, %d, "%s", "%s"' % (source.stem, expected_frames, source.name, digest), header)
             self.assertEqual(before, [hashlib.sha256(p.read_bytes()).hexdigest() for p in sources])
 
     def bad_source(self, channels=1, frames=96000, rate=48000):
@@ -59,9 +61,13 @@ class Samples(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "mono PCM16"):
             self.generate(*self.bad_source(channels=2))
 
-    def test_wrong_duration_rejected(self):
-        with self.assertRaisesRegex(ValueError, "exactly 2 seconds"):
-            self.generate(*self.bad_source(frames=48000))
+    def test_empty_sample_rejected(self):
+        with self.assertRaisesRegex(ValueError, "must not be empty"):
+            self.generate(*self.bad_source(frames=0))
+
+    def test_flash_budget_rejected(self):
+        with self.assertRaisesRegex(ValueError, "flash budget"):
+            self.generate(*self.bad_source(frames=500000))
 
     def test_unsupported_rate_rejected(self):
         with self.assertRaisesRegex(ValueError, "Supported rates"):

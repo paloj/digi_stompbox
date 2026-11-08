@@ -1,5 +1,13 @@
 # WeAct STM32F405 bring-up
 
+Mixer and persistent settings: [volumes, Mono/Stereo, pan, Info and Flash settings](audio_latency/MIXER_SETTINGS.md).
+
+Foot control: [Manual / follow / continue / loop, foot rate, BPM and tap tempo](audio_latency/FOOT_CONTROL.md).
+
+Current groove player: [10 piezo-stepped grooves, hihat/ride and crash](audio_latency/GROOVES.md).
+
+Current panel test: [OLED + EC11 + buttons and play-mode menu](audio_latency/PANEL_WIRING.md).
+
 Audio bring-up: [PCM5102A + LM393 audio latency test](audio_latency/README.md)
 includes its own PlatformIO project and ADC feedback wiring, alternating
 kick/snare measurement, and a live mode without the measurement holdoff.
