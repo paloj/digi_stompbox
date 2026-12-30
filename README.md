@@ -16,7 +16,11 @@ each with unpopulated 0805 pads for a pull-up, pull-down and capacitor.
 | Hardware validation | Pending. Check socket fit, enclosure clearance and supply voltages under load before ordering the board. |
 | Firmware | [Prototype 2](Prototype_2_STM32F405/audio_latency/README.md) runs on the STM32F405. The H743 port and end-to-end latency tests on Mainboard V1 are pending. |
 
-[KiCad project](DigiStompBox_Mainboard_V1/DigiStompBox_Mainboard_V1.kicad_pro) · [Module pin map](DigiStompBox_Mainboard_V1/pin-map.csv) · [3D view](DigiStompBox_Mainboard_V1/review/front.png)
+[KiCad project](DigiStompBox_Mainboard_V1/DigiStompBox_Mainboard_V1.kicad_pro) · [Module pin map](DigiStompBox_Mainboard_V1/pin-map.csv)
+
+### Mainboard V1 in 3D
+
+![KiCad 3D view of Mainboard V1 with the WeAct STM32H743 module and expansion headers](DigiStompBox_Mainboard_V1/review/front.png)
 
 ### Schematic
 
