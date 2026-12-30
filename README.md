@@ -2,15 +2,42 @@
 
 Firmware and hardware prototypes for a busker-friendly foot-percussion device.
 
-Current bring-up targets the **WeAct Studio STM32F405 CoreBoard**: see
-[Prototype_2_STM32F405](Prototype_2_STM32F405/README.md) for the standalone
-VS Code + PlatformIO LED/USB Hello World test. `Prototype_1/` preserves the
-earlier ESP32-C3 plan, which was never built. The Pico firmware and the
-Pico-specific requirements below remain as historical design work.
+## Project status · 2026-12-30
+
+**[Mainboard V1](DigiStompBox_Mainboard_V1/README.md) is routed and ready for hardware review.**
+The 104 × 78 mm, four-layer carrier takes a WeAct STM32H743VIT6 0.96″ module.
+It connects the control panel, PCM5102A DAC and LM393 trigger module through headers.
+Two optional expansion headers expose [39 GPIOs](DigiStompBox_Mainboard_V1/expansion.csv),
+each with unpopulated 0805 pads for a pull-up, pull-down and capacitor.
+
+| Area | Status |
+|---|---|
+| KiCad 11 design | [ERC](DigiStompBox_Mainboard_V1/review/erc.txt) and [DRC](DigiStompBox_Mainboard_V1/review/drc.txt) passed. No unrouted connections or schematic-to-board differences. |
+| Hardware validation | Pending. Check socket fit, enclosure clearance and supply voltages under load before ordering the board. |
+| Firmware | [Prototype 2](Prototype_2_STM32F405/audio_latency/README.md) runs on the STM32F405. The H743 port and end-to-end latency tests on Mainboard V1 are pending. |
+
+[KiCad project](DigiStompBox_Mainboard_V1/DigiStompBox_Mainboard_V1.kicad_pro) · [Module pin map](DigiStompBox_Mainboard_V1/pin-map.csv) · [3D view](DigiStompBox_Mainboard_V1/review/front.png)
+
+### Schematic
+
+[![Mainboard V1 schematic with WeAct module, headers and optional GPIO networks](DigiStompBox_Mainboard_V1/review/schematic.png)](DigiStompBox_Mainboard_V1/review/sch.pdf)
+
+[Open the zoomable schematic PDF](DigiStompBox_Mainboard_V1/review/sch.pdf). Red crosses mark parts omitted from the first assembly.
+
+### PCB layout
+
+![Mainboard V1 routing viewed from the component side](DigiStompBox_Mainboard_V1/review/layout.png)
+
+Front copper is red and back copper is blue. The internal ground and 3.3 V planes are hidden.
 
 ## Project Goal
 
 Build a durable stompbox that detects taps from a conditioned piezo input and plays low-latency drum samples, with tempo auto-looping, pressure gestures, and an OLED-driven user interface.
+
+<details>
+<summary>Earlier Pico design, requirements and test tools</summary>
+
+The Pico notes below are historical. The ESP32-C3 plan in [Prototype 1](Prototype_1/README.md) was never built.
 
 ## Core Requirements
 
@@ -109,7 +136,7 @@ Main GUI file: [tools/windows_gui/stompbox_debug_gui.py](tools/windows_gui/stomp
 
 The GUI also includes an OLED emulator: it runs menu navigation without a Pico and can mirror display frames from a connected Pico. See [docs/OLED_EMULATOR.md](docs/OLED_EMULATOR.md).
 
-## Current Status
+## Pico development status
 
 - Hardware pin map and first-pass PCB component guidance are documented.
 - The firmware has detector, playback, tempo, settings, crossfade, and menu-state foundations.
@@ -117,7 +144,7 @@ The GUI also includes an OLED emulator: it runs menu navigation without a Pico a
 - The Windows debug GUI and OLED emulator work without PlatformIO.
 - Pico SDK build/flash, physical inputs, SD sample loading, CS4344/I2S output, physical OLED rendering, and persistent presets remain to be integrated and validated.
 
-## Next Hardware Milestone
+## Original Pico test plan
 
 Validate the end-to-end path on the Dupont prototype:
 
@@ -126,6 +153,8 @@ Stomp surface -> piezo -> existing analog board -> Pico ADC0 -> trigger/sample p
 ```
 
 Then measure latency across sample rates and bit depths before designing the main PCB.
+
+</details>
 
 ## Contributing
 

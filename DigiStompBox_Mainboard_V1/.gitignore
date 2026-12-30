@@ -1,0 +1,12 @@
+*.kicad_prl
+*.kicad_sch-bak
+*.kicad_pcb-bak
+*-backups/
+~*
+refs/tmp/
+refs/pcb/
+refs/sym/
+refs/*.png
+refs/*.IntLib
+refs/*.pdf
+.konnect/
