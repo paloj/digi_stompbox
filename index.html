@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="fi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DigiStompBox • Asetukset</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:740px;background:#101516;color:#f5f4ed;font:16px/1.45 system-ui;padding:16px}
+header,nav,.row{display:flex;align-items:center;gap:8px}header{justify-content:space-between}
+h1{font-size:22px;letter-spacing:-1px}h2{font-size:18px;margin:0 0 10px}
+section{padding:18px;background:#1b2224;border-radius:16px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label,small,p{font-size:14px;color:#bed0cf}button,select,input{font:inherit;color:white;border:1px solid #465356;background:#273234;border-radius:9px;padding:10px;width:100%;min-width:0;min-height:44px}
+input,select{margin-top:5px;font-size:16px}button{cursor:pointer;font-weight:600}
+button.primary,button[aria-selected=true]{background:#98ebc6;color:#10271f;border-color:transparent}
+header button{width:auto}button:disabled{opacity:.55}nav button{font-size:14px;padding:9px 3px}
+#msg{position:sticky;top:0;padding:10px;background:#101516;color:#98ebc6;z-index:2}
+#save{margin-top:12px}progress{width:100%;accent-color:#98ebc6}
+input[type=range]{accent-color:#98ebc6;padding:0}
+#foot{grid-template-columns:repeat(2,minmax(0,1fr))}
+#foot fieldset{margin:0;padding:12px;border:1px solid #465356;border-radius:12px;min-width:0}
+#foot legend{color:#98ebc6;padding:0 6px;font-weight:bold}
+#foot label{display:block;margin:6px 0}
+#foot select{padding:9px 5px}
+@media(max-width:570px){#foot{grid-template-columns:1fr}}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#sequence{display:grid;gap:4px;overflow:auto;padding-bottom:10px;align-items:center}
+#sequence button{min-height:34px;padding:0;border-radius:6px;background:#283334}
+#sequence .beat{border-left:2px solid #8da49e}
+#sequence [aria-pressed=true]{background:#8ee4be}
+#sequence span{font-size:12px;text-align:center;color:#b8d2cf}
+#sequence span:not([data-step]){position:sticky;left:0;background:#1b2224;text-align:left;line-height:34px}
+#sequence .now{box-shadow:inset 0 0 0 2px #ffc967;color:#ffc967}
+@media(max-width:430px){nav button{font-size:12px}.grid{grid-template-columns:1fr}}
+</style>
+<header><h1>DigiStompBox</h1><button id="live">Aloita alusta</button></header>
+<p>ESIKATSELU · Ei laiteyhteyttä. Asetukset säilyvät sivun sulkemiseen asti. Komppieditori käyttää testiääniä tai itse lataamiasi sampleja. Siirto lataa paketin tietokoneelle.</p><style>
+#panel{background:linear-gradient(155deg,#343a3b,#1a1e20 65%);box-shadow:inset 0 1px #505659,0 6px 16px #0005}
+#screens{display:grid;grid-template-columns:1.15fr 1fr;gap:14px}
+#screens pre{margin:4px 0;background:#040909;white-space:pre;font:clamp(11px,2.1vw,18px)/1.32 monospace;letter-spacing:0;color:#e3fcff;padding:10px;border:5px solid #111;border-radius:8px;min-height:9.6em}
+#screens #tft{color:#8ce4c5;font-size:clamp(11px,1.8vw,15px)}
+#panel .row{margin-top:12px}
+#panel .row button{padding:10px 3px}
+#panel .pedals{display:grid;grid-template-columns:repeat(4,1fr);margin:18px 0 0;gap:6px}
+.pedals button{padding:6px;background:#191e20;font-size:12px;min-width:0}
+.pedals button:before{content:'';margin:5px auto 10px;display:block;width:34px;height:34px;border-radius:50%;border:3px solid #888;background:linear-gradient(125deg,#ede9df,#777,#efece2);box-shadow:0 3px 0 #555,0 5px 5px black}
+.pedals button:active:before{transform:translateY(3px)}
+.pedals span{display:block;color:#9be3c8;font-weight:400}
+@media(max-width:570px){#screens{grid-template-columns:1fr}#screens pre{font-size:16px}#screens #tft{font-size:14px}#panel .pedals{grid-template-columns:1fr 1fr}}
+</style>
+<section id="panel">
+<h2>Pedaali · näyttöjen esikatselu</h2>
+<div id="screens"><div><small>OLED · 128 × 64</small><pre id="oled"></pre></div><div><small>H743 TFT · 160 × 80</small><pre id="tft"></pre></div></div>
+<div class="row"><button id="minus">−</button><button id="plus">+</button><button id="ok">OK</button><button id="back">Takaisin</button><button id="hit">Isku</button></div>
+<div class="row"><button id="transport">Käynnistä loop</button><button id="stopDemo">Pysäytä</button></div>
+<p id="context" role="status"></p>
+<div class="pedals" id="pedals"></div>
+<p id="event">FS2 vaihtaa pysäytettynä presettiä ja käynnistää soitossa fillin. Avaa mallivalikko painamalla OK.</p>
+<small>Havainnollistava malli. Valikossa on osa toiminnoista. Presetin vaihto lataa tallennetut arvot.</small>
+</section>
+<nav><button>Presets</button><button>Kytkimet</button><button>Samplet</button><button>Komppi</button></nav>
+<div id="msg" role="status">Yhdistetään…</div>
+<main hidden>
+<article>
+<section><h2>Soitto</h2><div class="row"><select id="slot" aria-label="Preset"></select><button id="load">Lataa</button></div>
+<p>Tallenna nykyiset asetukset valittuun paikkaan tai lataa sen aiempi sisältö.</p>
+<label>Rumpusetti<select id="bank"></select></label>
+<label id="alias">Setin nimi kaikissa preseteissä<input id="name" maxlength="16" placeholder="Rock"></label>
+<p id="source"></p>
+<div class="grid" id="sound"></div></section>
+<section><h2>Filli ja presetin vaihto</h2><div class="grid" id="fillFields"></div>
+<p>Tahdin loppuun ajoitettu filli odottaa ensimmäistä kohtaa, johon se mahtuu kokonaan. Pitkä painallus toimii palautuvalla kytkimellä.</p></section>
+<section><h2>Mikseri</h2><div class="grid" id="mix"></div></section>
+</article>
+<article hidden><section><h2>Jalkakytkimet</h2>
+<p>Valinnat koskevat kaikkia presettejä. Soitto on aktiivinen loopin, fillin tai samplen aikana. Tauko ohittaa soittotilan. Lukittuvalla kytkimellä kumpikin tilanvaihto käynnistää toiminnon.</p>
+<div id="foot" class="grid"></div></section></article>
+<article hidden>
+<section><h2>Koekuuntele pedaalista</h2><div class="grid" id="test"></div></section>
+<section><h2>Oma filliääni</h2><p>Yhteinen WAV, enintään 1 s. Toistuu kerran fillin alussa. Valitse tyypiksi Oma WAV presetin asetuksista.</p>
+<input id="fillFile" type="file" accept=".wav"><div class="row"><button id="uploadFill">Siirrä WAV</button><button id="testFill">Kuuntele ääni</button></div></section>
+<section><h2>SD-kortin rumpusetit</h2>
+<label>Tallennuspaikka<select id="dest"></select></label>
+<p>Valitse valmis KIT.DSB tai viisi perusääntä ja haluamasi tomit. Käytä PCM16 WAV-tiedostoja (44,1 tai 48 kHz). Selain muuntaa äänet monoksi. Siirron jälkeen valitse Presets, nimeä setti ja tallenna se haluamallesi presetille.</p>
+<p>Tyhjät tomipaikat käyttävät synteesiä.</p><label>KIT.DSB<input type="file" id="kit" accept=".dsb"></label>
+<details><summary>Rakenna WAV-tiedostoista</summary><div id="files"></div></details>
+<p>Yli 320 KiB vaatii QSPI-muistin ja CACHE.OK-luvan kortilla. Pidä virta kytkettynä siirron ajan.</p>
+<progress id="progress" value="0" max="1"></progress><button id="upload" class="primary">Lataa KIT.DSB</button></section>
+</article>
+<article hidden><section><h2>Oma komppi</h2>
+<div class="grid"><label>Ruudukko<select id="steps"><option value="16">4/4 · 16</option><option value="12">4/4 · 12 trioli</option><option value="8">4/4 · 8</option><option value="6">3/4 · 6</option></select></label>
+<label>Tempo (BPM)<input id="tempo" type="number" min="20" max="300"></label></div>
+<p>Napauta ruutuja. Vieritä sivusuunnassa nähdäksesi koko tahdin. Muokkaus valitsee oman kompin ja loopin.</p>
+<div id="sequence"></div>
+<div class="row"><button id="listen" class="primary">Kuuntele</button><button id="clear">Tyhjennä</button></div>
+<p>Kuuntelu käyttää kokeiluasetuksia. Käynnistä kuuntelu uudelleen muokkauksen jälkeen.</p>
+<button id="use">Valitse oma komppi</button></section></article>
+<button id="temp">Kokeile ilman kortille tallennusta</button><button class="primary" id="save">Tallenna preset ja kytkimet</button>
+</main>
+<script>
+const $=id=>document.getElementById(id), msg=s=>$('msg').textContent=s
+const voices=['Kick','Snare','Hi-hat','Ride','Crash']
+const actions=['Ei käytössä','Edellinen preset','Seuraava preset','Soita / tauko','Pysäytä','Rumpufilli','Hi-hat ↔ ride','Volume −5','Volume +5','Tap tempo','Mykistä ja pysäytä',...voices,...Array.from({length:8},(_,i)=>'Preset '+(i+1))]
+function add(parent,id,name,values){
+ let label=document.createElement('label')
+ label.textContent=name
+ let el=document.createElement(Array.isArray(values)?'select':'input')
+ el.id=id
+ if(Array.isArray(values))values.forEach((v,i)=>el.add(new Option(v,i)))
+ else Object.assign(el,values)
+ label.append(el);$(parent).append(label)
+ return el
+}
+actions.slice(16).forEach((v,i)=>$('slot').add(new Option(v,i)))
+for(let i=0;i<4;i++){
+ let group=document.createElement('fieldset'),title=document.createElement('legend')
+ group.id='switch'+i;title.textContent='FS'+(i+1)+(i>1?' • optio':'')
+ group.append(title);$('foot').append(group)
+ add(group.id,'a'+i,'Tauko / pysäytetty',actions)
+ add(group.id,'play'+i,'Soiton aikana',[...actions,'Sama kuin tauolla'])
+ add(group.id,'l'+i,'Kytkintyyppi',['Palautuva','Lukittuva'])
+}
+;[['Soittotapa',['Kick','Snare','Vuorottelu','Virveli joka toinen','Yhdessä','Groove']],
+['Rytmi',['Rock','Pop','Disco','Half time','Punk','Funk','Reggae','Shuffle','6/8 Ballad','3/4 Waltz','Tom drive','Oma komppi']],
+['Kello',['Askel','Seuraa','Jatka','Loop']],['Tempo (BPM)',{type:'number',min:20,max:300}],
+['Symbaali',['Hi-hat','Ride']],['Crash-väli (0 pois)',{type:'number',min:0,max:64}],
+['Lähtö',['Mono','Stereo']],['Iskuväli',['1/8','1/4','1/2','1/1']],['Alkulasku',['Pois','Päällä']]]
+.forEach(([n,v],i)=>add('sound','v'+(i<7?i+6:i+13),n,v))
+;[...voices,'Alkulasku','Master'].forEach((n,i)=>{
+ let el=add('mix','v'+(13+i),n,{type:'range',min:0,max:100})
+ el.oninput=()=>el.parentNode.firstChild.data=n+' · '+el.value+' %'
+})
+const tracks=[...voices,'Tom high','Tom mid','Tom low']
+const fillFields=[
+ ['Aloitus',['Heti','Seuraava isku','Seuraava puolitahti','Tahdin loppuun','Seuraava tahti']],
+ ['Pituus',['¼ tahtia','½ tahtia','1 tahti','2 tahtia']],
+ ['Ääni',['Virveli','Tomit','Virveli ja tomit','Oma WAV']],
+ ['Crash lopussa',['Ei','Kyllä']],
+ ['Taustakomppi',['Korvaa','Soita alla']],
+ ['Pitkä painallus',['Yksi filli','Toista pidettäessä']],
+ ['Presetin vaihto',['Heti','Seuraava isku','Seuraava puolitahti','—','Seuraava tahti']]
+]
+fillFields.forEach(([n,v],i)=>add('fillFields','f'+i,n,v))
+$('f6').options[3].remove()
+let masks=Array(8).fill(0),startTime=null
+const size=()=>+$('steps').value
+function useGrid(){
+ $('v6').value=5;$('v7').value=11;$('v8').value=3
+ $('v9').value=$('tempo').value
+}
+function drawGrid(){
+ let g=$('sequence'),n=size()
+ g.replaceChildren()
+ g.style.gridTemplateColumns='76px repeat('+n+',minmax(30px,1fr))'
+ for(let r=-1;r<8;r++){
+  let label=document.createElement('span')
+  label.textContent=r<0?'Askel':tracks[r];g.append(label)
+  for(let i=0;i<n;i++){
+   let c=document.createElement(r<0?'span':'button')
+   c.dataset.step=i
+   if(i%(n===6?2:n/4)===0)c.classList.add('beat')
+   if(r<0)c.textContent=i+1
+   else{
+    c.setAttribute('aria-label',tracks[r]+' '+(i+1))
+    c.setAttribute('aria-pressed',!!(masks[r]&(1<<i)))
+    c.onclick=()=>{
+     masks[r]^=1<<i;c.setAttribute('aria-pressed',!!(masks[r]&(1<<i)))
+     useGrid();msg('Oma komppi · kokeile tai tallenna muutokset')
+    }
+   }
+   g.append(c)
+  }
+ }
+}
+function cursor(step){
+ document.querySelectorAll('#sequence [data-step]').forEach(c=>c.classList.toggle('now',+c.dataset.step===step))
+}
+let auditionTimer
+function endListen(){
+ clearInterval(auditionTimer);startTime=null;cursor(-1)
+ $('listen').textContent='Kuuntele'
+}
+function beginListen(){
+ endListen()
+ startTime=performance.now()
+ let n=size(),dt=60000/+$('tempo').value*(n===6?3:4)/n
+ $('listen').textContent='Pysäytä'
+ auditionTimer=setInterval(()=>cursor(Math.floor((performance.now()-startTime)/dt)%n),30)
+}
+$('listen').onclick=()=>{
+ if(startTime!==null)return run(async()=>{await api('QUIET');endListen();msg('Pysäytetty')})
+ useGrid();return apply(false,true)
+}
+$('steps').onchange=()=>{drawGrid();useGrid()}
+$('tempo').oninput=()=>{$('v9').value=$('tempo').value}
+$('v9').oninput=()=>{$('tempo').value=$('v9').value}
+$('clear').onclick=()=>{if(confirm('Tyhjennä komppi?')){masks.fill(0);drawGrid();useGrid()}}
+$('use').onclick=()=>{useGrid();msg('Oma komppi valittu · tallenna presettiin')}
+$('uploadFill').onclick=()=>run(async()=>{
+ let wav=$('fillFile').files[0]
+ if(!wav||wav.size>5000000)throw Error('Valitse fillin WAV')
+ let a=decode(await wav.arrayBuffer())
+ if(!a.length||a.length>48000)throw Error('Oma filliääni voi olla enintään 1 sekunti')
+ let empty=new Int16Array(1)
+ if(confirm('Korvataanko yhteinen filliääni?'))await transfer(pack([a,empty,empty,empty,empty]),9)
+})
+$('testFill').onclick=()=>run(async()=>{await api('TEST 8');msg('Oma filliääni')})
+
+tracks.forEach((n,i)=>{
+ let b=document.createElement('button');b.textContent=n
+ b.onclick=()=>run(async()=>{await api('TEST '+i);msg(n)})
+ $('test').append(b);add('files','w'+i,n,{type:'file',accept:'.wav'})
+})
+let names=Array(8).fill('')
+function kitLabel(id){
+ return id? id+'. '+(names[id-1]||'K0'+id+'.DSB'):'Oletus · KIT.DSB / ROM'
+}
+function selectBank(id){
+ $('bank').value=id
+ $('alias').hidden=!id
+ $('name').value=id?names[id-1]:''
+ $('source').textContent=id?'K0'+id+'.DSB · enintään 16 ASCII-merkkiä nimessä':'Käytä oletussettiä'
+}
+function kitOptions(id){
+ for(let key of ['bank','dest']){
+  $(key).replaceChildren()
+  for(let i=0;i<9;i++)$(key).add(new Option(kitLabel(i),i))
+  $(key).value=id
+ }
+ selectBank(id)
+}
+$('bank').onchange=()=>selectBank(+$('bank').value)
+let busy=false
+const tabs=[...document.querySelectorAll('nav button')]
+tabs.forEach((b,i)=>b.onclick=()=>{
+ tabs.forEach((t,j)=>t.setAttribute('aria-selected',i===j))
+ document.querySelectorAll('article').forEach((a,j)=>a.hidden=i!==j)
+ $('temp').hidden=$('save').hidden=i===2
+})
+tabs[0].click()
+
+let demo=[0,0,1,2,0,0,2,0,3,120,0,0,0,100,100,100,100,100,100,85,1,1,1,0]
+let presets=Array.from({length:8},(_,i)=>[Math.min(5,i),Math.max(0,i-5),...demo.slice(8)])
+let arrangements=Array.from({length:8},()=>[3,0,0,1,0,0,4,16,0,0,0,0,0,0,0,0])
+let target=0
+let sets=[1,5,0,0,0,0,0,0],labels=['Rock','','','',"80's Pop",'','','']
+let playBindings=[24,5,24,24],blocks=[]
+async function api(body){
+ let [cmd,...args]=body.split(' '),n=args.map(Number)
+ if(cmd==='KITS')return [sets[demo[0]],...labels].join('|')
+ if(cmd==='GET'||cmd==='TEMP'||cmd==='SAVE')queueMicrotask(drawPanel)
+ if(cmd==='GET')return [...demo,...playBindings,...arrangements[demo[0]]].join(' ')
+ if(cmd==='TEST')hitSound(n[0])
+ if(cmd==='LISTEN')previewBeat=-1
+ if(cmd==='LIVE')location.reload()
+ if(cmd==='LOAD')demo=[n[0],...demo.slice(1,6),...presets[n[0]]]
+ if(cmd==='TEMP'||cmd==='SAVE'){
+  demo=[...n.slice(0,20),1,1,...n.slice(20,22)]
+  playBindings=n.slice(22,26)
+  arrangements[n[0]]=n.slice(26,42)
+  let id=Number(args[42][0])
+  sets[n[0]]=id
+  if(id)labels[id-1]=body.split('|')[1]
+  presets[n[0]]=demo.slice(6)
+ }
+ if(cmd==='BEGIN'){blocks=[];target=n[0]}
+ if(cmd==='BLOCK')blocks.push(Uint8Array.from(args[1].match(/../g),h=>parseInt(h,16)))
+ if(cmd==='END'){
+  loadPreviewKit(new Uint8Array(await new Blob(blocks).arrayBuffer()),target)
+  let a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob(blocks));a.download=target===9?'FILL.DSB':+$('dest').value?'K0'+$('dest').value+'.DSB':'KIT.DSB';a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+ }
+ return 'OK'
+}
+async function run(fn){
+ if(busy)return
+ busy=true
+ document.querySelectorAll('button,input,select').forEach(e=>e.disabled=true)
+ try{await fn()}catch(e){msg(e.message)}
+ finally{busy=false;document.querySelectorAll('button,input,select').forEach(e=>e.disabled=false)}
+}
+async function refresh(){
+ let v=(await api('GET')).split(' ').map(Number)
+ if(v.length!==44)throw Error('Tarkista laiteohjelman versio')
+ let [id,...titles]=(await api('KITS')).split('|')
+ if(titles.length!==8)throw Error('Tarkista KITS-versio')
+ names=titles;kitOptions(+id)
+ endListen()
+ $('slot').value=v[0]
+ for(let j=0;j<7;j++)$('f'+j).value=v[28+j]
+ $('steps').value=v[35];$('tempo').value=v[9];masks=v.slice(36,44);drawGrid()
+ for(let i=0;i<4;i++){$('a'+i).value=v[i+2];$('play'+i).value=v[i+24];$('l'+i).value=(v[1]>>i)&1}
+ for(let i=6;i<22;i++){let el=$('v'+i);el.value=v[i<20?i:i+2];if(el.oninput)el.oninput()}
+ document.querySelector('main').hidden=false
+ msg('DEMO   ·   SD '+(v[20]?'OK':'puuttuu')+'   ·   SPI '+(v[21]?'OK':'ei käytössä'))
+}
+$('load').onclick=()=>run(async()=>{await api('LOAD '+$('slot').value);await refresh()})
+function apply(persist,listen=false){return run(async()=>{
+ let v=[+$('slot').value,0]
+ for(let i=0;i<4;i++){v[1]|=+$('l'+i).value<<i;v.push(+$('a'+i).value)}
+ for(let i=6;i<22;i++){let e=$('v'+i);if(!e.value||!e.checkValidity())throw Error('Tarkista arvot');v.push(+e.value)}
+ for(let i=0;i<4;i++)v.push(+$('play'+i).value)
+ for(let j=0;j<7;j++)v.push(+$('f'+j).value)
+ v.push(size(),...masks)
+ if(persist&&!confirm('Korvataanko preset '+(v[0]+1)+' ja tallennetaanko kytkimet?'))return
+ let id=+$('bank').value,title=$('name').value.trim()
+ if(/[^ -~]|[|]/.test(title))throw Error('Käytä nimeen ASCII-merkkejä ilman pystyviivaa')
+ msg('Ladataan settiä… Älä katkaise virtaa.')
+ await api((persist?'SAVE ':'TEMP ')+v.join(' ')+' '+id+'|'+title)
+ endListen()
+ if(listen){await api('LISTEN');beginListen()}
+ if(id)names[id-1]=title
+ kitOptions(id);msg(persist?'Tallennettu esikatseluun':'Käytössä · preset ja kytkimet vain RAM-muistissa')
+})}
+$('temp').onclick=()=>apply(false)
+$('save').onclick=()=>apply(true)
+$('live').onclick=()=>run(async()=>{await api('LIVE');document.querySelector('main').hidden=true;msg('LIVE · Wi-Fi suljettu')})
+function decode(buffer){
+ let d=new DataView(buffer),fmt=0,start=0,size=0
+ if(d.getUint32(0)!==0x52494646||d.getUint32(8)!==0x57415645)throw Error('Virheellinen WAV')
+ for(let i=12;i+8<=buffer.byteLength;){
+  let n=d.getUint32(i+4,true),tag=d.getUint32(i)
+  if(i+8+n>buffer.byteLength)throw Error('Katkennut WAV')
+  if(tag===0x666d7420&&n>=16)fmt=i+8
+  if(tag===0x64617461){start=i+8;size=n}
+  i+=8+n+(n&1)
+ }
+ let c=d.getUint16(fmt+2,true),rate=d.getUint32(fmt+4,true)
+ if(!fmt||!size||d.getUint16(fmt,true)!==1||d.getUint16(fmt+14,true)!==16||![1,2].includes(c)||![44100,48000].includes(rate)||size%(c*2))throw Error('Tarvitaan PCM16 WAV, mono tai stereo, 44,1/48 kHz')
+ let count=size/(c*2),samples=new Int16Array(Math.round(count*48000/rate))
+ function at(i){let p=start+2*c*Math.min(i,count-1);return (d.getInt16(p,true)+d.getInt16(p+2*(c-1),true))/2}
+ for(let i=0;i<samples.length;i++){let p=i*rate/48000,j=Math.floor(p);samples[i]=Math.round(at(j)+(p-j)*(at(j+1)-at(j)))}
+ return samples
+}
+function pack(parts){
+ let out=new Uint8Array(32+parts.reduce((n,a)=>n+a.byteLength,0)),d=new DataView(out.buffer)
+ d.setUint32(0,parts.length===8?0x32425344:0x31425344,true);if(parts.length===5)d.setUint32(4,48000,true)
+ let pos=32
+ parts.forEach((a,i)=>{if(parts.length===8){for(let j=0;j<3;j++)out[4+3*i+j]=a.length>>>(8*j)}
+ else d.setUint32(8+i*4,a.length,true)
+ for(let x of a){d.setInt16(pos,x,true);pos+=2}})
+ let crc=-1
+ for(let i=0;i<out.length;i++)if(i<28||i>=32){crc^=out[i];for(let j=0;j<8;j++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}
+ d.setUint32(28,~crc,true)
+ return out
+}
+$('upload').onclick=()=>run(async()=>{
+ let f=$('kit').files[0],parts=[]
+ const max=2096928
+ if(f&&f.size>max)throw Error('Paketti on liian suuri')
+ const toms=[5,6,7].some(i=>$('w'+i).files.length)
+ for(let i=0;i<(toms?8:5);i++){
+  let wav=$('w'+i).files[0]
+  if(f&&wav)throw Error('Valitse vain yksi lähde')
+  if(i>=5&&!wav){parts.push(new Int16Array(0));continue}
+  if(!f){if(!wav||wav.size>5000000)throw Error('Tarkista '+tracks[i]);parts.push(decode(await wav.arrayBuffer()))}
+ }
+ let data=f?new Uint8Array(await f.arrayBuffer()):pack(parts)
+ if(data.length>max||data.length<42)throw Error('Tarkista paketin koko')
+ let id=+$('dest').value
+ if(!confirm('Korvataanko '+kitLabel(id)+' ('+Math.ceil(data.length/1024)+' KiB)? Muutos koskee kaikkia settiä käyttäviä presettejä.'))return
+ await transfer(data,id)
+})
+async function transfer(data,id){
+ if(startTime!==null){await api('QUIET');endListen()}
+ await api('BEGIN '+id)
+ try{
+  for(let i=0;i<data.length;i+=4096){
+   let hex=Array.from(data.subarray(i,i+4096),b=>b.toString(16).padStart(2,'0')).join('')
+   await api('BLOCK '+i+' '+hex)
+   $('progress').value=Math.min(1,(i+4096)/data.length)
+   msg('Siirretään '+Math.round($('progress').value*100)+' %')
+  }
+  await api('END');if(id===9){msg('Filliääni ladattu');return}selectBank(id);msg('KIT.DSB luotu paikallisesti.')
+ }catch(e){await api('ABORT').catch(()=>{});throw e}
+}
+const builtins=[[8, 17, 68, 255], [8, 25, 68, 255], [8, 85, 68, 170], [8, 73, 16, 255], [8, 51, 68, 255], [16, 1097, 4112, 21845], [8, 16, 16, 85], [12, 65, 520, 2925], [6, 1, 8, 63], [6, 1, 20, 63], [16, 321, 4112, 1285]]
+// Editor-only playback of locally supplied samples or short test hits.
+let ctx,localKits={},cycleStart=0,pausedAt=0,nextPreset=null,fillJob=null,previewBeat=-1
+function unlock(){
+ if(!window.AudioContext)return
+ ctx??=new AudioContext()
+ if(ctx.state==='suspended')ctx.resume()
+}
+document.addEventListener('pointerdown',unlock,{passive:true})
+function loadPreviewKit(data,id){
+ const d=new DataView(data.buffer),eight=d.getUint32(0,true)===0x32425344
+ if(!eight && d.getUint32(0,true)!==0x31425344)throw Error('Virheellinen paketti')
+ let pos=32,clips=[]
+ for(let i=0;i<(eight?8:5);i++){
+  let n=eight?d.getUint32(4+3*i,true)&0xffffff:d.getUint32(8+4*i,true)
+  if(pos+n*2>data.length)throw Error('Katkennut paketti')
+  if(n&&ctx){
+   let buf=ctx.createBuffer(1,n,48000),out=buf.getChannelData(0)
+   for(let j=0;j<n;j++)out[j]=d.getInt16(pos+2*j,true)/32768
+   clips[i]=buf
+  }
+  pos+=2*n
+ }
+ if(pos!==data.length)throw Error('Tarkista paketin koko')
+ localKits[id]=clips
+}
+function hitSound(i){
+ if(!ctx)return
+ let now=ctx.currentTime,gain=ctx.createGain(),v=demo[19]*demo[13+(i>=5?1:i)]/10000
+ gain.connect(ctx.destination)
+ let buf=i===8?localKits[9]?.[0]:localKits[sets[demo[0]]]?.[i]
+ if(buf){
+  let player=ctx.createBufferSource();player.buffer=buf;player.connect(gain);gain.gain.value=v*.35;player.start()
+  return
+ }
+ if(i===8)return
+ const freq=[85,200,6000,4000,3000,180,133,96][i],len=[.16,.11,.05,.22,.38,.32,.35,.4][i]
+ let osc
+ if(i>0&&i<5){
+  osc=ctx.createBufferSource()
+  osc.buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*len),ctx.sampleRate)
+  let a=osc.buffer.getChannelData(0)
+  for(let j=0;j<a.length;j++)a[j]=Math.random()*2-1
+  let filter=ctx.createBiquadFilter();filter.type='highpass';filter.frequency.value=freq
+  osc.connect(filter);filter.connect(gain)
+ }else{
+  osc=ctx.createOscillator();osc.frequency.setValueAtTime(freq*1.6,now)
+  osc.frequency.exponentialRampToValueAtTime(freq*.75,now+len*.6);osc.connect(gain)
+ }
+ gain.gain.setValueAtTime(Math.max(.00001,.14*v),now)
+ gain.gain.exponentialRampToValueAtTime(.00001,now+len)
+ osc.start();osc.stop(now+len)
+}
+function arrangement(){return arrangements[demo[0]]}
+function quarters(){return demo[7]===11?arrangement()[7]===6?3:4:[8,9].includes(demo[7])?3:4}
+function barMs(){return 60000*quarters()/demo[9]}
+function due(mode,span=0){
+ let now=performance.now(),bar=barMs()
+ if(!playing||paused||!mode)return now
+ let quantum=mode===1?bar/quarters():mode===2?bar/2:bar
+ let shift=mode===3?span:0
+ return cycleStart+(Math.floor((now-cycleStart+shift)/quantum)+1)*quantum-shift
+}
+function queueFill(key,held){
+ let a=arrangement(),span=barMs()*(1<<a[1])/4
+ let start=due(a[0],span)
+ fillJob={key,held:held&&a[5]&&!(demo[1]&(1<<key)),start,span,hit:-1,a}
+ $('event').textContent='FS'+(key+1)+' · Filli jonossa'
+}
+async function jump(id,start){
+ let continueLoop=playing&&!paused
+ stopDemo();editing=false;menu=-1
+ await api('LOAD '+id)
+ if(continueLoop&&demo[6]===5){playing=true;cycleStart=start;previewBeat=-1}
+ await refresh()
+}
+function soundGrid(t,n,ms,rows){
+ let step=Math.floor(t*n/ms)
+ if(step<0||step===previewBeat)return
+ previewBeat=step;cursor(step%n)
+ if(fillJob&&performance.now()>=fillJob.start&&!fillJob.a[4])return
+ rows.forEach((m,i)=>{if(m&(1<<(step%n)))hitSound(i)})
+}
+setInterval(()=>{
+ let now=performance.now(),f=fillJob
+ if(f && now>=f.start){
+  let t=now-f.start
+  if(t>=f.span&&!f.held){
+   if(f.a[3])hitSound(4)
+   $('event').textContent=f.a[3]?'Filli päättyi · Crash':'Filli päättyi'
+   fillJob=null;drawPanel()
+  }else{
+   let k=Math.floor(t*demo[9]/15000)
+   if(k!==f.hit){
+    f.hit=k
+    let j=k%((1<<f.a[1])*quarters())
+    let voice=f.a[2]===3?8:f.a[2]===0||(f.a[2]===2&&!(j%2))?1:5+j%3
+    if(voice!==8||!j)hitSound(voice)
+    $('event').textContent='Filli · '+(tracks[voice]||'Oma WAV')+(f.a[4]?' + komppi':'')
+    drawPanel()
+   }
+  }
+ }
+ if(nextPreset&&now>=nextPreset.at){
+  let job=nextPreset;nextPreset=null;jump(job.id,job.at);return
+ }
+ if(startTime!==null||playing&&!paused){
+  let a=arrangement()
+  let n=a[7],rows=a.slice(8)
+  if(demo[7]!==11){
+   let [count,k,s,c]=builtins[demo[7]]
+   n=count;rows=[k,s,demo[10]?0:c,demo[10]?c:0,0]
+   if(demo[7]===10)rows.push(0x0400,0x2000,0x8080)
+  }
+  soundGrid(now-(startTime??cycleStart),n,(n===6?3:4)*60000/demo[9],rows)
+ }
+},12)
+
+let menu=-1,editing=false,playing=false,hits=0,previousTap=0
+let paused=false,sounding=false,sampleTimer
+function inPlay(){return !paused && (playing||sounding||fillJob&&performance.now()>=fillJob.start)}
+function binding(i){return inPlay() && playBindings[i]!==24?playBindings[i]:demo[i+2]}
+function sound(ms){
+ clearTimeout(sampleTimer);sounding=true
+ sampleTimer=setTimeout(()=>{sounding=false;drawPanel()},ms)
+}
+function stopDemo(){
+ nextPreset=fillJob=null;endListen();previewBeat=-1
+ clearTimeout(sampleTimer);paused=playing=sounding=false
+}
+function transport(){
+ if(playing){
+  paused=!paused;sounding=false
+  if(paused){pausedAt=performance.now();nextPreset=fillJob=null}
+  else cycleStart+=performance.now()-pausedAt
+ }
+ else{demo[6]=5;demo[8]=3;playing=true;paused=false;cycleStart=performance.now();previewBeat=-1}
+ drawPanel()
+}
+const fields=[['Play mode',6],['Groove',7],['Hihat / Ride',10],['Crash every',11],['Foot mode',8],['Foot rate',22],['BPM',9],['Master',19],['Output mode',12]]
+const modes=['Kick','Snare','Kick / Snare','Kick+Snare /2','Kick+Snare','Groove']
+function displayValue(i){
+ const el=$('v'+(i===22?20:i))
+ return el?.options?el.options[demo[i]].text:demo[i]
+}
+function drawPanel(){
+ let id=sets[demo[0]],title=id?id+'. '+(labels[id-1]||'K0'+id+'.DSB'):'Default'
+ let p='P'+(demo[0]+1)
+ let rows=[(p+' '+title).slice(0,20),'────────────────────']
+ if(menu>=0){
+  rows=['STOMPBOX MENU','────────────────────']
+  if(editing)rows.push(fields[menu][0],'< '+displayValue(fields[menu][1])+' >')
+  else {
+   let start=Math.min(Math.max(menu-1,0),fields.length-4)
+   fields.slice(start,start+4).forEach(([name],i)=>rows.push((i+start===menu?'> ':'  ')+name))
+  }
+ }else if(demo[6]===5)rows.push(displayValue(7)+(demo[10]?' Ride':' HH'),displayValue(8)+' '+displayValue(22),demo[9]+' BPM '+(paused?'PAUSE':playing?'PLAY':'STOP'),'Crash: '+demo[11])
+ else rows.push(modes[demo[6]],'K:- S:- Hits:'+hits,'Drops:0')
+ $('oled').textContent=rows.join('\n')
+ $('tft').textContent=[demo[9]+' BPM   '+p,'','HITS '+hits+'    RF 0','KIT DEMO  SD OK SPI OK',nextPreset?'NEXT P'+(nextPreset.id+1):fillJob?(performance.now()<fillJob.start?'FILL QUEUED':'FILL'):title,'DROP:0000'].join('\n')
+ $('context').textContent=paused?'TAUKO':playing?'SOITTO · Loop':inPlay()?'SOITTO · Sample / filli':'PYSÄYTETTY'
+ $('transport').textContent=paused?'Jatka':playing?'Tauko':'Käynnistä loop'
+ for(let i=0;i<4;i++)$('fs'+i).lastChild.textContent=actions[binding(i)]
+}
+function turn(delta){
+ if(menu<0)menu=0
+ else if(!editing)menu=(menu+delta+fields.length)%fields.length
+ else{
+  let i=fields[menu][1],el=$('v'+(i===22?20:i))
+  demo[i]=Math.min(el.options?el.options.length-1:+el.max,Math.max(+el.min||0,demo[i]+delta))
+ }
+ drawPanel()
+}
+$('minus').onclick=()=>turn(-1)
+$('plus').onclick=()=>turn(1)
+$('ok').onclick=()=>{if(menu<0)menu=0;else editing=!editing;drawPanel()}
+$('back').onclick=()=>{if(editing)editing=false;else menu=-1;drawPanel()}
+$('transport').onclick=transport
+$('stopDemo').onclick=()=>{stopDemo();drawPanel()}
+$('hit').onclick=()=>{if(!paused){hits++;sound(1200);drawPanel()}}
+for(let i=0;i<4;i++){
+ let b=document.createElement('button');b.id='fs'+i;b.textContent='FS'+(i+1)
+ b.append(document.createElement('span'));$('pedals').append(b)
+ let pressed=false
+ b.onpointerdown=e=>{
+  if(binding(i)!==5||busy)return
+  pressed=true;b.setPointerCapture(e.pointerId);queueFill(i,true);drawPanel()
+ }
+ b.onlostpointercapture=()=>{if(fillJob?.key===i)fillJob.held=false}
+ b.onclick=()=>run(async()=>{
+  if(pressed){pressed=false;return}
+  let a=binding(i)
+  $('event').textContent='FS'+(i+1)+' · '+actions[a]
+  if(a===1||a===2||a>=16){
+   let id=a>=16?a-16:((nextPreset?.id??demo[0])+(a===1?7:1))%8
+   let at=due(arrangement()[6])
+   if(at<=performance.now())await jump(id,at)
+   else {nextPreset={id,at};drawPanel()}
+   return
+  }else if(a===3)transport()
+  else if(a===4||a===10)stopDemo()
+  else if(a===5)queueFill(i,false)
+  else if(a>=11&&a<=15){hitSound(a-11);sound(1200)}
+  else if(a===6)demo[10]^=1
+  else if(a===7||a===8)demo[19]=Math.max(0,Math.min(100,demo[19]+(a===7?-5:5)))
+  else if(a===9){let now=Date.now(),gap=now-previousTap;if(gap>=200&&gap<=3000)demo[9]=Math.round(60000/gap);previousTap=now}
+  drawPanel()
+ })
+}
+drawPanel()
+
+run(refresh)
+</script></html>
