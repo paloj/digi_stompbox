@@ -9,6 +9,9 @@ void panelConfigure(PanelPreferences value) { preferences = value; }
 #if defined(PANEL_ENABLED) && PANEL_ENABLED
 #include <Arduino.h>
 #include <Wire.h>
+#ifdef MAINBOARD_H743
+#include "h743/board.h"
+#endif
 #include <U8g2lib.h>
 #include "panel_input.h"
 #include "panel_startup.h"
@@ -23,7 +26,15 @@ static_assert(PANEL_ENCODER_EDGES == 2 || PANEL_ENCODER_EDGES == 4, "Use 2 or 4 
 static_assert(PANEL_ENCODER_DIRECTION == 1 || PANEL_ENCODER_DIRECTION == -1, "Use encoder direction 1 or -1");
 
 namespace {
+#ifdef MAINBOARD_H743
+constexpr uint32_t oledClock = Board::scl, oledData = Board::sda, encoderA = Board::encA, encoderB = Board::encB;
+constexpr uint32_t pushPin = Board::push, confirmPin = Board::ok, backPin = Board::back;
+uint32_t encoderBits() { return GPIOE->IDR & 3; }
+#else
+constexpr uint32_t oledClock = PB6, oledData = PB7, encoderA = PB8, encoderB = PB9;
 constexpr uint32_t pushPin = PC0, confirmPin = PC1, backPin = PC2;
+uint32_t encoderBits() { return (GPIOB->IDR >> 8) & 3; }
+#endif
 U8G2_SH1106_128X64_NONAME_F_HW_I2C display(U8G2_R0, U8X8_PIN_NONE);
 EncoderDecoder encoder(3, PANEL_ENCODER_EDGES);
 volatile int32_t encoderPending = 0;
@@ -57,20 +68,20 @@ struct OledBus {
         if (wireStarted) Wire.end(); // STM32 Wire.end() requires an initialized handle.
         // Release the lines as open drain. A stuck SDA is clocked out before
         // enabling I2C; no pin is ever driven high against another device.
-        pinMode(PB6, OUTPUT_OPEN_DRAIN); pinMode(PB7, OUTPUT_OPEN_DRAIN);
-        digitalWrite(PB6,HIGH); digitalWrite(PB7,HIGH);
+        pinMode(oledClock, OUTPUT_OPEN_DRAIN); pinMode(oledData, OUTPUT_OPEN_DRAIN);
+        digitalWrite(oledClock,HIGH); digitalWrite(oledData,HIGH);
         delayMicroseconds(10);
-        if (digitalRead(PB7) == LOW) {
+        if (digitalRead(oledData) == LOW) {
             for (uint32_t i = 0; i < 9; ++i) {
-                digitalWrite(PB6,LOW); delayMicroseconds(5);
-                digitalWrite(PB6,HIGH); delayMicroseconds(5);
+                digitalWrite(oledClock,LOW); delayMicroseconds(5);
+                digitalWrite(oledClock,HIGH); delayMicroseconds(5);
             }
         }
         // STOP condition with both lines released afterward.
-        digitalWrite(PB6,LOW); digitalWrite(PB7,LOW); delayMicroseconds(5);
-        digitalWrite(PB6,HIGH); delayMicroseconds(5);
-        digitalWrite(PB7,HIGH); delayMicroseconds(5);
-        Wire.setSCL(PB6); Wire.setSDA(PB7); Wire.begin(); Wire.setClock(400000);
+        digitalWrite(oledClock,LOW); digitalWrite(oledData,LOW); delayMicroseconds(5);
+        digitalWrite(oledClock,HIGH); delayMicroseconds(5);
+        digitalWrite(oledData,HIGH); delayMicroseconds(5);
+        Wire.setSCL(oledClock); Wire.setSDA(oledData); Wire.begin(); Wire.setClock(400000);
         wireStarted = true;
     }
     bool probe(uint8_t address) {
@@ -87,7 +98,7 @@ struct OledBus {
 };
 
 void encoderIrq() {
-    const int step = encoder.update((GPIOB->IDR >> 8) & 3) * PANEL_ENCODER_DIRECTION;
+    const int step = encoder.update(encoderBits()) * PANEL_ENCODER_DIRECTION;
     if ((step > 0 && encoderPending < 1024) || (step < 0 && encoderPending > -1024))
         encoderPending += step;
 }
@@ -110,7 +121,11 @@ int itemCount() {
     if (page == Page::Pan) return 201;
     if (page == Page::Output) return 2;
     if (page == Page::Info) return 12;
+#ifdef MAINBOARD_H743
+    return 19; // V1 has no analog loopback circuit.
+#else
     return 20;
+#endif
 }
 const char *menuTitle() {
     if (page == Page::Output) return "OUTPUT MODE";
@@ -140,7 +155,11 @@ const char *infoLine(int item) {
             return version;
         case 2: return "Platform STM32 " STOMPBOX_PLATFORM_VERSION;
         case 3: return "U8g2: " STOMPBOX_OLED_LIBRARY_VERSION;
+#ifdef MAINBOARD_H743
+        case 4: return "WeAct STM32H743VI";
+#else
         case 4: return "WeAct STM32F405RG";
+#endif
         case 5: return "DAC: PCM5102A I2S";
         case 6: return "Piezo: LM393 DO";
         case 7: return "OLED cfg: SH1106";
@@ -292,7 +311,7 @@ void render(const PanelStatus &s) {
 
     } else {
         display.drawStr(0, 9, "INPUT TEST");
-        snprintf(line, sizeof(line), "A:%d B:%d Pos:%ld", digitalRead(PB8), digitalRead(PB9), static_cast<long>(encoderPosition));
+        snprintf(line, sizeof(line), "A:%d B:%d Pos:%ld", digitalRead(encoderA), digitalRead(encoderB), static_cast<long>(encoderPosition));
         display.drawStr(0, 22, line);
         snprintf(line, sizeof(line), "P:%d C:%d B:%d", digitalRead(pushPin), digitalRead(confirmPin), digitalRead(backPin));
         display.drawStr(0, 34, line);
@@ -318,18 +337,25 @@ void render(const PanelStatus &s) {
 }
 
 void panelBegin() {
-    pinMode(PB8, INPUT_PULLUP); pinMode(PB9, INPUT_PULLUP);
+    pinMode(encoderA, INPUT_PULLUP); pinMode(encoderB, INPUT_PULLUP);
     pinMode(pushPin, INPUT_PULLUP); pinMode(confirmPin, INPUT_PULLUP); pinMode(backPin, INPUT_PULLUP);
-    encoder = EncoderDecoder((GPIOB->IDR >> 8) & 3, PANEL_ENCODER_EDGES);
-    attachInterrupt(digitalPinToInterrupt(PB8), encoderIrq, CHANGE);
-    attachInterrupt(digitalPinToInterrupt(PB9), encoderIrq, CHANGE);
+    encoder = EncoderDecoder(encoderBits(), PANEL_ENCODER_EDGES);
+#ifndef MAINBOARD_H743
+    attachInterrupt(digitalPinToInterrupt(encoderA), encoderIrq, CHANGE);
+    attachInterrupt(digitalPinToInterrupt(encoderB), encoderIrq, CHANGE);
     // B8/B9 are EXTI8/9: do not use B1, which would collide with piezo A1.
     HAL_NVIC_SetPriority(EXTI9_5_IRQn, 4, 0);
+#endif
     OledBus bus;
     oledAddress = startColdOled(bus);
-    if (!oledAddress) Serial.println("PANEL OLED not ready; retrying in background. Check 3V3/GND/B6 SCL/B7 SDA if it stays missing.");
-    Serial.println("PANEL: TRA=B8 TRB=B9 PSH=C0 CON=C1 BAK=C2; buttons active LOW");
+    if (!oledAddress) Serial.println("PANEL OLED unavailable, retrying in background");
 }
+
+#ifdef MAINBOARD_H743
+// PE1 shares EXTI1 with PA1. Sample both quadrature inputs once per DMA half.
+void panelEncoderTick() { encoderIrq(); }
+#endif
+
 
 void panelMessage(const char *title, const char *detail) {
     if (oledAddress) drawMessage(title,detail);

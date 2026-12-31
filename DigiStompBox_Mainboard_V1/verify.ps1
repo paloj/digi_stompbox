@@ -16,3 +16,6 @@ Invoke-BoardCheck sch export pdf -o build/sch.pdf "$n.kicad_sch"
 Invoke-BoardCheck pcb render --width 1000 --height 800 --zoom 1.15 -o build/front.png "$n.kicad_pcb"
 python check.py
 if ($LASTEXITCODE) { throw "Netlist check failed" }
+
+python inventory.py
+if ($LASTEXITCODE) { throw "Pin allocation check failed" }

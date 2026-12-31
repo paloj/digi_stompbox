@@ -14,9 +14,10 @@ each with unpopulated 0805 pads for a pull-up, pull-down and capacitor.
 |---|---|
 | KiCad 11 design | [ERC](DigiStompBox_Mainboard_V1/review/erc.txt) and [DRC](DigiStompBox_Mainboard_V1/review/drc.txt) passed. No unrouted connections or schematic-to-board differences. |
 | Hardware validation | Pending. Check socket fit, enclosure clearance and supply voltages under load before ordering the board. |
-| Firmware | [Prototype 2](Prototype_2_STM32F405/audio_latency/README.md) runs on the STM32F405. The H743 port and end-to-end latency tests on Mainboard V1 are pending. |
+| Firmware | [Prototype 2](Prototype_2_STM32F405/audio_latency/README.md) runs on the STM32F405. [H743 v27](Prototype_2_STM32F405/audio_latency/H743.md) builds with SD kit loading, QSPI cache, SPI settings and a second display. Bench validation is pending. |
+| Remote trigger | [Optional ESP32-C3 transmitter and receiver](RemoteTrigger/README.md) use J2 pins 37–38. Both builds still need radio and latency tests. |
 
-[KiCad project](DigiStompBox_Mainboard_V1/DigiStompBox_Mainboard_V1.kicad_pro) · [Module pin map](DigiStompBox_Mainboard_V1/pin-map.csv)
+[KiCad project](DigiStompBox_Mainboard_V1/DigiStompBox_Mainboard_V1.kicad_pro) · [Component list and connections (CSV)](DigiStompBox_Mainboard_V1/components.csv) · [WeAct pin assignments](DigiStompBox_Mainboard_V1/PINS.md) · [Expansion headers (CSV)](DigiStompBox_Mainboard_V1/expansion.csv)
 
 ### Mainboard V1 in 3D
 
@@ -33,6 +34,14 @@ each with unpopulated 0805 pads for a pull-up, pull-down and capacitor.
 ![Mainboard V1 routing viewed from the component side](DigiStompBox_Mainboard_V1/review/layout.png)
 
 Front copper is red and back copper is blue. The internal ground and 3.3 V planes are hidden.
+
+### Wireless tap trigger wiring
+
+A guitar-mounted piezo feeds the ESP32-C3 transmitter. The receiver connects to J2 pin 37 (GND) and pin 38 (PD10) through the transistor circuit shown below.
+
+[![ESP-NOW tap trigger wiring for the guitar transmitter and Mainboard V1 receiver](RemoteTrigger/wiring.svg)](RemoteTrigger/wiring.svg)
+
+See the [wiring and firmware guide](RemoteTrigger/README.md) for assembly and testing. Use the `mainboard_h743_radio` build to enable the receiver input.
 
 ## Project Goal
 

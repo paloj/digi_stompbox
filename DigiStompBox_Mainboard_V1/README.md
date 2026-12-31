@@ -6,6 +6,15 @@ KiCad 11 • WeAct STM32H743VIT6 + 0,96″ TFT • modulaarinen pedaali
 
 **Prototyyppi, ei vielä tilausvalmis.** [Kaavio](review/sch.pdf) · [Nastakartta](pin-map.csv) · [Varapinnit](expansion.csv) · [ERC](review/erc.txt) · [DRC](review/drc.txt)
 
+[Pinnien käyttötarkoitukset](PINS.md) · [Komponentit ja liitännät](components.csv) · [H743-firmware](../Prototype_2_STM32F405/audio_latency/H743.md)
+
+## Valinnainen radioliitäntä
+
+J2.37 (GND) ja J2.38 (PD10) muodostavat kaksinapaisen liitännän [erilliselle radiovastaanottimelle](../RemoteTrigger/README.md).
+Asenna tarvittaessa vain tätä paria vastaava 1×2-piikkirima. Myös R101 (10 kΩ, 0805) on valinnainen.
+R102 ja C51 jätetään tyhjiksi. Radioversiossa muuhun käyttöön jää 38 GPIO:ta.
+Liitin on signaalitulo, vastaanotin saa käyttövirran erikseen.
+
 ## Kytkentäkaavio
 
 [![Mainboard V1:n kytkentäkaavio ja varapinnien komponenttipaikat](review/schematic.png)](review/sch.pdf)
@@ -60,7 +69,7 @@ Nasta 1 on neliö. J3–J5 etenevät komponenttipuolelta vasemmalta oikealle.
 Tavoitteena I2C1 ja I2S2. Paneelilla käytetään sen omia 3,3 V väylävetoja
 sekä painikkeille ja enkooderille MCU:n sisäisiä ylösvetoja. Varmista
 I²C-vetojen olemassaolo. DCMI-kameraa ei voi käyttää samaan aikaan.
-H743-firmware ja laitetesti ovat erillinen työvaihe.
+H743-firmware on käännetty. Laitetesti odottaa fyysistä kokoonpanoa.
 PA0 on saatavilla J1:llä. Erillistä FSR-jännitteenjakoa tai analogista
 viivemittauskytkentää ei ole asennettu. Älä kytke linjatasoa suoraan PA0:aan.
 

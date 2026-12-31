@@ -1,5 +1,8 @@
 # PCM5102A audio latency / audioviivetesti
 
+**Mainboard V1 / STM32H743** käyttää [omaa v27-h7-ohjetta](H743.md). Valitse PlatformIO:ssa
+`mainboard_h743` tai `mainboard_h743_radio`. Alla oleva F405-kytkentä ei sovi H743:lle.
+
 **v26:** OLEDin kylmäkäynnistyksen korjaus: virtojen asettumisaika,
 I2C-väylän vapautus ja uusintayritykset. Näyttö alustetaan ennen USB-/ADC-
 odotuksia; näyttöversio ei odota USB-monitoria tallennetussa LATENCY-tilassa.

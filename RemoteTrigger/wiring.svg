@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="570" viewBox="0 0 1060 570">
+<title>DigiStompBox – valinnainen koputustriggeri</title>
+<desc>LM393 kytketään lähettimen GPIO4-nastaan. Vastaanottimen GPIO4 ohjaa 10 kilo-ohmin vastuksella NPN-transistoria. Kollektori on J2.38 ja emitteri J2.37.</desc>
+<style>text{font-family:Arial,sans-serif;fill:#162839;font-size:17px} .head{font-size:23px;font-weight:bold}.small{font-size:15px}.note{font-weight:bold;fill:#006b62}.part{fill:white;stroke:#506579;stroke-width:2}.trace{fill:none;stroke:#08796c;stroke-width:3;stroke-linejoin:round}.ground{fill:none;stroke:#43586a;stroke-width:3}</style>
+<rect width="1060" height="570" rx="14" fill="#f3f6fa"/>
+<text x="34" y="40" class="head">01   Kitara  /  lähetin</text>
+<text x="1024" y="40" text-anchor="end" class="note">DigiStompBox  ·  Mainboard V1</text>
+<rect x="34" y="82" width="145" height="70" rx="6" class="part"/>
+<text x="106" y="124" text-anchor="middle">Piezolevy</text>
+<rect x="248" y="61" width="224" height="127" rx="6" class="part"/>
+<text x="263" y="91" class="note">LM393</text><text x="263" y="124">IN</text>
+<text x="420" y="91">VCC</text><text x="420" y="124">DO</text><text x="420" y="160">GND</text>
+<rect x="642" y="61" width="381" height="127" rx="6" class="part"/>
+<text x="658" y="91">3V3</text><text x="658" y="124">GPIO4</text><text x="658" y="160">GND</text>
+<text x="752" y="91" class="note">ESP32-C3  /  TX</text><text x="752" y="125">Oma USB-syöttö</text>
+<text x="752" y="160">ESP-NOW  ·  kanava 6</text>
+<path d="M179 117H248 M472 117H642" class="trace"/><path d="M472 85H642" stroke="#be5527" stroke-width="3"/><path d="M472 154H642" class="ground"/>
+<path d="M34 220H1024" stroke="#cad4de" stroke-width="2"/>
+<text x="34" y="260" class="head">02   Pedaali  /  vastaanotin</text>
+<rect x="34" y="307" width="222" height="164" rx="6" class="part"/>
+<text x="50" y="338" class="note">ESP32-C3  /  RX</text>
+<text x="50" y="368">Oma USB-syöttö</text>
+<text x="181" y="400">GPIO4</text><text x="199" y="454">GND</text>
+<rect x="810" y="293" width="213" height="177" rx="6" class="part"/>
+<text x="827" y="321" class="note">Mainboard V1</text>
+<text x="827" y="358">J2.38   PD10</text>
+<text x="827" y="454">J2.37   GND</text>
+<text x="827" y="387" class="small">Sisäinen ylösveto</text>
+<text x="827" y="409" class="small">Laskeva reuna</text>
+<path d="M256 394H321 M405 394H612 M483 394V428 M483 480V503 M668 360V352H810" class="trace"/>
+<rect x="321" y="383" width="84" height="22" class="part"/>
+<text x="363" y="372" text-anchor="middle">10 kΩ</text>
+<rect x="472" y="428" width="22" height="52" class="part"/>
+<text x="459" y="460" text-anchor="end">100 kΩ</text>
+<circle cx="483" cy="394" r="5" fill="#08796c"/>
+<path d="M612 357V431 M612 381L668 360 M612 407L668 437V503" class="ground"/>
+<path d="M659 432L643 431L650 419Z" fill="#43586a"/>
+<text x="583" y="382">B</text><text x="674" y="342">C</text><text x="681" y="443">E</text>
+<text x="694" y="387" class="note">Q_RX</text><text x="694" y="410">2N3904</text>
+<path d="M256 448H287V503H775V448H810" class="ground"/>
+<circle cx="483" cy="503" r="5" fill="#43586a"/><circle cx="668" cy="503" r="5" fill="#43586a"/>
+<text x="34" y="546" class="small">RX ja emolevy jakavat maan. Älä yhdistä käyttöjännitteitä. Tarkista transistorin jalkajärjestys ostetun osan datalehdestä.</text>
+</svg>
