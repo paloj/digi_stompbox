@@ -6,7 +6,25 @@
 #include "firmware_version.h"
 #include "display.h"
 
+#include "pedal.h"
+#include "fill_voice.h"
+#include "link.h"
+void readBank(Pedal::Bank &);
+bool writeBank(Pedal::Bank &);
+bool beginKit(unsigned),finishKit(bool),appendKit(uint32_t,const uint8_t*,unsigned);
+void abortKit();
 namespace {
+volatile bool setupMode=false, paused=false;
+Pedal::Bank bank;
+Timing::Grid grid;
+Timing::Roll roll;
+FillVoice fillVoice;
+volatile int pendingPreset=-1;
+volatile bool titlePending=false;
+uint32_t fillClock=0;
+void clearSequence(){
+    roll.cancel();grid={};fillVoice.stop();pendingPreset=-1;
+}
 Storage storage;
 VoiceMixer mixer(audioPcm, audioLengths, audioClipCount);
 GrooveClock grooveClock;
@@ -32,20 +50,25 @@ alignas(32) uint16_t pcm[128];
 volatile bool modeChanging=true;
 
 GrooveSettings currentGrooveSettings() { return {selectedGroove, selectedCymbal, crashEvery}; }
+unsigned barSteps(){
+    return selectedGroove==Groove::Custom ? bank.patterns[bank.selected].steps : grooveDefinition(selectedGroove).steps;
+}
+unsigned barQuarters(){return barSteps()==6 ? 3 : 4;}
 uint32_t currentHitMask(uint32_t phase) {
+    if(playbackPattern==PlayPattern::Groove && selectedGroove==Groove::Custom){
+        return bank.patterns[bank.selected].mask(phase) | (crashEvery && (phase+1)%crashEvery==0?16u:0u);
+    }
     return playbackPattern==PlayPattern::Groove ? grooveMask(currentGrooveSettings(),phase)
                                                : patternMask(playbackPattern,phase);
 }
 void selectMode(bool) {
     noInterrupts();
-    mixer.stop();
+    mixer.stop(); paused=false; clearSequence();
     activeVoices=patternPhase=liveRead=liveWrite=0;
     hitGate.reset();
     radioGate.reset();
     modeChanging=false;
-    const auto def=grooveDefinition(selectedGroove);
-    grooveClock.configure(clockSettings, def.steps,
-        selectedGroove==Groove::Ballad68 || selectedGroove==Groove::Waltz34 ? 3 : 4);
+    grooveClock.configure(clockSettings,barSteps(),barQuarters());
     interrupts();
 }
 void serviceSettings(bool force=false) {
@@ -71,11 +94,15 @@ void serviceSettings(bool force=false) {
 }
 #include "../live_controls.inc"
 
+#include "controls.inc"
+#ifdef REMOTE_TRIGGER
+#include "wifi.inc"
+#endif
 void enqueue(HitGate &gate, bool radio) {
     const auto now=micros();
     const uint32_t key=__get_PRIMASK();
     __disable_irq();
-    if (!modeChanging && gate.allows(now)) {
+    if (!modeChanging && !setupMode && !paused && gate.allows(now)) {
         const auto w=liveWrite;
         if (w-liveRead<8) {
             events[w%8]=audioFrameClock;
@@ -91,6 +118,11 @@ void enqueue(HitGate &gate, bool radio) {
 void fill(unsigned offset) {
     ++callbacks;
     panelEncoderTick();
+    if (modeChanging) {
+        memset(pcm+offset,0,128);
+        if (SCB->CCR & SCB_CCR_DC_Msk) SCB_CleanDCache_by_Addr((uint32_t*)(pcm+offset),128);
+        return;
+    }
     if (liveRead!=liveWrite) {
         __DMB();
         const auto when=events[liveRead%8];
@@ -99,18 +131,14 @@ void fill(unsigned offset) {
         else mixer.startMask(currentHitMask(patternPhase++));
     }
     for (unsigned i=offset; i<offset+64; i+=2) {
-        if (playbackPattern==PlayPattern::Groove) {
-            if (grooveClock.tick(audioFrameClock)) mixer.startMask(currentHitMask(grooveClock.phase()-1));
-            if (grooveClock.takeCountHit()) mixer.startCount();
-            if (grooveClock.takeStopCrash()) mixer.start(4);
-            patternPhase=grooveClock.phase();
-        }
-        ++audioFrameClock;
-        auto frame=mixer.nextStereo();
+        musicalFrame();
+        ++fillClock; // One-shot fills also run while the groove is paused.
+        if(!paused) ++audioFrameClock;
+        auto frame=mixer.nextStereo(fillVoice.next());
         pcm[i]=frame.left;
         pcm[i+1]=frame.right;
     }
-    activeVoices=mixer.activeMask();
+    activeVoices=mixer.activeMask() | (fillVoice.busy()?256:0);
     if (SCB->CCR & SCB_CCR_DC_Msk) SCB_CleanDCache_by_Addr((uint32_t*)(pcm+offset),128);
 }
 bool startAudio() {
@@ -154,22 +182,40 @@ void dashboard() {
     static uint32_t prev=0,lastDma=0;
     if (millis()-prev<150) return;
     prev=millis();
+#ifdef REMOTE_TRIGGER
+    if(setupMode) {
+        row(3,2,"DigiStompBox",ST77XX_GREEN);
+        row(27,1,"WiFi / SETUP",ST77XX_WHITE);
+        row(42,1,password,ST77XX_YELLOW);
+        row(55,1,"http://192.168.4.1",ST77XX_CYAN);
+        row(68,1,"Hold RX BOOT to exit",ST77XX_WHITE);
+        displayFlush(false); return;
+    }
+#endif
     char s[32];
     bool stalled=callbacks==lastDma || dmaErrors;
     lastDma=callbacks;
-    snprintf(s,sizeof s,"%3u BPM %s ",clockSettings.bpm,stalled?"ERR":"   ");
+    snprintf(s,sizeof s,"%3u BPM P%u %s",clockSettings.bpm,bank.selected+1,stalled?"ERR":paused?"II":"  ");
     row(3,2,s,stalled?ST77XX_RED:ST77XX_GREEN);
     snprintf(s,sizeof s,"HITS %06lu   RF %06lu",liveAccepted%1000000UL,remoteHits%1000000UL);
     row(27,1,s,ST77XX_WHITE);
     snprintf(s,sizeof s,"KIT %-6s SD %s SPI %s",storage.source,storage.sd?"OK":"--",storage.settings?"OK":"--");
     row(42,1,s,ST77XX_CYAN);
-    row(55,1,storage.message,ST77XX_YELLOW);
+    int target=pendingPreset;
+    if(target>=0) snprintf(s,sizeof s,"NEXT P%d",target+1);
+    else snprintf(s,sizeof s,"%s",roll.pending?"FILL QUEUED":roll.active?"FILL":kitStatus);
+    row(55,1,s,ST77XX_YELLOW);
     snprintf(s,sizeof s,"Q:%06lX  DROP:%04lu",storage.qspiId,liveOverflow%10000UL);
     row(68,1,s,ST77XX_WHITE);
     bool beat;
     noInterrupts(); beat=grooveClock.beatOn(audioFrameClock); interrupts();
     displayFlush(beat);
 }
+}
+const char *panelKitTitle() {
+    static char title[24];
+    snprintf(title,sizeof title,"P%u %.17s",bank.selected+1,kitStatus);
+    return title;
 }
 extern "C" void DMA1_Stream4_IRQHandler() { HAL_DMA_IRQHandler(&tx); }
 extern "C" void HAL_I2S_TxHalfCpltCallback(I2S_HandleTypeDef *) { fill(0); }
@@ -182,11 +228,26 @@ void setup() {
     displayBegin();
     row(4,1,"DIGI / CHECKING STORAGE",ST77XX_WHITE);
     displayFlush(false);
-    const int16_t *clips[5]; uint32_t lengths[5];
+    const int16_t *clips[8]={}; uint32_t lengths[8]={};
     for(unsigned i=0;i<5;++i){clips[i]=audioPcm[i]; lengths[i]=audioLengths[i];}
     storage=loadStorage(clips,lengths);
-    mixer=VoiceMixer(clips,lengths,5);
+    mixer=VoiceMixer(clips,lengths,8);
+    bank.defaults();
+    if(storage.sd) {readBank(bank);loadFillSample();}
+    scanSwitches(true);
+#ifdef REMOTE_TRIGGER
+    bridge.begin(460800);
+#endif
     settingsLoad(saved);
+    if(bank.serial) {
+        // A saved SD preset owns both the kit and the sound settings.
+        // Mixing the last SPI snapshot with an unrelated kit is ambiguous.
+        SettingsCodec::decode(bank.presets[bank.selected],saved);
+    } else bank.presets[0]=SettingsCodec::encode(saved,1);
+    if(storage.sd && (bank.serial || !strcmp(storage.source,"ROM"))) {
+        currentKit=255;
+        if(!switchKit(bank.kit[bank.selected])) currentKit=255;
+    }
     storage.settings=settingsAvailable();
     saved.live=true;
     observed=saved;
@@ -223,6 +284,12 @@ void loop() {
             Serial.print(remoteHits); Serial.print("/"); Serial.println(liveOverflow);
         }
     }
+#ifdef REMOTE_TRIGGER
+    serviceLink();
+#endif
+    if(titlePending){titlePending=false;showKit();}
+    scanSwitches();
+    if(setupMode) { dashboard(); return; }
     servicePanel();
     serviceSettings();
     dashboard();

@@ -1,4 +1,4 @@
-"""Create a DSB1 pack from the same five inputs as the internal samples."""
+"""Create a DSB1 or DSB2 pack with optional tom_high, tom_mid and tom_low WAVs."""
 import argparse
 from pathlib import Path
 import struct
@@ -11,8 +11,13 @@ RAM_BYTES = 320 * 1024
 
 def encode(folder):
     lengths, data = [], bytearray()
-    for name in SAMPLE_NAMES:
+    toms=("tom_high","tom_mid","tom_low")
+    extended=any((folder/(name+".wav")).exists() for name in toms)
+    for name in list(SAMPLE_NAMES)+(list(toms) if extended else []):
         path = folder / (name + ".wav")
+        if name in toms and not path.exists():
+            lengths.append(0)
+            continue
         with wave.open(str(path), "rb") as wav:
             n = wav.getnframes()
             if (wav.getnchannels(), wav.getsampwidth(), wav.getcomptype()) != (1, 2, "NONE"):
@@ -27,7 +32,8 @@ def encode(folder):
         data.extend(struct.pack(f"<{len(samples)}h", *samples))
         if len(data) > MAX_BYTES:
             raise ValueError("Kit exceeds the QSPI slot")
-    prefix = struct.pack("<4s6I", b"DSB1", 48000, *lengths)
+    prefix = (b"DSB2"+b"".join(n.to_bytes(3,"little") for n in lengths) if extended
+              else struct.pack("<4s6I", b"DSB1", 48000, *lengths))
     return prefix + struct.pack("<I", zlib.crc32(prefix + data)) + data
 
 if __name__ == "__main__":

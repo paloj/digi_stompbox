@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 $cli = "$env:LOCALAPPDATA\Programs\KiCad\11.0\bin\kicad-cli.exe"
 if (!(Test-Path $cli)) { $cli = (Get-Command kicad-cli).Source }
-$n = 'DigiStompBox_Mainboard_V1'
+$n = 'DigiStompBox_Mainboard_V1_1'
 New-Item -ItemType Directory -Force build | Out-Null
 function Invoke-BoardCheck {
     & $cli @args

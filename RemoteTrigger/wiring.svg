@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="570" viewBox="0 0 1060 570">
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="1010" viewBox="0 0 1060 1010">
 <title>DigiStompBox – valinnainen koputustriggeri</title>
 <desc>LM393 kytketään lähettimen GPIO4-nastaan. Vastaanottimen GPIO4 ohjaa 10 kilo-ohmin vastuksella NPN-transistoria. Kollektori on J2.38 ja emitteri J2.37.</desc>
 <style>text{font-family:Arial,sans-serif;fill:#162839;font-size:17px} .head{font-size:23px;font-weight:bold}.small{font-size:15px}.note{font-weight:bold;fill:#006b62}.part{fill:white;stroke:#506579;stroke-width:2}.trace{fill:none;stroke:#08796c;stroke-width:3;stroke-linejoin:round}.ground{fill:none;stroke:#43586a;stroke-width:3}</style>
-<rect width="1060" height="570" rx="14" fill="#f3f6fa"/>
+<rect width="1060" height="1010" rx="14" fill="#f3f6fa"/>
 <text x="34" y="40" class="head">01   Kitara  /  lähetin</text>
-<text x="1024" y="40" text-anchor="end" class="note">DigiStompBox  ·  Mainboard V1</text>
+<text x="1024" y="40" text-anchor="end" class="note">DigiStompBox  ·  Mainboard V1.1</text>
 <rect x="34" y="82" width="145" height="70" rx="6" class="part"/>
 <text x="106" y="124" text-anchor="middle">Piezolevy</text>
 <rect x="248" y="61" width="224" height="127" rx="6" class="part"/>
@@ -19,10 +19,10 @@
 <text x="34" y="260" class="head">02   Pedaali  /  vastaanotin</text>
 <rect x="34" y="307" width="222" height="164" rx="6" class="part"/>
 <text x="50" y="338" class="note">ESP32-C3  /  RX</text>
-<text x="50" y="368">Oma USB-syöttö</text>
+<text x="50" y="368">USB 5 V / pedaali</text>
 <text x="181" y="400">GPIO4</text><text x="199" y="454">GND</text>
 <rect x="810" y="293" width="213" height="177" rx="6" class="part"/>
-<text x="827" y="321" class="note">Mainboard V1</text>
+<text x="827" y="321" class="note">Mainboard V1.1</text>
 <text x="827" y="358">J2.38   PD10</text>
 <text x="827" y="454">J2.37   GND</text>
 <text x="827" y="387" class="small">Sisäinen ylösveto</text>
@@ -39,5 +39,26 @@
 <text x="694" y="387" class="note">Q_RX</text><text x="694" y="410">2N3904</text>
 <path d="M256 448H287V503H775V448H810" class="ground"/>
 <circle cx="483" cy="503" r="5" fill="#43586a"/><circle cx="668" cy="503" r="5" fill="#43586a"/>
-<text x="34" y="546" class="small">RX ja emolevy jakavat maan. Älä yhdistä käyttöjännitteitä. Tarkista transistorin jalkajärjestys ostetun osan datalehdestä.</text>
+<text x="34" y="540" class="small">Varmista Q_RX:n jalkajärjestys. Kytke yhteinen maa. Jätä korttien 3V3-lähdöt erilleen.</text>
+<path d="M34 562H1024 M34 752H1024" stroke="#cad4de" stroke-width="2"/>
+<text x="34" y="601" class="head">03   Wi-Fi / UART</text>
+<text x="1024" y="601" class="note" text-anchor="end">3,3 V · 460800 8N1 · BOOT 1,5 s</text>
+<rect x="34" y="624" width="236" height="100" rx="6" class="part"/>
+<rect x="740" y="624" width="283" height="100" rx="6" class="part"/>
+<text x="52" y="655">ESP GPIO5   RX</text><text x="52" y="698">ESP GPIO6   TX</text>
+<path d="M270 649H740 M270 692H740" class="trace"/>
+<path d="M270 649l15 -7v14Z M740 692l-15 -7v14Z" fill="#08796c"/>
+<text x="758" y="655">J2.40   PD8   USART3 TX</text><text x="758" y="698">J2.39   PD9   USART3 RX</text>
+<text x="34" y="793" class="head">04   Jalkakytkimet</text>
+<text x="34" y="831">J6   FS1   PC7   ·   Edellinen preset</text>
+<text x="34" y="862">J7   FS2   PC6   ·   Seuraava preset</text>
+<text x="34" y="893">J8   FS3   PD15   ·   Valinnainen</text>
+<text x="34" y="924">J9   FS4   PD14   ·   Valinnainen</text>
+<text x="34" y="969" class="note">1 — kytkin — 2 (GND)   ·   Ei ulkoista jännitettä</text>
+<text x="558" y="793" class="head">05   Pedaalin virransyöttö</text>
+<text x="558" y="831">USB-C-laturi + suojattu 1S-akku</text>
+<text x="558" y="862" class="note">↓   Waveshare Solar Power Manager (D)</text>
+<text x="558" y="893">5 V OUT / GND   →   WeAct USB-C</text>
+<text x="558" y="924">5 V OUT / GND   →   ESP32-C3 RX USB</text>
+<text x="558" y="969" class="small">Ehdotus · varmista kuormitus ja lataustila mittaamalla.</text>
 </svg>

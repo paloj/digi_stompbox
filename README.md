@@ -2,44 +2,67 @@
 
 Firmware and hardware prototypes for a busker-friendly foot-percussion device.
 
-## Project status · 2026-12-30
+![First enclosure concept with two footswitches, a display, encoder and tapping surface](pedal-concept.png)
 
-**[Mainboard V1](DigiStompBox_Mainboard_V1/README.md) is routed and ready for hardware review.**
+*First enclosure concept. The render illustrates the shape and control placement. The XLR output and enclosure dimensions are still under review.*
+
+## Try the pedal in your browser
+
+**[Open the DigiStompBox simulator](https://paloj.github.io/digi_stompbox/)** · [Download the standalone HTML](https://github.com/paloj/digi_stompbox/raw/refs/heads/main/docs/simulator.html)
+
+Press **FS2** while stopped to switch presets. Start the loop with **Käynnistä loop** and press **FS2** again to trigger a fill. In **Komppi**, tap cells to program a beat and press **Kuuntele** to hear it. The simulator runs locally in your browser and resets on reload.
+
+| Wi-Fi editor · Presets | Step editor · Komppi |
+|:---:|:---:|
+| [![Wi-Fi settings for the Rock kit and Tom drive groove at 120 BPM](docs/images/wifi.png)](docs/images/wifi.png) | [![Eight drum tracks on a 16-step grid with three tom voices](docs/images/step-editor.png)](docs/images/step-editor.png) |
+
+*Screenshots from the receiver's web interface using simulated device data. Select either image for a larger view.*
+
+## Project status · 2026-12-31
+
+**[Mainboard V1.1](DigiStompBox_Mainboard_V1/README.md) is routed and ready for hardware review.**
 The 104 × 78 mm, four-layer carrier takes a WeAct STM32H743VIT6 0.96″ module.
 It connects the control panel, PCM5102A DAC and LM393 trigger module through headers.
 Two optional expansion headers expose [39 GPIOs](DigiStompBox_Mainboard_V1/expansion.csv),
 each with unpopulated 0805 pads for a pull-up, pull-down and capacitor.
+Four lines are shared with the footswitch headers and three with the wireless receiver, leaving 32 unassigned in the full configuration.
 
 | Area | Status |
 |---|---|
 | KiCad 11 design | [ERC](DigiStompBox_Mainboard_V1/review/erc.txt) and [DRC](DigiStompBox_Mainboard_V1/review/drc.txt) passed. No unrouted connections or schematic-to-board differences. |
 | Hardware validation | Pending. Check socket fit, enclosure clearance and supply voltages under load before ordering the board. |
-| Firmware | [Prototype 2](Prototype_2_STM32F405/audio_latency/README.md) runs on the STM32F405. [H743 v27](Prototype_2_STM32F405/audio_latency/H743.md) builds with SD kit loading, QSPI cache, SPI settings and a second display. Bench validation is pending. |
-| Remote trigger | [Optional ESP32-C3 transmitter and receiver](RemoteTrigger/README.md) use J2 pins 37–38. Both builds still need radio and latency tests. |
+| Firmware | [Prototype 2](Prototype_2_STM32F405/audio_latency/README.md) runs on the STM32F405. [H743 v31](Prototype_2_STM32F405/audio_latency/H743.md) builds with SD kit loading, QSPI cache, SPI settings and a second display. Bench validation is pending. |
+| Remote trigger | [Optional ESP32-C3 transmitter and receiver](RemoteTrigger/README.md) use J2 pins 37–40 for trigger, ground and UART. Both builds still need radio and latency tests. |
 
-[KiCad project](DigiStompBox_Mainboard_V1/DigiStompBox_Mainboard_V1.kicad_pro) · [Component list and connections (CSV)](DigiStompBox_Mainboard_V1/components.csv) · [WeAct pin assignments](DigiStompBox_Mainboard_V1/PINS.md) · [Expansion headers (CSV)](DigiStompBox_Mainboard_V1/expansion.csv)
+[KiCad project](DigiStompBox_Mainboard_V1/DigiStompBox_Mainboard_V1_1.kicad_pro) · [Component list and connections (CSV)](DigiStompBox_Mainboard_V1/components.csv) · [WeAct pin assignments](DigiStompBox_Mainboard_V1/PINS.md) · [Expansion headers (CSV)](DigiStompBox_Mainboard_V1/expansion.csv)
 
-### Mainboard V1 in 3D
+### Mainboard V1.1 in 3D
 
-![KiCad 3D view of Mainboard V1 with the WeAct STM32H743 module and expansion headers](DigiStompBox_Mainboard_V1/review/front.png)
+![KiCad 3D view of Mainboard V1.1 with the WeAct STM32H743 module and expansion headers](DigiStompBox_Mainboard_V1/review/front.png)
 
 ### Schematic
 
-[![Mainboard V1 schematic with WeAct module, headers and optional GPIO networks](DigiStompBox_Mainboard_V1/review/schematic.png)](DigiStompBox_Mainboard_V1/review/sch.pdf)
+[![Mainboard V1.1 schematic with WeAct module, headers and optional GPIO networks](DigiStompBox_Mainboard_V1/review/schematic.png)](DigiStompBox_Mainboard_V1/review/sch.pdf)
 
 [Open the zoomable schematic PDF](DigiStompBox_Mainboard_V1/review/sch.pdf). Red crosses mark parts omitted from the first assembly.
 
 ### PCB layout
 
-![Mainboard V1 routing viewed from the component side](DigiStompBox_Mainboard_V1/review/layout.png)
+![Mainboard V1.1 routing viewed from the component side](DigiStompBox_Mainboard_V1/review/layout.png)
 
 Front copper is red and back copper is blue. The internal ground and 3.3 V planes are hidden.
 
-### Wireless tap trigger wiring
+### Wi-Fi editor and footswitches
+
+Hold BOOT on the running ESP32-C3 receiver for 1.5 seconds. Join **DigiStompBox** using the password on the H743 display and open http://192.168.4.1 on your phone. The [setup guide](RemoteTrigger/README.md) covers eight presets with independent selection of eight named SD kits, an eight-track step editor, fill timing, synchronized preset changes, the mixer, switch assignments and WAV or KIT.DSB uploads. Close Wi-Fi to resume live triggering.
+
+J6 and J7 select the previous and next preset by default. J8 and J9 are optional. All four accept momentary or latching contacts. Each switch can have separate actions for playback and pause/stop. The [power proposal](DigiStompBox_Mainboard_V1/README.md#virransyöttö) uses a separate USB-C charging module with a protected 1S battery.
+
+### Wireless tap trigger and power wiring
 
 A guitar-mounted piezo feeds the ESP32-C3 transmitter. The receiver connects to J2 pin 37 (GND) and pin 38 (PD10) through the transistor circuit shown below.
 
-[![ESP-NOW tap trigger wiring for the guitar transmitter and Mainboard V1 receiver](RemoteTrigger/wiring.svg)](RemoteTrigger/wiring.svg)
+[![ESP-NOW tap trigger wiring for the guitar transmitter and Mainboard V1.1 receiver](RemoteTrigger/wiring.svg)](RemoteTrigger/wiring.svg)
 
 See the [wiring and firmware guide](RemoteTrigger/README.md) for assembly and testing. Use the `mainboard_h743_radio` build to enable the receiver input.
 

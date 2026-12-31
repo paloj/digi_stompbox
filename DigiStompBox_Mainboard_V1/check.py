@@ -19,7 +19,7 @@ for r in exp:
  for col,rail in [('UP','3V3'),('DOWN','GND'),('C','GND')]:
   ref=r[col]
   assert ref in dnp and {nets[ref,'1'],nets[ref,'2']}=={rail,signal},ref
-assert len(dnp)==119
+assert len(dnp)==121 and {'J8','J9'}<=dnp and not {'J6','J7'}&dnp
 for r in csv.DictReader((base/'pin-map.csv').open()):
  n=nets['U1',r['U1']]
  assert r['Net']==('NC' if n.startswith('unconnected-') else n)

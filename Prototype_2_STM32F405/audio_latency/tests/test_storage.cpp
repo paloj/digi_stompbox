@@ -5,8 +5,8 @@
 #include <stdio.h>
 Card SD;
 static uint8_t pack[Kit::slotSize];
-static const int16_t *clips[5];
-static uint32_t frames[5];
+static const int16_t *clips[8];
+static uint32_t frames[8];
 static Storage boot(){return loadStorage(clips,frames);}
 int main(int argc,char **argv) {
     assert(argc==2);
@@ -25,8 +25,34 @@ int main(int argc,char **argv) {
     assert(!strcmp(boot().source,"ROM") && !qspi.writes);
     qspi.mem[bank[0]+1024]=255;
     assert(!strcmp(boot().source,"QSPI"));
+    // A second large set fills the other bank. Alternating sets must not
+    // cost another erase/write or change the PCM identity.
+    static uint8_t second[Kit::slotSize];
+    memcpy(second,pack,len);
+    second[32]^=1;
+    auto &alt=*reinterpret_cast<Kit::Header*>(second);
+    alt.checksum=~Kit::update(Kit::start(alt),second+32,len-32);
+    SD.numbered={second,len};
+    Storage live=boot();
+    assert(selectKit(5,live,clips,frames) && !memcmp(clips[0],second+32,2));
+    int warm=qspi.writes;
+    SD.marker={};
+    for(int i=0;i<5;i++){
+        SD.numbered={pack,len};
+        assert(selectKit(1,live,clips,frames) && !memcmp(clips[0],pack+32,2));
+        SD.numbered={second,len};
+        assert(selectKit(5,live,clips,frames) && !memcmp(clips[0],second+32,2));
+    }
+    SD.numbered={};
+    assert(!selectKit(1,live,clips,frames));
+    assert(selectKit(0,live,clips,frames) && qspi.writes==warm);
+    SD.marker={(uint8_t*)marker,sizeof marker-1};
     unsigned copied=0;
-    for(int i=0;i<5;++i){
+    StagedKit staged{};
+    SD.numbered={second,len};
+    assert(prepareKit(5,staged) && staged.slot>=0 && qspi.writes==warm);
+    assert(!memcmp(staged.clips[0],second+32,2));
+    for(unsigned i=0;i<8;++i){
         assert(!memcmp(clips[i],pack+32+copied,2*frames[i]));
         copied+=2*frames[i];
     }

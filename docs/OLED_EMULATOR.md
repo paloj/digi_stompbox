@@ -1,5 +1,13 @@
 # OLED Emulator and Mirror Protocol
 
+## Mainboard V1.1 / H743
+
+[Open the simulator](https://paloj.github.io/digi_stompbox/) or download [the standalone HTML](https://github.com/paloj/digi_stompbox/raw/refs/heads/main/docs/simulator.html).
+
+To regenerate it, run `python RemoteTrigger/preview.py` from the repository root and open `build/DigiStompBox-preview.html`. The offline preview combines the Wi-Fi editor with simulated OLED and TFT views. Try FS2 to move from preset 1 (1. Rock) to preset 2 (5. 80’s Pop), then FS1 to return. Use the loop, pause, stop and hit controls to check the active FS1–4 mappings. A simulated one-shot lasts 1.2 seconds. The names are examples. The browser uses synthesized test hits or samples you load locally. FS2 triggers a fill during loop playback. The step editor supports a one-bar pattern per preset. Playback and the cursor use the browser clock, so this demo cannot measure device latency. OK, +, − and Back exercise a subset of the menu. This preview does not run the H743 display driver or mirror live frames.
+
+## Legacy Pico
+
 The Windows debug GUI includes an OLED emulator that has two modes.
 
 ## Simulator Mode

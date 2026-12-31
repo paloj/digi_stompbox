@@ -43,14 +43,14 @@ bool verifyBank(uint32_t base,const Kit::Header &h) {
     }
     return ~crc==h.checksum;
 }
-bool readCard(File &f,const Kit::Header &h,bool toRam,bool program,uint32_t base=0) {
+bool readCard(File &f,const Kit::Header &h,bool toRam,bool program,uint32_t base=0,int16_t *dest=ram) {
     if(!f.seek(sizeof h)) return false;
     uint32_t crc=Kit::start(h);
     for(uint32_t i=0;i<h.bytes();i+=sizeof block) {
         uint32_t count=min(uint32_t(sizeof block),h.bytes()-i);
         if(f.read(block,count)!=int(count)) return false;
         crc=Kit::update(crc,block,count);
-        if(toRam) memcpy(reinterpret_cast<uint8_t*>(ram)+i,block,count);
+        if(toRam) memcpy(reinterpret_cast<uint8_t*>(dest)+i,block,count);
         if(program) for(uint32_t j=0;j<count;j+=256) {
             if(!qspi.write(base+Kit::payloadOffset+i+j,block+j,min(256u,count-j))) return false;
         }
@@ -69,7 +69,7 @@ bool installBank(File &f,Slot &next,uint32_t base,const Slot &old) {
            && memcmp(&next,&check,sizeof next)==0;
 }
 void bindKit(const Kit::Header &h,const int16_t *p,const int16_t **voices,uint32_t *frames) {
-    for(unsigned i=0;i<5;++i){voices[i]=p; frames[i]=h.frames[i]; p+=frames[i];}
+    for(unsigned i=0;i<8;++i){voices[i]=p; frames[i]=h.length(i); p+=frames[i];}
 }
 }
 
@@ -84,58 +84,7 @@ static bool cacheRequested() {
     return ok;
 }
 
-Storage loadStorage(const int16_t **voices,uint32_t *frames) {
-    Storage state;
-    state.spiId=spi.init();
-    state.settings=enabled=Nor::supported(state.spiId);
-    state.qspiId=qspi.init();
-    bool canCache=Nor::supported(state.qspiId);
-    Slot slots[2]{};
-    int best=-1;
-    if(canCache) for(int i=0;i<2;++i) {
-        if(!qspi.read(bank[i],&slots[i],sizeof(Slot))) {canCache=false; best=-1;break;}
-        if(valid(slots[i]) && verifyBank(bank[i],slots[i].head) &&
-           (best<0 || slots[i].serial>slots[best].serial)) best=i;
-    }
-    SD.setDx(Board::d0,Board::d1,Board::d2,Board::d3);
-    SD.setCK(Board::sdCK); SD.setCMD(Board::sdCMD);
-    state.sd=SD.begin();
-    if(state.sd) {
-        state.message="No KIT.DSB";
-        File file=SD.open("KIT.DSB",FA_READ);
-        if(file) {
-            Kit::Header h{};
-            bool ok=!file.isDirectory() && file.read(&h,sizeof h)==sizeof h && h.bytes() && file.size()==sizeof h+h.bytes();
-            bool fits=ok && h.bytes()<=sizeof ram;
-            if(!ok || !readCard(file,h,fits,false)) state.message="Invalid KIT.DSB";
-            else {
-                const bool match=best>=0 && !memcmp(&h,&slots[best].head,sizeof h);
-                if(match) state.message="Cache current";
-                else if(canCache && cacheRequested()) {
-                    int target=best==0?1:0;
-                    uint32_t serial=best<0?1:slots[best].serial+1;
-                    Slot next{h,serial,~serial};
-                    if(serial && installBank(file,next,bank[target],slots[target])) {
-                        slots[target]=next; best=target; state.message="Cache updated";
-                    } else state.message="Cache write refused";
-                } else state.message=fits?"SD loaded into RAM":"Need QSPI + CACHE.OK";
-                if(fits) {
-                    bindKit(h,ram,voices,frames);
-                    state.source="SD";
-                    file.close();
-                    return state;
-                }
-            }
-            file.close();
-        }
-    }
-    if(best>=0 && qspi.map()) {
-        auto data=reinterpret_cast<const int16_t*>(qspi.mappedBase()+bank[best]+Kit::payloadOffset);
-        bindKit(slots[best].head,data,voices,frames);
-        state.source="QSPI"; state.cached=true;
-    }
-    return state;
-}
+#include "library.inc"
 
 // U8: 2 x 4 KiB journals. A torn page never replaces the most recent valid one.
 bool settingsAvailable() { return enabled; }
@@ -184,3 +133,6 @@ bool settingsSave(const DeviceSettings &s) {
     latest=index; ++sequence;
     return true;
 }
+#ifndef STOMP_STORAGE_TEST
+#include "card.inc"
+#endif

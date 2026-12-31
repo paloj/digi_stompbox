@@ -1,4 +1,6 @@
-# DigiStompBox Mainboard V1
+# DigiStompBox Mainboard V1.1
+
+[Avaa V1.1 KiCadissa](DigiStompBox_Mainboard_V1_1.kicad_pro). Alkuperäiset V1-tiedostot säilyvät vertailua varten. Kuvat, tarkistus ja pinniluettelo koskevat V1.1-levyä.
 
 KiCad 11 • WeAct STM32H743VIT6 + 0,96″ TFT • modulaarinen pedaali
 
@@ -8,12 +10,29 @@ KiCad 11 • WeAct STM32H743VIT6 + 0,96″ TFT • modulaarinen pedaali
 
 [Pinnien käyttötarkoitukset](PINS.md) · [Komponentit ja liitännät](components.csv) · [H743-firmware](../Prototype_2_STM32F405/audio_latency/H743.md)
 
-## Valinnainen radioliitäntä
+## Jalkakytkimet ja Wi-Fi
 
-J2.37 (GND) ja J2.38 (PD10) muodostavat kaksinapaisen liitännän [erilliselle radiovastaanottimelle](../RemoteTrigger/README.md).
-Asenna tarvittaessa vain tätä paria vastaava 1×2-piikkirima. Myös R101 (10 kΩ, 0805) on valinnainen.
-R102 ja C51 jätetään tyhjiksi. Radioversiossa muuhun käyttöön jää 38 GPIO:ta.
-Liitin on signaalitulo, vastaanotin saa käyttövirran erikseen.
+J6–J9 ovat 1×2-piikkirimoja, jako 2,54 mm. Nasta 1 on signaali, nasta 2 maa. Käytä jännitteetöntä kosketinta. Palautuvan kytkimen tulee olla normaalisti auki. Sisäiset ylösvetovastukset ja 20 ms:n ohjelmallinen suodatus ovat käytössä. Varmista häiriönsieto lopullisella johtosarjalla.
+
+| Liitin | Verkko | Sama signaali | Oletus |
+|---|---|---|---|
+| J6 / FS1 | PC7 | J2.31 | Edellinen preset |
+| J7 / FS2 | PC6 | J2.32 | Seuraava preset |
+| J8 / FS3 | PD15 | J2.33 | Ei asenneta |
+| J9 / FS4 | PD14 | J2.34 | Ei asenneta |
+
+Alkuperäisen V1-levyn kanssa voi käyttää suoraan samoja J2-nastoja ja yhteistä maata. Älä kytke jaetuille linjoille toista lähtöä.
+
+[ESP32-C3-vastaanotin](../RemoteTrigger/README.md) tarvitsee J2.37–40 (2×2, 2,54 mm). J2.37 on GND, J2.38 radiotulo PD10. R101 on valinnainen 10 kΩ:n ylösveto. Jätä R102 ja C51 tyhjiksi. J2.39 PD9 vastaanottaa GPIO6:sta ja J2.40 PD8 lähettää GPIO5:een. UART käyttää 3,3 V:n logiikkaa. Kaikilla optioilla jäljelle jää 32 GPIO:ta.
+
+## Virransyöttö
+
+Ehdotus on erillinen [Waveshare Solar Power Manager (D)](https://www.waveshare.com/solar-power-manager-d.htm). [Valmistajan ohje](https://www.waveshare.com/wiki/Solar_Power_Manager_%28D%29) kuvaa USB-C-latauksen, akun yli- ja alijännitesuojauksen, ylivirta- ja lämpösuojat sekä 5 V / 3 A -lähdön. Aurinkopaneelia ei tarvita.
+
+- Käytä valmistajan vaatimuksiin sopivaa suojattua 3,7 V:n 1S Li-ion-akkupakettia. Tarkista lataus- ja purkuvirrat, liitin ja napaisuus ennen kytkentää. Moduulissa on akkuruuviliitin ja PH2.0-4P. Älä kytke sarja-akkua.
+- Jaa 5 V OUT ja GND kahteen USB-syöttöhaaraan asianmukaisilla USB-virtalähdöillä ja kaapeleilla. Syötä WeActia USB-C-portista ja vastaanotinta sen omasta USB-portista. Varmista kummankin haaran johdotus ja suojaus. Älä syötä J4:n VIN-nastasta tai yhdistä korttien 3,3 V:n lähtöjä. Irrota ulkoinen syöttö ohjelmoinnin ajaksi ja vältä signaalijohtojen kautta tapahtuvaa takasyöttöä.
+- Lähettimellä on oma virtalähde kitarassa. Virransyöttömoduuli ja haaroitus ovat koteloon asennettavia erillisiä osia.
+- Ennen toteutuksen lukitsemista mittaa käynnistys, kulutus Wi-Fi-siirron ja äänen aikana, 3,3 V:n säätimien lämpö, pienen kuorman katkaisu ja audiokohina. Testaa erikseen latauskaapelin kytkeminen ja irrottaminen. Katkotonta käyttöä ladattaessa ei ole varmistettu. Älä vaihda syöttöä SD- tai flash-kirjoituksen aikana.
 
 ## Kytkentäkaavio
 
@@ -53,8 +72,7 @@ Varmista valmistajan valitun kerrosrakenteen rajat ennen tilausta.
 4. Syöttö vain U1:n USB-C:stä. J4:n VIN tulee U1:n nastasta 41 moduulin
    syöttöpolun jälkeen. Se voi jäädä alle 5 V:n. Tarkista SB6/D10, jännitteet
    ja virrankulutus kuormalla. Älä kytke pedaalin 9 V:n syöttöä tähän levyyn.
-5. J1 ja J2 sekä kaikki 117 R/C-paikkaa jäävät ensimmäisessä kokoonpanossa
-   tyhjiksi. Mittaa syöttöjen ja maan välit ennen moduulien asentamista.
+5. Asenna J6 ja J7. J8 ja J9 ovat valinnaisia. Jätä J1, J2 ja 117 R/C-paikkaa aluksi tyhjiksi ja lisää J2.37–40 radioversioon. Mittaa syöttöjen ja maan välit ennen moduulien asentamista.
 
 ## Johdotus ja firmware
 
@@ -95,10 +113,10 @@ firmwaren käyttöönotossa.
 
 KiCad 11:n tallennetut tiedostot ovat suunnittelun lähtökohta.
 `verify.ps1` muodostaa tarkistusraportit build-kansioon ja ajaa
-`check.py`-verkkolistatestin. Review-kansio sisältää alkuperäisen ajon tulokset.
+`check.py`-verkkolistatestin. Review-kansio sisältää V1.1-ajon tulokset.
 Kaavion moduuli- ja liitinnastat on mallinnettu passiivisina. ERC ei todenna
 jännitetasoja, lähtöjen suuntaa eikä käynnistyksen aikaista toimintaa.
-`generate.py` on ensimmäisen version luontiskripti. Se ylikirjoittaa
+`generate.py` on V1.1-version luontiskripti. Se ylikirjoittaa
 kaavion, levyn ja paikalliskirjaston, joten aja se vain erillisessä kopiossa.
 Sen jälkeen päivitä kaavio KiCad 11:een ja täytä tasot uudelleen ennen tarkistusta.
 

@@ -1,6 +1,7 @@
 #pragma once
 #include <Arduino.h>
 namespace Board {
+constexpr uint32_t fs1=PC7, fs2=PC6, fs3=PD15, fs4=PD14, wifiTX=PD8, wifiRX=PD9;
 constexpr uint32_t scl=PB8, sda=PB9, encA=PE0, encB=PE1, push=PB7, ok=PB5, back=PD5;
 constexpr uint32_t piezo=PA1, remote=PD10, key=PC13;
 constexpr uint32_t bck=PB13, din=PB15, ws=PB12;

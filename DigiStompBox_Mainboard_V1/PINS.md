@@ -1,7 +1,7 @@
-# Mainboard V1 · nastarekisteri
+# Mainboard V1.1 · nastarekisteri
 
 U1 ylhäältä, USB-C alhaalla. NC tarkoittaa emolevyllä kytkemätöntä nastaa. Moduulin sisäinen kytkentä voi silti olla käytössä.
-PD10 on radioversion tulo. Kameraliitintä ei käytetä. BOOT0, 25 MHz HSE ja 32,768 kHz LSE on varattu moduulille.
+J6–J9 ovat FS1–4 (1 = signaali, 2 = GND). J2.31–34 on jaettu niiden kanssa. PD10 on radiotulo, PD8 TX → RX GPIO5, PD9 RX ← RX GPIO6. Kameraliitintä ei käytetä. BOOT0, 25 MHz HSE ja 32,768 kHz LSE on varattu moduulille.
 
 [Kaikki komponentit ja nastat CSV-muodossa](components.csv) · [Radiolisäosa](../RemoteTrigger/README.md)
 
@@ -55,16 +55,16 @@ PD10 on radioversion tulo. Kameraliitintä ei käytetä. BOOT0, 25 MHz HSE ja 32
 | 46 | P1.43 | PB13 | bck | J4.2 |  |
 | 47 | P1.42 | PB14 | GPIO | J2.42 | R93 / R94 / C47 |
 | 48 | P1.41 | PB15 | din | J4.3 |  |
-| 49 | P1.40 | PD8 | GPIO | J2.40 | R97 / R98 / C49 |
-| 50 | P1.39 | PD9 | GPIO | J2.39 | R99 / R100 / C50 |
+| 49 | P1.40 | PD8 | wifiTX | J2.40 | R97 / R98 / C49 |
+| 50 | P1.39 | PD9 | wifiRX | J2.39 | R99 / R100 / C50 |
 | 51 | P1.38 | PD10 | GPIO / radiotulo | J2.38 | R101 / R102 / C51 |
 | 52 | P1.37 | PD11 | q0 |  |  |
 | 53 | P1.36 | PD12 | q1 |  |  |
 | 54 | P1.35 | PD13 | q3 |  |  |
-| 55 | P1.34 | PD14 | GPIO | J2.34 | R109 / R110 / C55 |
-| 56 | P1.33 | PD15 | GPIO | J2.33 | R111 / R112 / C56 |
-| 57 | P1.32 | PC6 | GPIO | J2.32 | R113 / R114 / C57 |
-| 58 | P1.31 | PC7 | GPIO | J2.31 | R115 / R116 / C58 |
+| 55 | P1.34 | PD14 | fs4 | J2.34, J9.1 | R109 / R110 / C55 |
+| 56 | P1.33 | PD15 | fs3 | J2.33, J8.1 | R111 / R112 / C56 |
+| 57 | P1.32 | PC6 | fs2 | J2.32, J7.1 | R113 / R114 / C57 |
+| 58 | P1.31 | PC7 | fs1 | J2.31, J6.1 | R115 / R116 / C58 |
 | 59 | P1.30 | PC8 | d0 |  |  |
 | 60 | P1.29 | PC9 | d1 |  |  |
 | 61 | P1.28 | PA8 | GPIO | J2.28 | R121 / R122 / C61 |

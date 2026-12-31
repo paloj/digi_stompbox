@@ -1,7 +1,7 @@
 from pathlib import Path
 import math,uuid,json,heapq,csv,re
 P=Path(__file__).resolve().parent
-name='DigiStompBox_Mainboard_V1'
+name='DigiStompBox_Mainboard_V1_1'
 def uid(s):return str(uuid.uuid5(uuid.NAMESPACE_URL,name+'/'+s))
 def xy(x,y):return f'{x:.5f} {y:.5f}'
 def pos(x,y):return xy(150+x,100+y)
@@ -126,7 +126,7 @@ def connector(r,ns,x,y,sx,sy,duo=False):
   b=(-1.27,-1.27,pads[-1][0]+1.27,pads[-1][1]+1.27)
   model='(model "${KICAD11_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_'+key[7:]+'_P2.54mm_Vertical.step"(offset(xyz 0 0 0))(scale(xyz 1 1 1))(rotate(xyz 0 0 -90)))' if not duo else ''
   makefp(key,pads,b,rect(*b,'F.SilkS')+model)
- add(key,r,ns,sx,sy,x,y,duo)
+ add(key,r,ns,sx,sy,x,y,duo or r in ("J8","J9"))
 for sign,ref,sx in [(-1,'J1',116.84),(1,'J2',162.56)]:
  nn=[]
  for row in range(22):
@@ -166,13 +166,27 @@ for k,i in enumerate(free):
  line(p,side,paths)
  row=round((y+26.67)/2.54)
  matrix.append([p,i,'J1' if z<0 else 'J2',2*row+1+int(back==(z>0)),side,'R'+str(i*2-1),'R'+str(i*2),'C'+str(i)])
- mark(p,z*45.4,y,.8,side)
+ if z<0 or y<4 or y>23:mark(p,z*45.4,y,.8,side)
+text('04    /    FOOTSWITCHES    1 = INPUT    2 = GND',26,310,2)
+for k,p in enumerate(['PC7','PC6','PD15','PD14']):
+ y=6.35+5.08*k
+ r='J'+str(6+k)
+ connector(r,[p,G],46.0,y,45.72+40.64*k,327.66)
+ mark('FS'+str(k+1)+'  G',47.3,y-2.45,.8)
+ x0,y0=points['J2',31+k]
+ # Leave inner row through the adjacent gap between outer pads.
+ path=[(x0,y0)]
+ if not k%2:path.extend([(40.64,y0-1.27),(43.18,y0-1.27)])
+ else:path.append((43.18,y0))
+ line(p,'F',path+[(44.45,y),(46,y)])
+text('J6 Previous    J7 Next    J8 / J9 optional. Shared with J2.31-34.',26,346)
+text('J2.37 GND    38 PD10 trigger    39 PD9 RX    40 PD8 TX',26,354)
 for x in [-48,48]:
  for y in [-41,29]:
   pcb.append(f'(footprint "MountingHole_3.2mm"(layer "F.Cu")(at {pos(x,y)})(attr exclude_from_pos_files exclude_from_bom board_only)(pad "" np_thru_hole circle(at 0 0)(size 3.2 3.2)(drill 3.2)(layers "*.Cu" "*.Mask")))')
   obstacle(x,y,3.2)
 mark('DIGI STOMPBOX',-25,-40,1.8)
-mark('MAINBOARD   /   V1     +     H743',-25,-36.8,1)
+mark('MAINBOARD   /   V1.1   +     H743',-25,-36.8,1)
 mark('J3   PANEL    3V3  G  CL  DA  A  B  SW  OK  BK',13.97,-41.4,.85)
 mark('J4   DAC',32,24.5,.9)
 mark('S  B  D  L  G  5',29.21,27.7,.85)
@@ -195,7 +209,7 @@ def library(prefix):
 for kind,fn in [('sym','Stomp.kicad_sym'),('fp','Stomp.pretty')]:
  (P/(kind+'-lib-table')).write_text('('+kind+'_lib_table\n (version 7)\n (lib (name "Stomp")(type "KiCad")(uri "${KIPRJMOD}/lib/'+fn+'")(options "")(descr "Mainboard V1")))')
 assert len(matrix)==39
-(P/(name+'.kicad_sch')).write_text(f'(kicad_sch(version 20250114)(generator eeschema)(uuid "{root}")(paper "A2")(title_block(title "DigiStompBox   /   Mainboard")(rev "V1"))(lib_symbols {library("Stomp:")})'+ '\n'.join(sch)+'(sheet_instances(path "/"(page "1"))))',encoding='utf8')
+(P/(name+'.kicad_sch')).write_text(f'(kicad_sch(version 20250114)(generator eeschema)(uuid "{root}")(paper "A2")(title_block(title "DigiStompBox   /   Mainboard")(rev "V1.1"))(lib_symbols {library("Stomp:")})'+ '\n'.join(sch)+'(sheet_instances(path "/"(page "1"))))',encoding='utf8')
 with (P/'expansion.csv').open('w',newline='') as f:
  csv.writer(f).writerows([['GPIO','U1','Header','Pin','Side','UP','DOWN','C']]+matrix)
 with (P/'pin-map.csv').open('w',newline='') as f:

@@ -1,0 +1,24 @@
+<style>
+#panel{background:linear-gradient(155deg,#343a3b,#1a1e20 65%);box-shadow:inset 0 1px #505659,0 6px 16px #0005}
+#screens{display:grid;grid-template-columns:1.15fr 1fr;gap:14px}
+#screens pre{margin:4px 0;background:#040909;white-space:pre;font:clamp(11px,2.1vw,18px)/1.32 monospace;letter-spacing:0;color:#e3fcff;padding:10px;border:5px solid #111;border-radius:8px;min-height:9.6em}
+#screens #tft{color:#8ce4c5;font-size:clamp(11px,1.8vw,15px)}
+#panel .row{margin-top:12px}
+#panel .row button{padding:10px 3px}
+#panel .pedals{display:grid;grid-template-columns:repeat(4,1fr);margin:18px 0 0;gap:6px}
+.pedals button{padding:6px;background:#191e20;font-size:12px;min-width:0}
+.pedals button:before{content:'';margin:5px auto 10px;display:block;width:34px;height:34px;border-radius:50%;border:3px solid #888;background:linear-gradient(125deg,#ede9df,#777,#efece2);box-shadow:0 3px 0 #555,0 5px 5px black}
+.pedals button:active:before{transform:translateY(3px)}
+.pedals span{display:block;color:#9be3c8;font-weight:400}
+@media(max-width:570px){#screens{grid-template-columns:1fr}#screens pre{font-size:16px}#screens #tft{font-size:14px}#panel .pedals{grid-template-columns:1fr 1fr}}
+</style>
+<section id="panel">
+<h2>Pedaali · näyttöjen esikatselu</h2>
+<div id="screens"><div><small>OLED · 128 × 64</small><pre id="oled"></pre></div><div><small>H743 TFT · 160 × 80</small><pre id="tft"></pre></div></div>
+<div class="row"><button id="minus">−</button><button id="plus">+</button><button id="ok">OK</button><button id="back">Takaisin</button><button id="hit">Isku</button></div>
+<div class="row"><button id="transport">Käynnistä loop</button><button id="stopDemo">Pysäytä</button></div>
+<p id="context" role="status"></p>
+<div class="pedals" id="pedals"></div>
+<p id="event">FS2 vaihtaa pysäytettynä presettiä ja käynnistää soitossa fillin. Avaa mallivalikko painamalla OK.</p>
+<small>Havainnollistava malli. Valikossa on osa toiminnoista. Presetin vaihto lataa tallennetut arvot.</small>
+</section>

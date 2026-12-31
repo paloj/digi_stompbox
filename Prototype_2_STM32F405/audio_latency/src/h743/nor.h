@@ -94,6 +94,12 @@ public:
                io(2,a,(uint8_t*)b,size) && busyWait();
     }
     uintptr_t mappedBase() const { return 0x90000000UL; }
+    bool unmap() {
+        if(HAL_QSPI_Abort(&q)!=HAL_OK) return false;
+        if(SCB->CCR & SCB_CCR_DC_Msk)
+            SCB_InvalidateDCache_by_Addr((uint32_t*)mappedBase(),0x800000);
+        return true;
+    }
     bool map() {
         auto cmd=command(0x0b,0,1);
         QSPI_MemoryMappedTypeDef m{};

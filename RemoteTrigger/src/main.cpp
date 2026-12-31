@@ -3,6 +3,9 @@
 #include <esp_now.h>
 #include <esp_wifi.h>
 #include "packet.h"
+#ifdef RECEIVER
+#include "setup_web.h"
+#endif
 #ifndef TAP_GROUP
 #define TAP_GROUP 0x44534231u
 #endif
@@ -53,6 +56,7 @@ void setup() {
     check(esp_wifi_set_channel(channel,WIFI_SECOND_CHAN_NONE));
     check(esp_now_init());
 #ifdef RECEIVER
+    SetupWeb::begin();
     received=xQueueCreate(4,sizeof(uint32_t));
     if(!received) check(ESP_ERR_NO_MEM);
     check(esp_now_register_recv_cb(receive));
@@ -71,6 +75,7 @@ void setup() {
 void loop() {
     uint32_t ts=0;
 #ifdef RECEIVER
+    if(SetupWeb::service()) {xQueueReset(received);return;}
     if(xQueueReceive(received,&ts,pdMS_TO_TICKS(5)) && uint32_t(micros()-ts)<10000) {
         digitalWrite(signalPin,HIGH);
         delayMicroseconds(400);

@@ -11,6 +11,7 @@ void panelConfigure(PanelPreferences value) { preferences = value; }
 #include <Wire.h>
 #ifdef MAINBOARD_H743
 #include "h743/board.h"
+const char *panelKitTitle();
 #endif
 #include <U8g2lib.h>
 #include "panel_input.h"
@@ -233,7 +234,11 @@ void render(const PanelStatus &s) {
     display.setFont(u8g2_font_6x10_tf);
     char line[32];
     if (page == Page::Home) {
+#ifdef MAINBOARD_H743
+        display.drawStr(0, 10, panelKitTitle());
+#else
         display.drawStr(0, 10, s.live ? "STOMPBOX   LIVE" : "STOMPBOX   LATENCY");
+#endif
         display.drawHLine(0, 13, 128);
         if (s.pattern == PlayPattern::Groove) {
             const auto groove = grooveDefinition(s.groove.groove);

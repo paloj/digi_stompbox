@@ -20,12 +20,13 @@ struct File {
     void close(){}
 };
 struct Card {
-    File pack{},marker{};
+    File pack{},marker{},numbered{};
+    bool exists(const char *s){return bool(open(s,1));}
     void setDx(int,int,int,int){}
     void setCMD(int){}
     void setCK(int){}
     bool begin(){return bool(pack);}
-    File open(const char *path,int){return strcmp(path,"KIT.DSB")==0?pack:marker;}
+    File open(const char *path,int){return strcmp(path,"KIT.DSB")==0?pack:strcmp(path,"CACHE.OK")==0?marker:numbered;}
 };
 extern Card SD;
 struct Nor {
@@ -43,5 +44,6 @@ struct Nor {
     }
     bool read(unsigned addr,void *dst,unsigned n){assert(addr+n<=sizeof mem);memcpy(dst,mem+addr,n);return true;}
     uintptr_t mappedBase(){return (uintptr_t)mem;}
+    bool unmap(){return true;}
     bool map(){return true;}
 };

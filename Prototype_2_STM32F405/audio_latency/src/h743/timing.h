@@ -1,0 +1,72 @@
+#pragma once
+#include <stdint.h>
+namespace Timing {
+// All supported groove grids (6, 8, 12, 16 steps) divide a 48-pulse bar.
+enum When : uint8_t { Now, Beat, Half, End, Bar };
+struct Options {
+    uint8_t start=End, length=0, type=0, crash=1, overlay=0, hold=0, change=Bar, spare=0;
+    bool valid() const {
+        return start<=Bar && length<4 && type<4 && crash<2 && overlay<2 && hold<2 &&
+               change<=Bar && change!=End && !spare;
+    }
+    unsigned duration() const {return 12u<<length;}
+};
+inline bool boundary(unsigned when,unsigned pulse,unsigned quarters,unsigned duration=0) {
+    if(when==Beat) return pulse%(48/quarters)==0;
+    if(when==Half) return pulse%24==0;
+    if(when==End) return (pulse+duration)%48==0;
+    return when==Now || pulse==0;
+}
+struct Grid {
+    unsigned pulse=0,sub=0,division=0;
+    uint32_t origin=0,period=0;
+    bool advance(bool step,unsigned phase,unsigned steps,uint32_t now,uint32_t stepPeriod) {
+        if(step) {
+            division=48/steps;
+            pulse=((phase-1)%steps)*division;
+            origin=now; period=stepPeriod; sub=1;
+            return true;
+        }
+        if(!division || sub>=division || (now-origin)*division<sub*period) return false;
+        ++pulse; ++sub;
+        return true;
+    }
+};
+enum Note : uint8_t { Silent, Snare, High, Mid, Low, Custom, Crash };
+struct Roll {
+    Options option;
+    bool pending=false,active=false,held=false,freeRun=false;
+    unsigned owner=4,elapsed=0,quarters=4;
+    uint32_t origin=0,barFrames=0;
+    void cancel(){pending=active=held=false;owner=4;}
+    void request(Options o,unsigned key,bool down,bool running,unsigned q,uint32_t frames) {
+        option=o;owner=key;held=o.hold && down;
+        pending=true;active=false;elapsed=remainder=0;quarters=q;barFrames=frames;
+        freeRun=!running || option.start==Now;
+    }
+    Note advance(uint32_t now,bool pulse,unsigned position) {
+        if(!pending && !active) return Silent;
+        if(pending) {
+            if(!freeRun && (!pulse || !boundary(option.start,position,quarters,option.duration()))) return Silent;
+            pending=false;active=true;origin=now;
+        } else if(freeRun) {
+            if(uint32_t(now-origin)*48u<barFrames+remainder) return Silent;
+            // Keep the fractional frame remainder across long holds.
+            origin+=barFrames/48;
+            remainder+=barFrames%48;
+            if(remainder>=48){++origin;remainder-=48;}
+        } else if(!pulse) return Silent;
+        if(elapsed>=option.duration() && !held) {
+            cancel();return option.crash?Crash:Silent;
+        }
+        unsigned index=elapsed++%option.duration();
+        unsigned stride=12/quarters;
+        if(option.type==3) return index==0?Custom:Silent;
+        if(index%stride) return Silent;
+        unsigned hit=index/stride;
+        if(option.type==0 || (option.type==2 && !(hit%2))) return Snare;
+        return Note(High+(hit%3));
+    }
+    unsigned remainder=0;
+};
+}
