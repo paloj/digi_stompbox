@@ -11,14 +11,26 @@
 .pedals button:active:before{transform:translateY(3px)}
 .pedals span{display:block;color:#9be3c8;font-weight:400}
 @media(max-width:570px){#screens{grid-template-columns:1fr}#screens pre{font-size:16px}#screens #tft{font-size:14px}#panel .pedals{grid-template-columns:1fr 1fr}}
+#panel #startCount{font-size:14px}#panel .row+.row{margin-top:8px}#hitHint{color:#98ebc6}
+.display{position:relative}#beatLight{position:absolute;right:13px;top:11px;color:#e3fcff}
+#oled span{display:block}#oled .selected{color:#040909;background:#e3fcff}
+#screens #oled{font-size:clamp(12px,2.1vw,17px)}
+@media(max-width:570px){#screens #oled{font-size:clamp(12px,4.6vw,16px)}}
 </style>
 <section id="panel">
 <h2>Pedaali · näyttöjen esikatselu</h2>
-<div id="screens"><div><small>OLED · 128 × 64</small><pre id="oled"></pre></div><div><small>H743 TFT · 160 × 80</small><pre id="tft"></pre></div></div>
-<div class="row"><button id="minus">−</button><button id="plus">+</button><button id="ok">OK</button><button id="back">Takaisin</button><button id="hit">Isku</button></div>
+<div id="screens"><div><small>OLED · 128 × 64</small><div class="display"><pre id="oled"></pre><span id="beatLight" aria-hidden="true"></span></div></div><div><small>H743 TFT · 160 × 80</small><pre id="tft"></pre></div></div>
+<div class="row"><button id="minus">−</button><button id="plus">+</button><button id="ok">OK</button><button id="back">Takaisin</button></div>
+<div class="row"><button id="startCount">Aloita alkulasku</button><button class="primary" id="hit" style="touch-action:manipulation">Isku</button></div>
+<p id="hitHint" role="status"></p>
+<details><summary>Poljennan asetukset · simulaattori</summary>
+<p>Aloita alkulasku valitsee Grooven ja tarvittaessa Loop-kellon tätä kokeilua varten. Napauta Iskua kerran jokaista laskua kohti. Jos asetat Soitto-valikossa alkulaskun päälle, ensimmäinen Isku aloittaa laskun Groove-tilassa (Seuraa, Jatka tai Loop). Pysäytyksen jälkeen Isku käynnistää tahdin opitulla tempolla ilman uutta laskua. Kotinäytön Takaisin nollaa tempon. Anna sitten tempo kahdella iskulla tai polje alkulasku. Toinen Takaisin vaihtaa alkulaskun päälle tai pois seuraavalle käynnistykselle.</p>
+<p>Viive, laskun pituus ja pysäytyksen crash löytyvät Soitto-asetuksista.</p></details>
 <div class="row"><button id="transport">Käynnistä loop</button><button id="stopDemo">Pysäytä</button></div>
+<small id="kitSource"></small>
+<div class="row" id="audition" style="flex-wrap:wrap"></div>
 <p id="context" role="status"></p>
 <div class="pedals" id="pedals"></div>
-<p id="event">FS2 vaihtaa pysäytettynä presettiä ja käynnistää soitossa fillin. Avaa mallivalikko painamalla OK.</p>
-<small>Havainnollistava malli. Valikossa on osa toiminnoista. Presetin vaihto lataa tallennetut arvot.</small>
+<p id="event">FS1 ja FS2 vaihtavat pysäytettynä presettiä. Soitossa ne käynnistävät fillit A ja B. Avaa mallivalikko painamalla OK.</p>
+<small>Havainnollistava malli. OK avaa valikon ja vahvistaa valinnan. Takaisin peruuttaa valinnan. Presetin vaihto lataa tallennetut arvot.</small>
 </section>

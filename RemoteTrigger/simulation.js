@@ -1,11 +1,14 @@
-// Editor-only playback of locally supplied samples or short test hits.
+// Decode the same SD kit as the pedal once, on the first user gesture.
+const voiceEnd=[0,0]
 let ctx,localKits={},cycleStart=0,pausedAt=0,nextPreset=null,fillJob=null,previewBeat=-1
 function unlock(){
  if(!window.AudioContext)return
  ctx??=new AudioContext()
  if(ctx.state==='suspended')ctx.resume()
+ if(!localKits.project)loadPreviewKit(Uint8Array.from(atob($('projectKit').textContent),c=>c.charCodeAt(0)),'project')
 }
 document.addEventListener('pointerdown',unlock,{passive:true})
+document.addEventListener('keydown',unlock)
 function loadPreviewKit(data,id){
  const d=new DataView(data.buffer),eight=d.getUint32(0,true)===0x32425344
  if(!eight && d.getUint32(0,true)!==0x31425344)throw Error('Virheellinen paketti')
@@ -23,12 +26,18 @@ function loadPreviewKit(data,id){
  if(pos!==data.length)throw Error('Tarkista paketin koko')
  localKits[id]=clips
 }
-function hitSound(i){
+function hitSound(i,volumeIndex=13+(i>=5?1:i)){
  if(!ctx)return
- let now=ctx.currentTime,gain=ctx.createGain(),v=demo[19]*demo[13+(i>=5?1:i)]/10000
- gain.connect(ctx.destination)
- let buf=i===8?localKits[9]?.[0]:localKits[sets[demo[0]]]?.[i]
+ let now=ctx.currentTime,gain=ctx.createGain(),v=demo[19]*demo[volumeIndex]/10000
+ if(i<5&&demo[12]===1&&ctx.createStereoPanner){
+  let pan=ctx.createStereoPanner();pan.pan.value=pans[demo[0]][i]/100;gain.connect(pan);pan.connect(ctx.destination)
+ }else gain.connect(ctx.destination)
+ let buf=i===8?localKits[9]?.[0]:(localKits[sets[demo[0]]]||localKits.project)[i]
  if(buf){
+  if(i<2){
+   voiceEnd[i]=performance.now()+buf.duration*1000
+   if(demo[6]!==5)setTimeout(drawPanel,buf.duration*1000+5)
+  }
   let player=ctx.createBufferSource();player.buffer=buf;player.connect(gain);gain.gain.value=v*.35;player.start()
   return
  }
@@ -52,7 +61,7 @@ function hitSound(i){
 }
 function arrangement(){return arrangements[demo[0]]}
 function quarters(){return demo[7]===11?arrangement()[7]===6?3:4:[8,9].includes(demo[7])?3:4}
-function barMs(){return 60000*quarters()/demo[9]}
+function barMs(){return quarters()*(footQuarter||60000/demo[9])}
 function due(mode,span=0){
  let now=performance.now(),bar=barMs()
  if(!playing||paused||!mode)return now
@@ -60,11 +69,14 @@ function due(mode,span=0){
  let shift=mode===3?span:0
  return cycleStart+(Math.floor((now-cycleStart+shift)/quantum)+1)*quantum-shift
 }
-function queueFill(key,held){
- let a=arrangement(),span=barMs()*(1<<a[1])/4
- let start=due(a[0],span)
- fillJob={key,held:held&&a[5]&&!(demo[1]&(1<<key)),start,span,hit:-1,a}
- $('event').textContent='FS'+(key+1)+' · Filli jonossa'
+function queueFill(key,held,slot=binding(key)===24?1:0,audition=false){
+ let values=arrangement(),a=slot?values.slice(16,22):values.slice(0,6)
+ let notes=values.slice(22+32*slot,54+32*slot)
+ let span=barMs()*(1<<a[1])/4
+ let start=audition?performance.now():due(a[0],span)
+ let name=slot?'Filli B':'Filli A'
+ fillJob={key,notes,name,held:held&&a[5]&&!(demo[1]&(1<<key)),start,span,hit:-1,a}
+ $('event').textContent=name+' · jonossa'
 }
 async function jump(id,start){
  let continueLoop=playing&&!paused
@@ -73,12 +85,27 @@ async function jump(id,start){
  if(continueLoop&&demo[6]===5){playing=true;cycleStart=start;previewBeat=-1}
  await refresh()
 }
-function soundGrid(t,n,ms,rows){
- let step=Math.floor(t*n/ms)
- if(step<0||step===previewBeat)return
- previewBeat=step;cursor(step%n)
- if(fillJob&&performance.now()>=fillJob.start&&!fillJob.a[4])return
- rows.forEach((m,i)=>{if(m&(1<<(step%n)))hitSound(i)})
+function grooveGrid(){
+ if(demo[7]===11)return [arrangement()[7],arrangement().slice(8,16)]
+ let [n,k,s,c]=builtins[demo[7]],rows=[k,s,demo[10]?0:c,demo[10]?c:0,0]
+ if(demo[7]===10)rows.push(0x0400,0x2000,0x8080)
+ return [n,rows]
+}
+function playStep(step){
+ let [n,rows]=grooveGrid(),names=[]
+ cursor(step%n)
+ if(fillJob&&performance.now()>=fillJob.start&&!fillJob.a[4])return []
+ rows.forEach((m,i)=>{
+  if((m&(1<<(step%n)))||(i===4&&demo[11]&&(step+1)%demo[11]===0)){
+   hitSound(i);names.push(tracks[i])
+  }
+ })
+ return names
+}
+function soundGrid(t){
+ let step=Math.floor(t*grooveGrid()[0]/barMs())
+ if(step<0||step<=previewBeat)return
+ previewBeat=step;playStep(step);drawPanel()
 }
 setInterval(()=>{
  let now=performance.now(),f=fillJob
@@ -89,13 +116,18 @@ setInterval(()=>{
    $('event').textContent=f.a[3]?'Filli päättyi · Crash':'Filli päättyi'
    fillJob=null;drawPanel()
   }else{
-   let k=Math.floor(t*demo[9]/15000)
+   let k=Math.floor(t*quarters()*4/barMs())
    if(k!==f.hit){
     f.hit=k
     let j=k%((1<<f.a[1])*quarters())
     let voice=f.a[2]===3?8:f.a[2]===0||(f.a[2]===2&&!(j%2))?1:5+j%3
-    if(voice!==8||!j)hitSound(voice)
-    $('event').textContent='Filli · '+(tracks[voice]||'Oma WAV')+(f.a[4]?' + komppi':'')
+    let text=tracks[voice]||'Oma WAV'
+    if(f.a[2]===4){
+     let names=[]
+     tracks.forEach((track,i)=>{if(f.notes[j]&(1<<i)){hitSound(i);names.push(track)}})
+     text=names.join(' + ')||'–'
+    }else if(voice!==8||!j)hitSound(voice)
+    $('event').textContent=f.name+' · '+text+(f.a[4]?' + komppi':'')
     drawPanel()
    }
   }
@@ -103,14 +135,8 @@ setInterval(()=>{
  if(nextPreset&&now>=nextPreset.at){
   let job=nextPreset;nextPreset=null;jump(job.id,job.at);return
  }
- if(startTime!==null||playing&&!paused){
-  let a=arrangement()
-  let n=a[7],rows=a.slice(8)
-  if(demo[7]!==11){
-   let [count,k,s,c]=builtins[demo[7]]
-   n=count;rows=[k,s,demo[10]?0:c,demo[10]?c:0,0]
-   if(demo[7]===10)rows.push(0x0400,0x2000,0x8080)
-  }
-  soundGrid(now-(startTime??cycleStart),n,(n===6?3:4)*60000/demo[9],rows)
- }
+ beginDownbeat(now)
+ if(playing&&!paused&&footExpired(now))stopFoot()
+ if(!paused&&armed!==stopReady(now)){armed=stopReady(now);drawPanel()}
+ if(startTime!==null||playing&&!paused)soundGrid(now-(startTime??cycleStart))
 },12)

@@ -37,7 +37,7 @@ polkaisu ehtii perille. Tätä suurempi kertahidastus voi edelleen pysäyttää
 Follow-tilan; seuraava polkaisu aloittaa silloin tahdin alusta.
 
 Auto continue virittää pysäytyksen **Auto stop delay** -valinnan mukaisesti
-(**1–10 sekuntia**, oletus 2 s) viimeisestä
+(**1–10 sekuntia**, oletus 4 s) viimeisestä
 hyväksytystä ohjauspolkaisusta: kotinäytössä lukee **TAP TO STOP**.
 Seuraava polkaisu pysäyttää; sitä seuraava käynnistää tahdin alusta.
 Ennen viritystä polkaisut päivittävät tempoa. Erittäin hitaalla Foot rate
@@ -154,7 +154,7 @@ ja kompin ykkösen välissä: odottava aloitus perutaan, count-in vaihtuu ja
 uusi opetus alkaa alusta. Vaihto ei soita loppucrashia. Sarjaportin `z`
 on aina varsinainen tempo reset, ei tämä BACK-pikavalinta.
 
-**Auto stop delay** valitsee 1–10 s kokonaisin sekunnein, oletus 2 s.
+**Auto stop delay** valitsee 1–10 s kokonaisin sekunnein, oletus 4 s.
 Se koskee Auto continue -tilan TAP TO STOP -viritystä, ei Follow-tilan
 pysähtymistä eikä Loop-tilan välitöntä play/stop-ohjausta. Hitaan poljennan
 suoja säilyy: todellinen viritysaika on vähintään 2,5 odotettua polkaisuväliä.

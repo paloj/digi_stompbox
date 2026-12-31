@@ -42,12 +42,12 @@ Käynnissä oleva groove, soiva sample tai keskeneräinen filli aktivoi soittoto
 
 | Esimerkki | Tauko / pysäytetty | Soiton aikana |
 |---|---|---|
-| FS1 | Edellinen preset | Crash |
-| FS2 | Seuraava preset | Rumpufilli |
+| FS1 | Edellinen preset | Filli A |
+| FS2 | Seuraava preset | Filli B |
 | FS3 | Soita / tauko | Sama kuin tauolla |
 | FS4 | Tap tempo | Pysäytä |
 
-Päivitä sekä vastaanotin että H743 versioon v31. Vanha v28–v30-pankki luetaan säilyttäen aiemmat valinnat. Ota kortista varmuuskopio ennen uuden pankin tallentamista.
+Päivitä sekä vastaanotin että H743 versioon v32. Vanha v28–v31-pankki luetaan säilyttäen aiemmat valinnat. Ota kortista varmuuskopio ennen uuden pankin tallentamista.
 
 Palautuva kytkin laukeaa suljettaessa ja lukittuva kummallakin tilanvaihdolla. Käynnistyksessä luetaan nykytila ilman keinotekoista painallusta.
 
@@ -64,9 +64,15 @@ Muokkaus valitsee automaattisesti oman kompin ja Loop-tilan. **Kuuntele** siirt�
 
 ## Fillit ja presetin vaihto
 
-Valitse Kytkimet-sivulla FS2:lle tauolla Seuraava preset ja soitossa Rumpufilli. Simulaattorissa tämä on valmiina. Laitteessa valinta tehdään erikseen, jotta vanhat määritykset säilyvät.
+Jokaisella kahdeksalla presetillä on kaksi itsenäistä filliä. Avaa **Presets**, valitse paikka ja paina **Lataa** ennen muokkausta. Avaa sitten **Fillit**.
 
-- Presets-sivulla valitaan aloitus heti, seuraavalla neljäsosalla, seuraavalla puolitahtirajalla, tahdin loppuun tai seuraavan tahdin alussa. Ilman käyvää komppikelloa filli alkaa heti. Tahdin loppuun odottaa ensimmäistä alkukohtaa, jossa koko filli ehtii päättyä tahtirajalle.
+1. Valitse **Filli A** tai **Filli B** ja pituus. Napauta ruutuja tai tuo virveli-, tomi- tai yhdistelmäfilli pohjaksi painamalla **Tuo valittu filli ruudukkoon**. Ensimmäinen muokkaus valitsee **Oma kuvio** -tilan. A ja B käyttävät presetin rumpusettiä.
+2. Yksi sarake on kuudestoistaosa. Nelijakoisessa tahdissa on pituuden mukaan 4, 8, 16 tai 32 saraketta, kolmijakoisessa 3, 6, 12 tai 24. Lyhentäminen piilottaa ylimenevät askeleet. Tyhjennys poistaa valitun fillin kaikki 32 askelta.
+3. **Kuuntele** kokeilee filliä heti. **Kopioi A → B** kopioi kuvion ja fillin asetukset aktiiviseen B-paikkaan. Valitse A kopioidaksesi toiseen suuntaan.
+4. Valitse **Soitossa FS1 → A ja FS2 → B** tai määritä kytkimet erikseen Kytkimet-välilehdellä. Oikotie säilyttää taukotoiminnot. Kytkinvalinnat ovat yhteiset, kuviot ja filliasetukset vaihtuvat presetin mukana. Simulaattorin oletuksena on tämä kytkinpari.
+5. Paina **Tallenna preset ja kytkimet** tallentaaksesi molemmat fillit SD-kortille. Kokeilu ja kuuntelu käyttävät RAM-pankkia. Uusi fillipyyntö korvaa soivan tai jonossa olevan fillin. Vanhassa pankissa alkuperäinen filli siirtyy A:ksi ja B saa tomit.
+
+- Fillit-sivulla valitaan aloitus heti, seuraavalla neljäsosalla, seuraavalla puolitahtirajalla, tahdin loppuun tai seuraavan tahdin alussa. Ilman käyvää komppikelloa filli alkaa heti. Tahdin loppuun odottaa ensimmäistä alkukohtaa, jossa koko filli ehtii päättyä tahtirajalle.
 - Pituus on ¼, ½, 1 tai 2 tahtia. Virveli käyttää setin snarea, tomit kiertävät korkeasta matalaan ja yhdistelmä vuorottelee virveliä ja tomeja. Sisäiset fillit käyttävät kuudestoistaosia. Taustakomppi voidaan korvata tai jättää alle. Lopun crash valitaan erikseen.
 - **Oma WAV** käyttää Samplet-sivulla ladattavaa yhteistä enintään sekunnin PCM16-ääntä. Se käynnistyy fillin alussa, ei veny tempon mukana ja katkeaa viimeistään fillin lopussa. Palautuvan kytkimen pitäminen pohjassa voi toistaa filliä. Lyhyt painallus soittaa vähintään valitun pituuden. Lukittuvalla kytkimellä tehdään yksi filli per tilanvaihto.
 - Presetinvaihto käyttää lähtöpresetin valintaa heti, seuraava isku, puolitahti tai tahti. Viimeinen pyyntö voittaa. Tauko ja pysäytys peruuttavat jonon. Uusi preset korvaa kesken olevan fillin. Suuri setti on valmisteltava [välimuistiin](../Prototype_2_STM32F405/audio_latency/H743.md#tahdistus-ja-tomit) ennen tahdistettua vaihtoa.
@@ -86,3 +92,7 @@ Varmuuskopioi kortti. Älä katkaise virtaa kesken siirron. Laite vastaanottaa e
 Editorissa ei ole yleistä tiedostoselainta, Bluetoothia eikä langatonta firmwarepäivitystä. Säädä LM393:n analoginen kynnys moduulista.
 
 Paikallinen esikatselu syntyy projektin juuresta komennolla `python RemoteTrigger/preview.py`. Avaa `build/DigiStompBox-preview.html` selaimessa. Esikatselu käyttää simuloitua tilaa ja voi tallentaa WAV-tiedostoista luodun KIT.DSB:n tietokoneelle.
+
+## Jatka-tilan pysäytysviive
+
+Valitse **Soitto → Jatka · pysäytysviive** tai pedaalin **Auto stop delay**. Säätöalue on 1–10 sekuntia ja uusien presettien oletus 4 sekuntia. Aiemmin tallennettu arvo säilyy. Kun viimeisestä polkaisusta on kulunut vähintään asetettu viive ja 2,5 polkaisuväliä, näytölle tulee TAP TO STOP. Seuraava polkaisu pysäyttää kompin. Tallenna viive, alkulaskun pituus ja pysäytyksen crash presetin mukana. Päivitä H743 ja ESP32-vastaanotin yhdessä, koska asetusviestiin lisättiin kolme kenttää.

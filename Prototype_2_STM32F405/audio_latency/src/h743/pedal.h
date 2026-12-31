@@ -7,7 +7,7 @@
 namespace Pedal {
 enum Action : uint8_t {
     Off, Previous, Next, PlayPause, Stop, Fill, SwapMetal, VolumeDown, VolumeUp,
-    Tap, Panic, Kick, Snare, Hat, Ride, Crash, Preset1, Count=Preset1+8
+    Tap, Panic, Kick, Snare, Hat, Ride, Crash, Preset1, FillB=Preset1+8, Count
 };
 constexpr uint8_t SameAsIdle=Count;
 constexpr bool isPlaying(bool paused,bool clockRunning,bool voices,bool fill) {
@@ -46,13 +46,20 @@ struct Bank {
     uint8_t playing[4]={SameAsIdle,SameAsIdle,SameAsIdle,SameAsIdle};
     Timing::Options options[8]{};
     Pattern patterns[8]{};
+    Timing::Options second[8]{};
+    Timing::FillPattern fills[8][2]{};
     uint32_t checksum=0;
+    bool validActions() const {
+        for(auto a:actions) if(a>=Count) return false;
+        for(auto a:playing) if(a>SameAsIdle) return false;
+        return true;
+    }
     uint8_t binding(unsigned i,bool active) const {
         return active && playing[i]!=SameAsIdle ? playing[i] : actions[i];
     }
     bool migrate(size_t offset=offsetof(Bank,kit)) {
         uint32_t old;
-        if(offset!=offsetof(Bank,kit) && offset!=offsetof(Bank,playing) && offset!=offsetof(Bank,options)) return false;
+        if(offset!=offsetof(Bank,kit) && offset!=offsetof(Bank,playing) && offset!=offsetof(Bank,options) && offset!=offsetof(Bank,second)) return false;
         memcpy(&old,reinterpret_cast<const uint8_t*>(this)+offset,sizeof old);
         if(old!=~Kit::update(~0u,reinterpret_cast<const uint8_t*>(this),offset)) return false;
         if(offset==offsetof(Bank,kit)) {
@@ -60,8 +67,16 @@ struct Bank {
             memset(names,0,sizeof names);
         }
         if(offset<offsetof(Bank,options)) memset(playing,SameAsIdle,sizeof playing);
-        for(auto &o:options) o=Timing::Options{};
-        for(auto &pattern:patterns) pattern=Pattern{};
+        else for(auto &a:playing) {
+            if(a>24) return false;
+            if(a==24) a=SameAsIdle; // v30/31 used 24 for inheritance
+        }
+        if(offset<offsetof(Bank,second)) {
+            for(auto &o:options) o=Timing::Options{};
+            for(auto &pattern:patterns) pattern=Pattern{};
+        }
+        for(auto &o:second) {o=Timing::Options{};o.type=1;}
+        for(auto &pair:fills) for(auto &f:pair) f=Timing::FillPattern{};
         checksum=crc();
         return valid();
     }
@@ -72,8 +87,8 @@ struct Bank {
         if(magic!=0x31474643 || !serial || selected>=8 || latch>15 || checksum!=crc()) return false;
         for(auto &pattern:patterns) if(!pattern.valid()) return false;
         for(auto o:options) if(!o.valid()) return false;
-        for(auto a:actions) if(a>=Count) return false;
-        for(auto a:playing) if(a>SameAsIdle) return false;
+        if(!validActions()) return false;
+        for(auto o:second) if(!o.valid()) return false;
         for(auto id:kit) if(id>8) return false;
         for(auto &name:names) {
             if(name[16]) return false;
@@ -85,6 +100,7 @@ struct Bank {
     }
     void defaults() {
         for(int i=0;i<8;i++) {
+            second[i].type=1;
             DeviceSettings s;
             s.pattern=PlayPattern(i<5?i:5);
             s.clock.mode=FootMode::Loop;

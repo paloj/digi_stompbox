@@ -203,7 +203,7 @@ void dashboard() {
     row(42,1,s,ST77XX_CYAN);
     int target=pendingPreset;
     if(target>=0) snprintf(s,sizeof s,"NEXT P%d",target+1);
-    else snprintf(s,sizeof s,"%s",roll.pending?"FILL QUEUED":roll.active?"FILL":kitStatus);
+    else snprintf(s,sizeof s,"%s",roll.pending?(roll.slot?"FILL B QUEUED":"FILL A QUEUED"):roll.active?(roll.slot?"FILL B":"FILL A"):kitStatus);
     row(55,1,s,ST77XX_YELLOW);
     snprintf(s,sizeof s,"Q:%06lX  DROP:%04lu",storage.qspiId,liveOverflow%10000UL);
     row(68,1,s,ST77XX_WHITE);

@@ -8,7 +8,7 @@ struct ClockSettings {
     FootRate rate = FootRate::Quarter;
     uint16_t bpm = 120;
     bool crashOnStop = false;
-    uint8_t stopDelaySeconds = 2;
+    uint8_t stopDelaySeconds = 4;
     bool startCounter = false;
     uint8_t countBeats = 4;
 };

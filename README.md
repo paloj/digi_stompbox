@@ -10,13 +10,21 @@ Firmware and hardware prototypes for a busker-friendly foot-percussion device.
 
 **[Open the DigiStompBox simulator](https://paloj.github.io/digi_stompbox/)** · [Download the standalone HTML](https://github.com/paloj/digi_stompbox/raw/refs/heads/main/docs/simulator.html)
 
-Press **FS2** while stopped to switch presets. Start the loop with **Käynnistä loop** and press **FS2** again to trigger a fill. In **Komppi**, tap cells to program a beat and press **Kuuntele** to hear it. The simulator runs locally in your browser and resets on reload.
+Press **FS2** while stopped to switch presets. For a count-in, choose **Aloita alkulasku** and tap **Isku** four times at a steady tempo. The groove starts on the next beat. The simulator includes the project's five drum samples and resets on reload.
+
+In **Komppi**, tap cells to program a beat and press **Kuuntele** to hear it.
 
 | Wi-Fi editor · Presets | Step editor · Komppi |
 |:---:|:---:|
 | [![Wi-Fi settings for the Rock kit and Tom drive groove at 120 BPM](docs/images/wifi.png)](docs/images/wifi.png) | [![Eight drum tracks on a 16-step grid with three tom voices](docs/images/step-editor.png)](docs/images/step-editor.png) |
 
-*Screenshots from the receiver's web interface using simulated device data. Select either image for a larger view.*
+### Fill editor · Fillit
+
+Each preset has two independent fills. Choose **Filli A** or **Filli B**, tap the grid to place hits and press **Kuuntele** to audition the pattern. Use **Kopioi A → B** to make a variation. During playback, **FS1** triggers A and **FS2** triggers B in the simulator's default setup.
+
+[![Fill B in the Wi-Fi editor with an eight-step tom roll, kick and crash](docs/images/fill-editor.png)](docs/images/fill-editor.png)
+
+*Screenshots show the receiver's web interface with simulated device data. Select any image for a larger view.*
 
 ## Project status · 2026-12-31
 
@@ -31,7 +39,7 @@ Four lines are shared with the footswitch headers and three with the wireless re
 |---|---|
 | KiCad 11 design | [ERC](DigiStompBox_Mainboard_V1/review/erc.txt) and [DRC](DigiStompBox_Mainboard_V1/review/drc.txt) passed. No unrouted connections or schematic-to-board differences. |
 | Hardware validation | Pending. Check socket fit, enclosure clearance and supply voltages under load before ordering the board. |
-| Firmware | [Prototype 2](Prototype_2_STM32F405/audio_latency/README.md) runs on the STM32F405. [H743 v31](Prototype_2_STM32F405/audio_latency/H743.md) builds with SD kit loading, QSPI cache, SPI settings and a second display. Bench validation is pending. |
+| Firmware | [Prototype 2](Prototype_2_STM32F405/audio_latency/README.md) runs on the STM32F405. [H743 v32](Prototype_2_STM32F405/audio_latency/H743.md) builds with SD kit loading, QSPI cache, SPI settings and a second display. Bench validation is pending. |
 | Remote trigger | [Optional ESP32-C3 transmitter and receiver](RemoteTrigger/README.md) use J2 pins 37–40 for trigger, ground and UART. Both builds still need radio and latency tests. |
 
 [KiCad project](DigiStompBox_Mainboard_V1/DigiStompBox_Mainboard_V1_1.kicad_pro) · [Component list and connections (CSV)](DigiStompBox_Mainboard_V1/components.csv) · [WeAct pin assignments](DigiStompBox_Mainboard_V1/PINS.md) · [Expansion headers (CSV)](DigiStompBox_Mainboard_V1/expansion.csv)
@@ -54,7 +62,7 @@ Front copper is red and back copper is blue. The internal ground and 3.3 V plane
 
 ### Wi-Fi editor and footswitches
 
-Hold BOOT on the running ESP32-C3 receiver for 1.5 seconds. Join **DigiStompBox** using the password on the H743 display and open http://192.168.4.1 on your phone. The [setup guide](RemoteTrigger/README.md) covers eight presets with independent selection of eight named SD kits, an eight-track step editor, fill timing, synchronized preset changes, the mixer, switch assignments and WAV or KIT.DSB uploads. Close Wi-Fi to resume live triggering.
+Hold BOOT on the running ESP32-C3 receiver for 1.5 seconds. Join **DigiStompBox** using the password on the H743 display and open http://192.168.4.1 on your phone. The [setup guide](RemoteTrigger/README.md) covers eight presets with independent selection of eight named SD kits, an eight-track step editor, two programmable fills per preset, synchronized preset changes, the mixer, switch assignments and WAV or KIT.DSB uploads. Close Wi-Fi to resume live triggering.
 
 J6 and J7 select the previous and next preset by default. J8 and J9 are optional. All four accept momentary or latching contacts. Each switch can have separate actions for playback and pause/stop. The [power proposal](DigiStompBox_Mainboard_V1/README.md#virransyöttö) uses a separate USB-C charging module with a protected 1S battery.
 

@@ -1,6 +1,6 @@
 #pragma once
 #ifdef MAINBOARD_H743
-#define STOMPBOX_FIRMWARE_VERSION "v31-h7"
+#define STOMPBOX_FIRMWARE_VERSION "v32-h7"
 #else
 #define STOMPBOX_FIRMWARE_VERSION "v26"
 #endif

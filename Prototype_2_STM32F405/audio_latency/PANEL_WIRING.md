@@ -90,7 +90,7 @@ mittaustila on `-e weact_f405`; näyttöä käyttämätön LIVE on `-e weact_f40
   None, Groove menu tai Input test. Tempo resetin jälkeen lisäpainallukset
   vaihtavat seuraavan aloituksen count-inin On/Off (valikon oletusta muuttamatta).
   BAK tulotestissä palaa kotiin.
-- **Auto stop delay**: 1–10 s, oletus 2 s; hitaan foot raten suoja säilyy.
+- **Auto stop delay**: 1–10 s, oletus 4 s. Hitaan foot raten suoja säilyy.
 - Valikon `LIVE / LATENCY` vaihtaa soittotilan ja viivemittauksen välillä.
 
 | Soittotapa | Iskut järjestyksessä |

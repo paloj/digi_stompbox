@@ -9,8 +9,9 @@ bool loadConfig(int id,Pedal::Bank &out) {
     constexpr unsigned legacy=offsetof(Pedal::Bank,kit)+4;
     constexpr unsigned v29=offsetof(Pedal::Bank,playing)+4;
     constexpr unsigned v30=offsetof(Pedal::Bank,options)+4;
+    constexpr unsigned v31=offsetof(Pedal::Bank,second)+4;
     unsigned n=f.size();
-    bool ok=!f.isDirectory() && (n==sizeof out || n==legacy || n==v29 || n==v30) && f.read(&out,n)==int(n)
+    bool ok=!f.isDirectory() && (n==sizeof out || n==legacy || n==v29 || n==v30 || n==v31) && f.read(&out,n)==int(n)
             && (n==sizeof out?out.valid():out.migrate(n-4));
     f.close();
     return ok;

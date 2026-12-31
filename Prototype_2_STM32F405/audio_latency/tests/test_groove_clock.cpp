@@ -39,13 +39,13 @@ constexpr bool continueStopAndRestart() {
         if (t == 24000) c.foot(t);
         if (!c.tick(t)) return false;
     }
-    if (!c.running() || c.stopArmed(119999) || !c.stopArmed(120000)) return false;
-    c.foot(120000);
-    if (c.running() || c.tick(120000) || c.phase() != 0) return false;
-    c.foot(121000); // Do not restart on stop-switch ringing.
+    if (!c.running() || c.stopArmed(215999) || !c.stopArmed(216000)) return false;
+    c.foot(216000);
+    if (c.running() || c.tick(216000) || c.phase() != 0) return false;
+    c.foot(217000); // Do not restart on stop-switch ringing.
     if (c.running()) return false;
-    c.foot(144000);
-    return c.tick(144000) && c.phase() == 1;
+    c.foot(240000);
+    return c.tick(240000) && c.phase() == 1;
 }
 constexpr bool ratesAndMeters() {
     for (uint32_t r = 0; r < 4; ++r) {
@@ -147,7 +147,7 @@ static_assert(isolatedMissedAndExtraTap(), "A single missed or extra pulse must 
 
 constexpr bool stopCrashOnce(FootMode mode, bool enabled) {
     GrooveClock c;
-    c.configure({mode, FootRate::Quarter, 120, enabled}, 8, 4);
+    c.configure({mode, FootRate::Quarter, 120, enabled, 2}, 8, 4);
     c.foot(0);
     if (!c.tick(0) || c.takeStopCrash()) return false;
     if (mode == FootMode::Follow) c.tick(60000);

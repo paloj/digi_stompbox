@@ -51,8 +51,8 @@ void api() {
                 offset+=512;
             }
         }
-    } else if(body.length()<=240 && body.indexOf('\n')<0 && body.indexOf('\r')<0 &&
-        (body=="GET" || body=="LISTEN" || body=="QUIET" || body=="KITS" || body.startsWith("BEGIN ") || body=="END" || body=="ABORT" || body=="LIVE" ||
+    } else if(body.length()<=512 && body.indexOf('\n')<0 && body.indexOf('\r')<0 &&
+        (body=="GET" || body=="FILLA" || body=="FILLB" || body=="LISTEN" || body=="QUIET" || body=="KITS" || body.startsWith("BEGIN ") || body=="END" || body=="ABORT" || body=="LIVE" ||
          body.startsWith("LOAD ") || body.startsWith("SAVE ") || body.startsWith("TEMP ") || body.startsWith("TEST "))) {
         reply=rpc(body.c_str());
     }
@@ -73,6 +73,7 @@ void start() {
     active=true;
 }
 void begin() {
+    Serial1.setRxBufferSize(1024);
     Serial1.begin(460800,SERIAL_8N1,5,6);
     pinMode(9,INPUT_PULLUP);
     requestId=esp_random();

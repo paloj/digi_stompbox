@@ -89,6 +89,7 @@ void musicalFrame() {
         if(grooveClock.takeStopCrash()) mixer.start(4);
         patternPhase=grooveClock.phase();
     }
+    if(roll.mask) strikeMask(roll.mask);
     if(note==Timing::Snare) mixer.start(1);
     else if(note==Timing::Crash) mixer.start(4);
     else if(note==Timing::Custom) fillVoice.strike(note);

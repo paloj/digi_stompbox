@@ -67,7 +67,7 @@ bool loadPreset(unsigned i) {
 void action(unsigned a,unsigned key=4) {
     using namespace Pedal;
     if(!a || a>=Count) return;
-    if(a==Previous || a==Next || a>=Preset1) {
+    if(a==Previous || a==Next || (a>=Preset1 && a<FillB)) {
         int queued=pendingPreset;
         unsigned from=queued>=0?unsigned(queued):bank.selected;
         unsigned i=a>=Preset1?a-Preset1:(from+(a==Next?1:7))%8;
@@ -103,11 +103,12 @@ void action(unsigned a,unsigned key=4) {
             grooveClock.configure(clockSettings,barSteps(),barQuarters());
             grooveClock.foot(audioFrameClock);
         }
-    } else if(a==Fill) {
-        auto o=bank.options[bank.selected];
+    } else if(a==Fill || a==FillB) {
+        const unsigned which=a==FillB;
+        auto o=which?bank.second[bank.selected]:bank.options[bank.selected];
         if(o.type==3 && !customFrames) strcpy(kitStatus,"Load FILL.DSB");
         else roll.request(o,key,key<4 && !(bank.latch&(1<<key)),!paused && grooveClock.running(),
-                          barQuarters(),grooveClock.stepPeriod()*barSteps());
+                          barQuarters(),grooveClock.stepPeriod()*barSteps(),which,&bank.fills[bank.selected][which]);
     } else if(a==SwapMetal) selectedCymbal=selectedCymbal==Cymbal::Hihat?Cymbal::Ride:Cymbal::Hihat;
     else if(a==VolumeDown || a==VolumeUp) {
         int v=volumeSettings.percent[6]+(a==VolumeDown?-5:5);

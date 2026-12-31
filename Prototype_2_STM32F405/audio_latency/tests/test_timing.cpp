@@ -44,6 +44,21 @@ int main(){
     o.start=Bar;o.type=3;r.request(o,1,false,false,4,96000);
     assert(r.advance(50,false,1)==Custom);
     r.cancel();assert(!r.active && !r.pending);
+    FillPattern pattern;
+    pattern.notes[0]=3;pattern.notes[31]=255;
+    o.type=4;o.start=Now;o.length=3;o.crash=1;
+    r.request(o,1,false,true,4,96000,1,&pattern);
+    for(unsigned t=0;t<192000;t++) {
+        assert(r.advance(t,false,0)==Silent);
+        assert(r.mask==(t==0?3:t==186000?255:0));
+    }
+    assert(r.advance(192000,false,0)==Crash && !r.mask && !r.active);
+    o.start=End;o.length=0;
+    pattern.notes[2]=0x80;
+    r.request(o,0,false,true,3,72000,0,&pattern);
+    for(unsigned t=0;t<48;t++){
+        r.advance(t,true,t);assert(r.mask==(t==36?3:t==44?128:0));
+    }
     Pedal::Bank b;b.defaults();b.serial=1;
     b.patterns[1].tracks[7]=0x8001;b.options[1]=o;
     b.checksum=b.crc();assert(b.valid());

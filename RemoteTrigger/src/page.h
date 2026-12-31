@@ -21,18 +21,22 @@ input[type=range]{accent-color:#98ebc6;padding:0}
 #foot label{display:block;margin:6px 0}
 #foot select{padding:9px 5px}
 @media(max-width:570px){#foot{grid-template-columns:1fr}}
-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
-#sequence{display:grid;gap:4px;overflow:auto;padding-bottom:10px;align-items:center}
-#sequence button{min-height:34px;padding:0;border-radius:6px;background:#283334}
-#sequence .beat{border-left:2px solid #8da49e}
-#sequence [aria-pressed=true]{background:#8ee4be}
-#sequence span{font-size:12px;text-align:center;color:#b8d2cf}
-#sequence span:not([data-step]){position:sticky;left:0;background:#1b2224;text-align:left;line-height:34px}
-#sequence .now{box-shadow:inset 0 0 0 2px #ffc967;color:#ffc967}
-@media(max-width:430px){nav button{font-size:12px}.grid{grid-template-columns:1fr}}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.seq{display:grid;gap:4px;overflow:auto;padding-bottom:10px;align-items:center}
+.seq button{min-height:34px;padding:0;border-radius:6px;background:#283334}
+.seq .beat{border-left:2px solid #8da49e}
+.seq [aria-pressed=true]{background:#8ee4be}
+.seq span{font-size:12px;text-align:center;color:#b8d2cf}
+.seq span:not([data-step]){position:sticky;left:0;background:#1b2224;text-align:left;line-height:34px}
+.seq .now{box-shadow:inset 0 0 0 2px #ffc967;color:#ffc967}
+@media(max-width:430px){nav button{font-size:11px;padding:8px 0}.row button{font-size:14px;padding:8px 3px}.grid{grid-template-columns:1fr}}
+.grid[hidden]{display:none}
+#rollGrid{margin:12px 0}
+#assign{margin-top:14px}
+#choose0[aria-selected=true],#choose1[aria-selected=true]{background:#98ebc6;color:#10271f}
 </style>
 <header><h1>DigiStompBox</h1><button id="live">Sulje Wi-Fi</button></header>
-<nav><button>Presets</button><button>Kytkimet</button><button>Samplet</button><button>Komppi</button></nav>
+<nav><button>Presets</button><button>Kytkimet</button><button>Samplet</button><button>Komppi</button><button>Fillit</button></nav>
 <div id="msg" role="status">Yhdistetään…</div>
 <main hidden>
 <article>
@@ -41,9 +45,14 @@ nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 <label>Rumpusetti<select id="bank"></select></label>
 <label id="alias">Setin nimi kaikissa preseteissä<input id="name" maxlength="16" placeholder="Rock"></label>
 <p id="source"></p>
-<div class="grid" id="sound"></div></section>
-<section><h2>Filli ja presetin vaihto</h2><div class="grid" id="fillFields"></div>
-<p>Tahdin loppuun ajoitettu filli odottaa ensimmäistä kohtaa, johon se mahtuu kokonaan. Pitkä painallus toimii palautuvalla kytkimellä.</p></section>
+<div class="grid" id="sound"></div>
+<div class="grid">
+<label>Jatka · pysäytysviive (s)<input id="stopDelay" type="number" min="1" max="10" value="4"></label>
+<label>Alkulaskun iskut<input id="countBeats" type="number" min="1" max="16" value="4"></label>
+<label>Crash pysäytyksessä<select id="stopCrash"><option value="0">Pois</option><option value="1">Päällä</option></select></label>
+</div>
+<small>Jatka-tilassa polkaisu pysäyttää kompin vasta viiveen jälkeen. Viive on vähintään 2,5 polkaisuväliä.</small></section>
+<section><h2>Presetin vaihto</h2><div id="fillFields"></div><p>Muokkaa fillien ajoitusta ja ääniä Fillit-välilehdellä.</p></section>
 <section><h2>Mikseri</h2><div class="grid" id="mix"></div></section>
 </article>
 <article hidden><section><h2>Jalkakytkimet</h2>
@@ -65,16 +74,25 @@ nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 <div class="grid"><label>Ruudukko<select id="steps"><option value="16">4/4 · 16</option><option value="12">4/4 · 12 trioli</option><option value="8">4/4 · 8</option><option value="6">3/4 · 6</option></select></label>
 <label>Tempo (BPM)<input id="tempo" type="number" min="20" max="300"></label></div>
 <p>Napauta ruutuja. Vieritä sivusuunnassa nähdäksesi koko tahdin. Muokkaus valitsee oman kompin ja loopin.</p>
-<div id="sequence"></div>
+<div id="sequence" class="seq"></div>
 <div class="row"><button id="listen" class="primary">Kuuntele</button><button id="clear">Tyhjennä</button></div>
 <p>Kuuntelu käyttää kokeiluasetuksia. Käynnistä kuuntelu uudelleen muokkauksen jälkeen.</p>
 <button id="use">Valitse oma komppi</button></section></article>
+<article hidden><section><h2>Presetin fillit</h2>
+<div class="row"><button id="choose0">Filli A</button><button id="choose1">Filli B</button></div>
+<div class="grid" id="options0"></div><div class="grid" id="options1" hidden></div>
+<p id="fillHint"></p><button id="generateFill">Tuo valittu filli ruudukkoon</button><div id="rollGrid" class="seq"></div>
+<div class="row"><button class="primary" id="hearFill">Kuuntele</button><button id="copyFill"></button><button id="clearFill">Tyhjennä</button></div>
+<p>Kuuntelu aloittaa fillin heti. Soitossa ajoitus seuraa komppia. Vieritä pitkää kuviota sivusuunnassa.</p>
+<button id="assign">Soitossa FS1 → A ja FS2 → B</button>
+<p>Kytkinvalinta koskee kaikkia presettejä. Tauon toiminnot säilyvät.</p>
+</section></article>
 <button id="temp">Kokeile ilman kortille tallennusta</button><button class="primary" id="save">Tallenna preset ja kytkimet</button>
 </main>
 <script>
 const $=id=>document.getElementById(id), msg=s=>$('msg').textContent=s
 const voices=['Kick','Snare','Hi-hat','Ride','Crash']
-const actions=['Ei käytössä','Edellinen preset','Seuraava preset','Soita / tauko','Pysäytä','Rumpufilli','Hi-hat ↔ ride','Volume −5','Volume +5','Tap tempo','Mykistä ja pysäytä',...voices,...Array.from({length:8},(_,i)=>'Preset '+(i+1))]
+const actions=['Ei käytössä','Edellinen preset','Seuraava preset','Soita / tauko','Pysäytä','Filli A','Hi-hat ↔ ride','Volume −5','Volume +5','Tap tempo','Mykistä ja pysäytä',...voices,...Array.from({length:8},(_,i)=>'Preset '+(i+1)),'Filli B']
 function add(parent,id,name,values){
  let label=document.createElement('label')
  label.textContent=name
@@ -85,7 +103,7 @@ function add(parent,id,name,values){
  label.append(el);$(parent).append(label)
  return el
 }
-actions.slice(16).forEach((v,i)=>$('slot').add(new Option(v,i)))
+actions.slice(16,24).forEach((v,i)=>$('slot').add(new Option(v,i)))
 for(let i=0;i<4;i++){
  let group=document.createElement('fieldset'),title=document.createElement('legend')
  group.id='switch'+i;title.textContent='FS'+(i+1)+(i>1?' • optio':'')
@@ -108,13 +126,16 @@ const tracks=[...voices,'Tom high','Tom mid','Tom low']
 const fillFields=[
  ['Aloitus',['Heti','Seuraava isku','Seuraava puolitahti','Tahdin loppuun','Seuraava tahti']],
  ['Pituus',['¼ tahtia','½ tahtia','1 tahti','2 tahtia']],
- ['Ääni',['Virveli','Tomit','Virveli ja tomit','Oma WAV']],
+ ['Ääni',['Virveli','Tomit','Virveli ja tomit','Oma WAV','Oma kuvio']],
  ['Crash lopussa',['Ei','Kyllä']],
  ['Taustakomppi',['Korvaa','Soita alla']],
  ['Pitkä painallus',['Yksi filli','Toista pidettäessä']],
  ['Presetin vaihto',['Heti','Seuraava isku','Seuraava puolitahti','—','Seuraava tahti']]
 ]
-fillFields.forEach(([n,v],i)=>add('fillFields','f'+i,n,v))
+fillFields.forEach(([n,v],i)=>{
+ add(i===6?'fillFields':'options0','f'+i,n,v)
+ if(i<6)add('options1','b'+i,n,v)
+})
 $('f6').options[3].remove()
 let masks=Array(8).fill(0),startTime=null
 const size=()=>+$('steps').value
@@ -122,8 +143,8 @@ function useGrid(){
  $('v6').value=5;$('v7').value=11;$('v8').value=3
  $('v9').value=$('tempo').value
 }
-function drawGrid(){
- let g=$('sequence'),n=size()
+function drawGrid(isFill=false){
+ let g=$(isFill?'rollGrid':'sequence'),n=isFill?fillSteps(fillSlot):size()
  g.replaceChildren()
  g.style.gridTemplateColumns='76px repeat('+n+',minmax(30px,1fr))'
  for(let r=-1;r<8;r++){
@@ -132,12 +153,19 @@ function drawGrid(){
   for(let i=0;i<n;i++){
    let c=document.createElement(r<0?'span':'button')
    c.dataset.step=i
-   if(i%(n===6?2:n/4)===0)c.classList.add('beat')
+   if(i%(isFill?4:n===6?2:n/4)===0)c.classList.add('beat')
    if(r<0)c.textContent=i+1
    else{
-    c.setAttribute('aria-label',tracks[r]+' '+(i+1))
-    c.setAttribute('aria-pressed',!!(masks[r]&(1<<i)))
+    c.setAttribute('aria-label',(isFill?'Filli '+(fillSlot?'B ':'A '):'')+tracks[r]+' '+(i+1))
+    c.setAttribute('aria-pressed',isFill?!!(fillNotes[fillSlot][i]&(1<<r)):!!(masks[r]&(1<<i)))
     c.onclick=()=>{
+     if(isFill){
+      fillNotes[fillSlot][i]^=1<<r
+      option(fillSlot,2).value=4;$('generateFill').hidden=true
+      c.setAttribute('aria-pressed',!!(fillNotes[fillSlot][i]&(1<<r)))
+      $('fillHint').textContent='Oma kuvio · '+n+' askelta · 1/16 · '+$('v9').value+' BPM'
+      return
+     }
      masks[r]^=1<<i;c.setAttribute('aria-pressed',!!(masks[r]&(1<<i)))
      useGrid();msg('Oma komppi · kokeile tai tallenna muutokset')
     }
@@ -151,6 +179,8 @@ function cursor(step){
 }
 let auditionTimer
 function endListen(){
+ clearInterval(fillTimer)
+ document.querySelectorAll('#rollGrid .now').forEach(el=>el.classList.remove('now'))
  clearInterval(auditionTimer);startTime=null;cursor(-1)
  $('listen').textContent='Kuuntele'
 }
@@ -204,11 +234,69 @@ function kitOptions(id){
  selectBank(id)
 }
 $('bank').onchange=()=>selectBank(+$('bank').value)
+let fillSlot=0,fillNotes=[Array(32).fill(0),Array(32).fill(0)],fillTimer
+const option=(which,i)=>$((which?'b':'f')+i)
+function fillSteps(which){
+ const groove=+$('v7').value
+ const beats=(groove===8||groove===9||groove===11&&size()===6)?3:4
+ return beats*(1<<+option(which,1).value)
+}
+function showFill(which){
+ fillSlot=which
+ for(let k=0;k<2;k++){
+  $('choose'+k).setAttribute('aria-selected',which===k)
+  $('options'+k).hidden=which!==k
+ }
+ $('copyFill').textContent=which?'Kopioi A → B':'Kopioi B → A'
+ $('hearFill').textContent='Kuuntele '+(which?'B':'A')
+ const count=fillSteps(which)
+ const field=option(which,2)
+ $('generateFill').hidden=+field.value>2
+ $('fillHint').textContent=(field.value==='4'?'Oma kuvio':'Ruudun napautus vaihtaa oman kuvion käyttöön')+' · '+count+' askelta · 1/16 · '+$('v9').value+' BPM'
+ drawGrid(true)
+}
+$('generateFill').onclick=()=>{
+ const notes=fillNotes[fillSlot],type=+option(fillSlot,2).value
+ if(type>2||notes.some(Boolean)&&!confirm('Korvataanko oma kuvio?'))return
+ notes.fill(0)
+ for(let j=0;j<fillSteps(fillSlot);j++)notes[j]=1<<(type===0||type===2&&!(j%2)?1:5+j%3)
+ option(fillSlot,2).value=4;showFill(fillSlot)
+}
+for(let k=0;k<2;k++){
+ $('choose'+k).onclick=()=>showFill(k)
+ for(let i=1;i<=2;i++)option(k,i).onchange=()=>showFill(k)
+}
+$('clearFill').onclick=()=>{
+ if(!confirm('Tyhjennä tämän fillin kaikki askeleet?'))return
+ fillNotes[fillSlot].fill(0);option(fillSlot,2).value=4;showFill(fillSlot)
+}
+$('copyFill').onclick=()=>{
+ if(!confirm('Korvaa valitun fillin kuvio ja asetukset toisen fillin kopiolla?'))return
+ fillNotes[fillSlot]=fillNotes[1-fillSlot].slice()
+ for(let i=0;i<6;i++)option(fillSlot,i).value=option(1-fillSlot,i).value
+ showFill(fillSlot)
+}
+$('assign').onclick=()=>{
+ $('play0').value=5;$('play1').value=24
+ msg('Soiton aikana FS1 → A ja FS2 → B. Tallenna tai kokeile.')
+}
+$('hearFill').onclick=()=>apply(false,fillSlot?'FILLB':'FILLA')
+function beginFillPreview(which){
+ let t=performance.now(),dt=15000/+$('v9').value,total=fillSteps(which)
+ clearInterval(fillTimer)
+ fillTimer=setInterval(()=>{
+  let pos=Math.floor((performance.now()-t)/dt)
+  if(pos>=total)clearInterval(fillTimer)
+  document.querySelectorAll('#rollGrid [data-step]').forEach(c=>c.classList.toggle('now',which===fillSlot&&+c.dataset.step===pos))
+ },25)
+}
+
 let busy=false
 const tabs=[...document.querySelectorAll('nav button')]
 tabs.forEach((b,i)=>b.onclick=()=>{
  tabs.forEach((t,j)=>t.setAttribute('aria-selected',i===j))
  document.querySelectorAll('article').forEach((a,j)=>a.hidden=i!==j)
+ if(i===4)showFill(fillSlot)
  $('temp').hidden=$('save').hidden=i===2
 })
 tabs[0].click()
@@ -225,18 +313,23 @@ async function run(fn){
  try{await fn()}catch(e){msg(e.message)}
  finally{busy=false;document.querySelectorAll('button,input,select').forEach(e=>e.disabled=false)}
 }
+const delayFields=['stopDelay','countBeats','stopCrash']
 async function refresh(){
  let v=(await api('GET')).split(' ').map(Number)
- if(v.length!==44)throw Error('Tarkista laiteohjelman versio')
+ if(v.length!==117)throw Error('Tarkista laiteohjelman versio')
  let [id,...titles]=(await api('KITS')).split('|')
  if(titles.length!==8)throw Error('Tarkista KITS-versio')
  names=titles;kitOptions(+id)
  endListen()
  $('slot').value=v[0]
  for(let j=0;j<7;j++)$('f'+j).value=v[28+j]
+ for(let j=0;j<6;j++)$('b'+j).value=v[44+j]
+ delayFields.forEach((key,i)=>$(key).value=v[114+i])
+ fillNotes=[v.slice(50,82),v.slice(82,114)]
  $('steps').value=v[35];$('tempo').value=v[9];masks=v.slice(36,44);drawGrid()
  for(let i=0;i<4;i++){$('a'+i).value=v[i+2];$('play'+i).value=v[i+24];$('l'+i).value=(v[1]>>i)&1}
  for(let i=6;i<22;i++){let el=$('v'+i);el.value=v[i<20?i:i+2];if(el.oninput)el.oninput()}
+ showFill(fillSlot)
  document.querySelector('main').hidden=false
  msg('SETUP   ·   SD '+(v[20]?'OK':'puuttuu')+'   ·   SPI '+(v[21]?'OK':'ei käytössä'))
 }
@@ -248,13 +341,21 @@ function apply(persist,listen=false){return run(async()=>{
  for(let i=0;i<4;i++)v.push(+$('play'+i).value)
  for(let j=0;j<7;j++)v.push(+$('f'+j).value)
  v.push(size(),...masks)
+ for(let j=0;j<6;j++)v.push(+$('b'+j).value)
+ v.push(...fillNotes[0],...fillNotes[1])
+ for(let key of delayFields){
+  let e=$(key)
+  if(!e.value||!e.checkValidity())throw Error('Tarkista poljennan asetukset')
+  v.push(+e.value)
+ }
  if(persist&&!confirm('Korvataanko preset '+(v[0]+1)+' ja tallennetaanko kytkimet?'))return
  let id=+$('bank').value,title=$('name').value.trim()
  if(/[^ -~]|[|]/.test(title))throw Error('Käytä nimeen ASCII-merkkejä ilman pystyviivaa')
  msg('Ladataan settiä… Älä katkaise virtaa.')
  await api((persist?'SAVE ':'TEMP ')+v.join(' ')+' '+id+'|'+title)
  endListen()
- if(listen){await api('LISTEN');beginListen()}
+ if(listen===true){await api('LISTEN');beginListen()}
+ else if(listen){await api(listen);beginFillPreview(listen==='FILLB'?1:0)}
  if(id)names[id-1]=title
  kitOptions(id);msg(persist?'Tallennettu SD-kortille':'Käytössä · preset ja kytkimet vain RAM-muistissa')
 })}

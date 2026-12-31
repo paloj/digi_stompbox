@@ -43,6 +43,21 @@ bool command(const char *cmd,char *answer) {
         snprintf(answer+used,256-used," %u %u %u %u %u %u %u %u %u",
             pattern.steps,pattern.tracks[0],pattern.tracks[1],pattern.tracks[2],pattern.tracks[3],
             pattern.tracks[4],pattern.tracks[5],pattern.tracks[6],pattern.tracks[7]);
+        const auto &b=bank.second[bank.selected];
+        used=strlen(answer);
+        used+=snprintf(answer+used,512-used," %u %u %u %u %u %u",b.start,b.length,b.type,b.crash,b.overlay,b.hold);
+        for(auto &fill:bank.fills[bank.selected]) for(auto mask:fill.notes) {
+            if(used+5>512) return false;
+            used+=snprintf(answer+used,512-used," %u",unsigned(mask));
+        }
+        if(used+9>512) return false;
+        snprintf(answer+used,512-used," %d %d %d",clockSettings.stopDelaySeconds,
+                 clockSettings.countBeats,clockSettings.crashOnStop);
+        return true;
+    }
+    if(!strcmp(cmd,"FILLA") || !strcmp(cmd,"FILLB")) {
+        selectMode(true);
+        action(cmd[4]=='B'?Pedal::FillB:Pedal::Fill);
         return true;
     }
     if(!strcmp(cmd,"LISTEN")) {
@@ -99,12 +114,15 @@ bool command(const char *cmd,char *answer) {
     const bool persist=!strncmp(cmd,"SAVE ",5);
     if(persist ? !storage.sd : strncmp(cmd,"TEMP ",5)!=0) return false;
     const char *p=cmd+5;
-    constexpr int limits[]={7,15,23,23,23,23,5,11,3,300,1,64,1,100,100,100,100,100,100,100,3,1,24,24,24,24,4,3,3,1,1,1,4,16,65535,65535,65535,65535,65535,65535,65535,65535};
-    uint16_t v[42];
-    for(int j=0;j<42;j++) {
+    constexpr int limits[]={7,15,24,24,24,24,5,11,3,300,1,64,1,100,100,100,100,100,100,100,3,1,25,25,25,25,4,3,4,1,1,1,4,16,65535,65535,65535,65535,65535,65535,65535,65535,4,3,4,1,1,1};
+    static_assert(sizeof limits/sizeof limits[0]==48,"control count");
+    uint16_t v[48+64+3];
+    for(int j=0;j<115;j++) {
         char *end;
         long value=strtol(p,&end,10);
-        if(end==p || value<(j==9?20:0) || value>limits[j] || *end!=' ') return false;
+        int minimum=j==9?20:(j==112||j==113?1:0);
+        int maximum=j<48?limits[j]:j<112?255:j==112?10:j==113?16:1;
+        if(end==p || value<minimum || value>maximum || *end!=' ') return false;
         v[j]=value; p=end+1;
     }
     auto b=bank;
@@ -117,11 +135,14 @@ bool command(const char *cmd,char *answer) {
     b.kit[b.selected]=id;
     b.options[b.selected]={uint8_t(v[26]),uint8_t(v[27]),uint8_t(v[28]),uint8_t(v[29]),
                            uint8_t(v[30]),uint8_t(v[31]),uint8_t(v[32]),0};
+    b.second[b.selected]={uint8_t(v[42]),uint8_t(v[43]),uint8_t(v[44]),uint8_t(v[45]),
+                          uint8_t(v[46]),uint8_t(v[47]),Timing::Bar,0};
+    for(unsigned n=0;n<64;n++) b.fills[b.selected][n/32].notes[n%32]=v[48+n];
     auto &pattern=b.patterns[b.selected];
     pattern.steps=v[33];
     if(!pattern.valid()) return false;
     for(unsigned j=0;j<8;j++) pattern.tracks[j]=v[34+j];
-    if(!b.options[b.selected].valid() || (v[28]==3 && !customFrames)) return false;
+    if(!b.options[b.selected].valid() || ((v[28]==3 || v[44]==3) && !customFrames)) return false;
     for(int j=0;j<4;j++) {
         b.actions[j]=v[j+2];
         b.playing[j]=v[j+22];
@@ -130,6 +151,7 @@ bool command(const char *cmd,char *answer) {
     s.groove.cymbal=Cymbal(v[10]);s.groove.crashEvery=v[11];s.routing.mode=OutputMode(v[12]);
     for(int j=0;j<7;j++) s.volumes.percent[j]=v[13+j];
     s.clock.rate=FootRate(v[20]);s.clock.startCounter=v[21];
+    s.clock.stopDelaySeconds=v[112];s.clock.countBeats=v[113];s.clock.crashOnStop=v[114];
     b.presets[b.selected]=SettingsCodec::encode(s,1);
     selectMode(true);
     unsigned previous=currentKit;
@@ -145,7 +167,7 @@ void serviceLink() {
     while(bridge.available()) {
         auto body=reader.read(bridge.read());
         if(!body) continue;
-        char result[256]="OK";
+        char result[512]="OK";
         bool ok=command(body,result);
         if(setupMode) lastRequest=millis();
         Link::send(bridge,reader.id,ok?result:"ERR");

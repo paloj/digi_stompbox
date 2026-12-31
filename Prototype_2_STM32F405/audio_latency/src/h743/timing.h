@@ -6,7 +6,7 @@ enum When : uint8_t { Now, Beat, Half, End, Bar };
 struct Options {
     uint8_t start=End, length=0, type=0, crash=1, overlay=0, hold=0, change=Bar, spare=0;
     bool valid() const {
-        return start<=Bar && length<4 && type<4 && crash<2 && overlay<2 && hold<2 &&
+        return start<=Bar && length<4 && type<=4 && crash<2 && overlay<2 && hold<2 &&
                change<=Bar && change!=End && !spare;
     }
     unsigned duration() const {return 12u<<length;}
@@ -32,19 +32,28 @@ struct Grid {
         return true;
     }
 };
+struct FillPattern {
+    // One byte per sixteenth, bit 0 kick through bit 7 low tom.
+    uint8_t notes[32]={};
+};
 enum Note : uint8_t { Silent, Snare, High, Mid, Low, Custom, Crash };
 struct Roll {
     Options option;
+    unsigned slot=0;
+    uint8_t mask=0;
+    FillPattern pattern;
     bool pending=false,active=false,held=false,freeRun=false;
     unsigned owner=4,elapsed=0,quarters=4;
     uint32_t origin=0,barFrames=0;
-    void cancel(){pending=active=held=false;owner=4;}
-    void request(Options o,unsigned key,bool down,bool running,unsigned q,uint32_t frames) {
+    void cancel(){pending=active=held=false;owner=4;mask=0;}
+    void request(Options o,unsigned key,bool down,bool running,unsigned q,uint32_t frames,unsigned which=0,const FillPattern *source=nullptr) {
+        slot=which;mask=0;pattern=source?*source:FillPattern{};
         option=o;owner=key;held=o.hold && down;
         pending=true;active=false;elapsed=remainder=0;quarters=q;barFrames=frames;
         freeRun=!running || option.start==Now;
     }
     Note advance(uint32_t now,bool pulse,unsigned position) {
+        mask=0;
         if(!pending && !active) return Silent;
         if(pending) {
             if(!freeRun && (!pulse || !boundary(option.start,position,quarters,option.duration()))) return Silent;
@@ -64,6 +73,7 @@ struct Roll {
         if(option.type==3) return index==0?Custom:Silent;
         if(index%stride) return Silent;
         unsigned hit=index/stride;
+        if(option.type==4) {mask=pattern.notes[hit];return Silent;}
         if(option.type==0 || (option.type==2 && !(hit%2))) return Snare;
         return Note(High+(hit%3));
     }
