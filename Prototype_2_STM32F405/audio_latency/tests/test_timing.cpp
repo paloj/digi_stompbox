@@ -21,7 +21,7 @@ int main(){
     assert(boundary(Beat,16,3) && boundary(Beat,36,4));
     assert(boundary(Bar,0,3) && !boundary(Bar,47,3));
     for(unsigned length=0;length<4;length++){
-        Options o;o.length=length;
+        Options o;assert(o.start==Bar && o.length==2 && !o.crash);o.start=End;o.crash=1;o.length=length;
         Roll r;r.request(o,1,false,true,4,96000);
         int start=-1,crash=-1,hits=0;
         for(unsigned p=39;p<200;p++){
@@ -32,7 +32,7 @@ int main(){
         assert(start>=39 && crash%48==0 && unsigned(crash-start)==o.duration());
         assert(unsigned(hits)==4u<<length);
     }
-    Options o;o.hold=1;o.type=1;o.crash=0;o.start=Now;
+    Options o;o.length=0;o.hold=1;o.type=1;o.crash=0;o.start=Now;
     Roll r;r.request(o,0,true,true,4,96000);
     unsigned notes=0;
     for(unsigned t=0;t<48000;t++){
@@ -41,6 +41,19 @@ int main(){
     }
     assert(notes==8 && r.active);
     r.held=false;assert(r.advance(48000,false,0)==Silent && !r.active);
+    for(unsigned hold=1;hold<=2;++hold){
+        o.hold=hold;r.request(o,0,true,true,4,96000);
+        for(unsigned t=0;t<30000;t++)r.advance(t,false,0);
+        r.held=false;r.advance(30000,false,0);
+        assert(r.active==(hold==1));
+        for(unsigned t=30001;t<=48000;t++)r.advance(t,false,0);
+        assert(!r.active);
+    }
+    o.start=Beat;o.hold=1;r.request(o,0,true,true,4,96000);
+    for(unsigned pulse=12;pulse<=30;++pulse)r.advance(0,true,pulse);
+    r.held=false;
+    for(unsigned pulse=31;pulse<48;++pulse){r.advance(0,true,pulse);assert(r.active);}
+    r.advance(0,true,0);assert(!r.active);
     o.start=Bar;o.type=3;r.request(o,1,false,false,4,96000);
     assert(r.advance(50,false,1)==Custom);
     r.cancel();assert(!r.active && !r.pending);
@@ -60,6 +73,14 @@ int main(){
         r.advance(t,true,t);assert(r.mask==(t==36?3:t==44?128:0));
     }
     Pedal::Bank b;b.defaults();b.serial=1;
+    for(unsigned i=0;i<8;i++){
+        assert(b.options[i].type==4 && b.second[i].type==4);
+        assert(b.options[i].duration()==48 && b.second[i].duration()==48);
+        for(unsigned j=0;j<16;j++){
+            assert(b.fills[i][0].notes[j]==2);
+            assert(b.fills[i][1].notes[j]==(1u<<(5+j%3)));
+        }
+    }
     b.patterns[1].tracks[7]=0x8001;b.options[1]=o;
     b.checksum=b.crc();assert(b.valid());
     assert(b.patterns[1].mask(15)==128 && b.patterns[1].mask(16)==128);

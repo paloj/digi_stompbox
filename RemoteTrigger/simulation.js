@@ -11,11 +11,11 @@ document.addEventListener('pointerdown',unlock,{passive:true})
 document.addEventListener('keydown',unlock)
 function loadPreviewKit(data,id){
  const d=new DataView(data.buffer),eight=d.getUint32(0,true)===0x32425344
- if(!eight && d.getUint32(0,true)!==0x31425344)throw Error('Virheellinen paketti')
+ if(!eight && d.getUint32(0,true)!==0x31425344)throw Error('Invalid kit')
  let pos=32,clips=[]
  for(let i=0;i<(eight?8:5);i++){
   let n=eight?d.getUint32(4+3*i,true)&0xffffff:d.getUint32(8+4*i,true)
-  if(pos+n*2>data.length)throw Error('Katkennut paketti')
+  if(pos+n*2>data.length)throw Error('Incomplete kit')
   if(n&&ctx){
    let buf=ctx.createBuffer(1,n,48000),out=buf.getChannelData(0)
    for(let j=0;j<n;j++)out[j]=d.getInt16(pos+2*j,true)/32768
@@ -23,7 +23,7 @@ function loadPreviewKit(data,id){
   }
   pos+=2*n
  }
- if(pos!==data.length)throw Error('Tarkista paketin koko')
+ if(pos!==data.length)throw Error('Check kit size')
  localKits[id]=clips
 }
 function hitSound(i,volumeIndex=13+(i>=5?1:i)){
@@ -32,7 +32,7 @@ function hitSound(i,volumeIndex=13+(i>=5?1:i)){
  if(i<5&&demo[12]===1&&ctx.createStereoPanner){
   let pan=ctx.createStereoPanner();pan.pan.value=pans[demo[0]][i]/100;gain.connect(pan);pan.connect(ctx.destination)
  }else gain.connect(ctx.destination)
- let buf=i===8?localKits[9]?.[0]:(localKits[sets[demo[0]]]||localKits.project)[i]
+ let buf=i===8?localKits[9]?.[0]:(localKits[currentKit]||localKits.project)[i]
  if(buf){
   if(i<2){
    voiceEnd[i]=performance.now()+buf.duration*1000
@@ -59,7 +59,7 @@ function hitSound(i,volumeIndex=13+(i>=5?1:i)){
  gain.gain.exponentialRampToValueAtTime(.00001,now+len)
  osc.start();osc.stop(now+len)
 }
-function arrangement(){return arrangements[demo[0]]}
+function arrangement(){return currentGrid}
 function quarters(){return demo[7]===11?arrangement()[7]===6?3:4:[8,9].includes(demo[7])?3:4}
 function barMs(){return quarters()*(footQuarter||60000/demo[9])}
 function due(mode,span=0){
@@ -74,22 +74,20 @@ function queueFill(key,held,slot=binding(key)===24?1:0,audition=false){
  let notes=values.slice(22+32*slot,54+32*slot)
  let span=barMs()*(1<<a[1])/4
  let start=audition?performance.now():due(a[0],span)
- let name=slot?'Filli B':'Filli A'
- fillJob={key,notes,name,held:held&&a[5]&&!(demo[1]&(1<<key)),start,span,hit:-1,a}
- $('event').textContent=name+' · jonossa'
+ let name=slot?'Fill B':'Fill A'
+ fillJob={key,slot,audition,notes,name,held:held&&a[5]&&!(demo[1]&(1<<key)),start,span,hit:-1,a}
+ $('event').textContent=name+' · queued'
 }
 async function jump(id,start){
  let continueLoop=playing&&!paused
  stopDemo();editing=false;menu=-1
  await api('LOAD '+id)
- if(continueLoop&&demo[6]===5){playing=true;cycleStart=start;previewBeat=-1}
+ if(continueLoop&&demo[6]===5){playing=true;lastFoot=cycleStart=start;previewBeat=-1}
  await refresh()
 }
 function grooveGrid(){
  if(demo[7]===11)return [arrangement()[7],arrangement().slice(8,16)]
- let [n,k,s,c]=builtins[demo[7]],rows=[k,s,demo[10]?0:c,demo[10]?c:0,0]
- if(demo[7]===10)rows.push(0x0400,0x2000,0x8080)
- return [n,rows]
+ return factoryGrid(demo[7],demo[10])
 }
 function playStep(step){
  let [n,rows]=grooveGrid(),names=[]
@@ -111,23 +109,25 @@ setInterval(()=>{
  let now=performance.now(),f=fillJob
  if(f && now>=f.start){
   let t=now-f.start
-  if(t>=f.span&&!f.held){
+  if(t>=f.span*(f.cycles||1)&&!f.held){
    if(f.a[3])hitSound(4)
-   $('event').textContent=f.a[3]?'Filli päättyi · Crash':'Filli päättyi'
+   $('event').textContent=f.a[3]?'Fill finished · Crash':'Fill finished'
+   document.querySelectorAll('#rollGrid .now').forEach(c=>c.classList.remove('now'))
    fillJob=null;drawPanel()
   }else{
    let k=Math.floor(t*quarters()*4/barMs())
    if(k!==f.hit){
     f.hit=k
     let j=k%((1<<f.a[1])*quarters())
+    document.querySelectorAll('#rollGrid [data-step]').forEach(c=>c.classList.toggle('now',f.slot===fillSlot&&+c.dataset.step===j))
     let voice=f.a[2]===3?8:f.a[2]===0||(f.a[2]===2&&!(j%2))?1:5+j%3
-    let text=tracks[voice]||'Oma WAV'
+    let text=tracks[voice]||'Custom WAV'
     if(f.a[2]===4){
      let names=[]
      tracks.forEach((track,i)=>{if(f.notes[j]&(1<<i)){hitSound(i);names.push(track)}})
      text=names.join(' + ')||'–'
     }else if(voice!==8||!j)hitSound(voice)
-    $('event').textContent=f.name+' · '+text+(f.a[4]?' + komppi':'')
+    $('event').textContent=f.name+' · '+text+(f.a[4]?' + groove':'')
     drawPanel()
    }
   }

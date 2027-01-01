@@ -14,7 +14,7 @@ String rpc(const char *cmd) {
     unsigned id=++requestId;
     Link::send(Serial1,id,cmd);
     uint32_t started=millis();
-    bool loading=!strncmp(cmd,"LOAD ",5) || !strncmp(cmd,"SAVE ",5) || !strncmp(cmd,"TEMP ",5);
+    bool loading=!strncmp(cmd,"LOAD ",5) || !strncmp(cmd,"SAVE ",5) || !strncmp(cmd,"TEMP ",5) || !strncmp(cmd,"EDIT ",5);
     while(millis()-started<(loading?120000u:5000u)) {
         while(Serial1.available()) {
             auto result=reader.read(Serial1.read());
@@ -37,8 +37,8 @@ void api() {
     if(server.hostHeader()!="192.168.4.1" || server.header("X-Digi")!="1") {
         server.send(403,"text/plain","Origin");return;
     }
-    activity=millis();
     String body=server.arg("plain");
+    if(body!="STATE")activity=millis();
     String reply="ERR";
     if(body.startsWith("BLOCK ")) {
         int space=body.indexOf(' ',6);
@@ -52,11 +52,11 @@ void api() {
             }
         }
     } else if(body.length()<=512 && body.indexOf('\n')<0 && body.indexOf('\r')<0 &&
-        (body=="GET" || body=="FILLA" || body=="FILLB" || body=="LISTEN" || body=="QUIET" || body=="KITS" || body.startsWith("BEGIN ") || body=="END" || body=="ABORT" || body=="LIVE" ||
-         body.startsWith("LOAD ") || body.startsWith("SAVE ") || body.startsWith("TEMP ") || body.startsWith("TEST "))) {
+        (body=="STATE" || body=="PAUSE" || body=="COUNT" || body=="STOMP" || body=="HEARA" || body=="HEARB" || body=="GET" || body=="FILLA" || body=="FILLB" || body=="LISTEN" || body=="QUIET" || body=="KITS" || body.startsWith("BEGIN ") || body=="END" || body=="ABORT" || body=="LIVE" ||
+         body.startsWith("LOAD ") || body.startsWith("EDIT ") || body.startsWith("SAVE ") || body.startsWith("TEMP ") || body.startsWith("TEST "))) {
         reply=rpc(body.c_str());
     }
-    bool ok=reply!="ERR" && reply!="TIMEOUT";
+    bool ok=reply!="ERR" && reply!="TIMEOUT" && reply!="KIT_BUSY";
     server.send(ok?200:409,"text/plain",reply);
     if(body=="LIVE" && ok) {delay(150);stop();}
 }

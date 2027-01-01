@@ -72,6 +72,9 @@ void selectMode(bool) {
     interrupts();
 }
 void serviceSettings(bool force=false) {
+#ifdef H743_BENCH
+    return; // Also suppress an explicit panel save.
+#endif
     static uint32_t changed=0, checked=0;
     const auto now=millis();
     if (!force && now-checked<100) return;
@@ -102,7 +105,7 @@ void enqueue(HitGate &gate, bool radio) {
     const auto now=micros();
     const uint32_t key=__get_PRIMASK();
     __disable_irq();
-    if (!modeChanging && !setupMode && !paused && gate.allows(now)) {
+    if (!modeChanging && !paused && gate.allows(now)) {
         const auto w=liveWrite;
         if (w-liveRead<8) {
             events[w%8]=audioFrameClock;
@@ -185,7 +188,7 @@ void dashboard() {
 #ifdef REMOTE_TRIGGER
     if(setupMode) {
         row(3,2,"DigiStompBox",ST77XX_GREEN);
-        row(27,1,"WiFi / SETUP",ST77XX_WHITE);
+        row(27,1,"WiFi / LIVE EDIT",ST77XX_WHITE);
         row(42,1,password,ST77XX_YELLOW);
         row(55,1,"http://192.168.4.1",ST77XX_CYAN);
         row(68,1,"Hold RX BOOT to exit",ST77XX_WHITE);
@@ -238,7 +241,30 @@ void setup() {
 #ifdef REMOTE_TRIGGER
     bridge.begin(460800);
 #endif
+#ifdef H743_BENCH
+    // No persistent edits or bridge required. Use the same switch logic as live.
+    bank=Pedal::Bank{};
+    bank.defaults();
+    bank.playing[0]=Pedal::Fill;
+    bank.doubles[0]=Pedal::FillB;
+    bank.playing[1]=Pedal::Stop;
+    bank.actions[2]=Pedal::PlayPause;
+    bank.actions[3]=Pedal::Next;
+    const Groove styles[]={Groove::Rock,Groove::Ballad68,Groove::Pop,Groove::Disco,
+                           Groove::Funk,Groove::Rock,Groove::Pop,Groove::Disco};
+    const uint16_t tempos[]={100,80,120,132,96,110,115,128};
+    for(unsigned i=0;i<8;i++){
+        DeviceSettings preset;
+        preset.clock.mode=FootMode::Tempo;
+        preset.clock.bpm=tempos[i];
+        preset.groove.groove=styles[i];
+        bank.presets[i]=SettingsCodec::encode(preset,1);
+        bank.options[i].hold=1;
+    }
+    bank.serial=1;
+#else
     settingsLoad(saved);
+#endif
     if(bank.serial) {
         // A saved SD preset owns both the kit and the sound settings.
         // Mixing the last SPI snapshot with an unrelated kit is ambiguous.
@@ -289,8 +315,9 @@ void loop() {
 #endif
     if(titlePending){titlePending=false;showKit();}
     scanSwitches();
-    if(setupMode) { dashboard(); return; }
     servicePanel();
-    serviceSettings();
+#ifndef H743_BENCH
+    if(!setupMode) serviceSettings();
+#endif
     dashboard();
 }

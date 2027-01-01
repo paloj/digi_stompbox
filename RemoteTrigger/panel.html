@@ -16,21 +16,29 @@
 #oled span{display:block}#oled .selected{color:#040909;background:#e3fcff}
 #screens #oled{font-size:clamp(12px,2.1vw,17px)}
 @media(max-width:570px){#screens #oled{font-size:clamp(12px,4.6vw,16px)}}
+#liveBar:not([hidden]){display:flex;align-items:center;gap:6px;flex-wrap:wrap;position:sticky;top:0;padding:8px;background:#101516;z-index:4;border-bottom:1px solid #465356}
+#liveBar small{flex:1 0 145px;color:#98ebc6;font-weight:600}
+#liveBar button{width:auto;flex:1;padding:7px 4px;font-size:14px}
+#liveBar [aria-pressed=true]{background:#98ebc6;color:#10271f}
+#liveBar:not([hidden])+#msg{position:static}
+@media(max-width:520px){#liveBar small{flex-basis:100%}}
+dialog{width:min(90vw,390px);background:#1b2224;color:white;border:1px solid #465356;border-radius:14px;overflow-wrap:anywhere}
+dialog::backdrop{background:#0008}
 </style>
 <section id="panel">
-<h2>Pedaali · näyttöjen esikatselu</h2>
+<h2>Pedal display preview</h2>
 <div id="screens"><div><small>OLED · 128 × 64</small><div class="display"><pre id="oled"></pre><span id="beatLight" aria-hidden="true"></span></div></div><div><small>H743 TFT · 160 × 80</small><pre id="tft"></pre></div></div>
-<div class="row"><button id="minus">−</button><button id="plus">+</button><button id="ok">OK</button><button id="back">Takaisin</button></div>
-<div class="row"><button id="startCount">Aloita alkulasku</button><button class="primary" id="hit" style="touch-action:manipulation">Isku</button></div>
+<div class="row"><button id="minus">−</button><button id="plus">+</button><button id="ok">OK</button><button id="back">Back</button></div>
+<div class="row"><button id="startCount">Start count-in</button><button class="primary" id="hit" style="touch-action:manipulation">Stomp</button></div>
 <p id="hitHint" role="status"></p>
-<details><summary>Poljennan asetukset · simulaattori</summary>
-<p>Aloita alkulasku valitsee Grooven ja tarvittaessa Loop-kellon tätä kokeilua varten. Napauta Iskua kerran jokaista laskua kohti. Jos asetat Soitto-valikossa alkulaskun päälle, ensimmäinen Isku aloittaa laskun Groove-tilassa (Seuraa, Jatka tai Loop). Pysäytyksen jälkeen Isku käynnistää tahdin opitulla tempolla ilman uutta laskua. Kotinäytön Takaisin nollaa tempon. Anna sitten tempo kahdella iskulla tai polje alkulasku. Toinen Takaisin vaihtaa alkulaskun päälle tai pois seuraavalle käynnistykselle.</p>
-<p>Viive, laskun pituus ja pysäytyksen crash löytyvät Soitto-asetuksista.</p></details>
-<div class="row"><button id="transport">Käynnistä loop</button><button id="stopDemo">Pysäytä</button></div>
+<details><summary>Foot controls in the simulator</summary>
+<p>Tap Stomp four times to count in. In Auto continue mode, wait for Tap to stop, then tap once to stop. Tap again to restart on beat one at the same tempo.</p>
+<p>Start count-in selects Groove and switches a manual clock to Loop. Back on the home screen resets the tempo. Press Back again to toggle the count-in for the next start. Set the delay, count length and stop crash under Presets.</p></details>
+<div class="row"><button id="transport">Start loop</button><button id="stopDemo">Stop</button></div>
 <small id="kitSource"></small>
 <div class="row" id="audition" style="flex-wrap:wrap"></div>
 <p id="context" role="status"></p>
 <div class="pedals" id="pedals"></div>
-<p id="event">FS1 ja FS2 vaihtavat pysäytettynä presettiä. Soitossa ne käynnistävät fillit A ja B. Avaa mallivalikko painamalla OK.</p>
-<small>Havainnollistava malli. OK avaa valikon ja vahvistaa valinnan. Takaisin peruuttaa valinnan. Presetin vaihto lataa tallennetut arvot.</small>
+<p id="event">FS1 and FS2 change presets while stopped and trigger fills A and B during playback. Press OK to open the menu.</p>
+<small>Press OK to confirm or Back to cancel. Switching presets loads saved settings.</small>
 </section>

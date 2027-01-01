@@ -29,16 +29,30 @@ Yksi ryhmä on tarkoitettu yhdelle lähettimelle. Koputus toimii kuten polkaisu,
 ## Puhelinyhteys
 
 1. Käytä H743:n radioversiota ja vastaanottimen `receiver`-ohjelmaa samasta lähdeversiosta. Käynnistä kortit ja odota, että TFT näyttää soittotilan. Jätä vastaanottimen BOOT-painike käytettäväksi kotelossa.
-2. Pidä **vastaanottimen** BOOT-painiketta pohjassa 1,5 sekuntia käynnistyksen jälkeen. GPIO9 on myös käynnistystilan valintanasta. Soitto pysähtyy. SETUP estää triggerit ja jalkakytkimet. Näytön salasanan tulee vaihtua jokaisella avauskerralla.
+2. Pidä **vastaanottimen** BOOT-painiketta pohjassa 1,5 sekuntia käynnistyksen jälkeen. GPIO9 on myös käynnistystilan valintanasta. Soitto, poljenta ja jalkakytkimet pysyvät käytössä. Näytön salasanan tulee vaihtua jokaisella avauskerralla.
 3. Liity puhelimella verkkoon **DigiStompBox** ja käytä pedaalin TFT:llä näkyvää 12-merkkistä salasanaa. Pysy verkossa, vaikka puhelin ilmoittaisi internetin puuttuvan. Avaa [paikallinen editori](http://192.168.4.1). Yksi puhelin kerrallaan. HTTP-liikenne kulkee paikallisessa Wi-Fi-verkossa. Älä jaa salasanaa.
-4. Muokkaa nykyistä soittoa tai valitse yksi kahdeksasta paikasta ja paina **Lataa**. Vaihtoehto **Kokeile** muuttaa muistissa olevaa pankkia. **Tallenna** kirjoittaa valittuun paikkaan ja tallentaa koko pankin kytkinmäärityksineen FAT32-kortille. Lataus vaihtaa käytössä olevan soiton heti. Viimeiset aktiiviset soittoasetukset voivat tallentua myös normaaliin SPI-muistiin LIVE-tilassa.
-5. Valitse **Sulje Wi-Fi** tai pidä BOOT pohjassa uudelleen. Verkko sammuu myös kymmenen minuutin käyttämättömyyden jälkeen. Jos UART-yhteys katkeaa, H743 poistuu asetuksista noin 20 sekunnissa. Tarkista RF-laskurista, että koputukset toimivat jälleen.
+4. Muokkaa nykyistä soittoa tai valitse yksi kahdeksasta paikasta ja paina **Load**. Vaihtoehto **Try without saving** muuttaa muistissa olevaa pankkia. **Save preset and switches** kirjoittaa valittuun paikkaan ja tallentaa koko pankin kytkinmäärityksineen FAT32-kortille. Soiton aikana Load käyttää presetin vaihtoajoitusta. Viimeiset aktiiviset soittoasetukset voivat tallentua myös normaaliin SPI-muistiin LIVE-tilassa.
+5. Valitse **Close Wi-Fi** tai pidä BOOT pohjassa uudelleen. Verkko sammuu myös kymmenen minuutin käyttämättömyyden jälkeen. Jos UART-yhteys katkeaa, H743 poistuu asetuksista noin 20 sekunnissa. Wi-Fi-yhteyden sulkeminen ei nollaa kompin kelloa.
+
+## Live edit
+
+H743:n **mainboard_h743_radio** ja ESP32-C3:n **receiver** pitää kääntää ja päivittää samasta v34-lähdeversiosta. Kitaralähetin käyttää aiempaa pakettimuotoa. Fyysisen laitteen ajoitus ja ESP-NOW-yhteyden toiminta Wi-Fi-kuormassa odottavat mittauksia.
+
+- **Live edit** on oletuksena päällä. Se lähettää aktiiviseen presettiin tehdyt muutokset RAM-muistiin. Selain kokoaa lähekkäiset muutokset 65 ms:n jaksoissa ja odottaa kuittausta. Verkon viive lisätään tähän. Muokkaa komppia, fillejä, tempoa, kytkimiä tai mikseriä soiton aikana. Muutos koskee tulevia iskuja. Poljettu tempo säilyy, kunnes muutat tempoa.
+- **Save preset and switches** kirjoittaa koko RAM-pankin SD-kortille, myös muiden paikkojen aiemmat RAM-muutokset. Pelkkä kohdepaikan valinta ei vaihda soivaa presettiä. Käytä **Load** vaihtoon. Poista **Live edit** käytöstä, jos haluat tehdä useita muutoksia ennen **Try without saving** -painallusta.
+- **Count in** aloittaa uuden tempon opettelun. Polje laskenta pedaalilla. **Stomp** lähettää yksittäisen ohjausiskun verkon kautta. Tarkkaan ajoitukseen kannattaa käyttää fyysistä poljentaa. **Fill A/B** noudattaa presetin ajoitusta, kun taas **Listen A/B** kokeilee filliä heti. **Pause** jäädyttää kellon, **Stop** pysäyttää sen. Myös siirtyminen yksittäisääneen tai manuaaliseen askellukseen päättää automaattisoiton.
+- Rumpusetin vaihto onnistuu soiton aikana, kun setti on QSPI-välimuistissa tai mahtuu nykyisen rinnalle vapaaseen samplemuistiin. Jos editori pyytää pysäyttämään soiton, valmistele setti pysäytettynä. Älä siirrä suuria WAV-paketteja keikan aikana. Siirto ja SD-tallennus voivat viivästyttää painikkeiden lukua ja editorin vastauksia.
+- Editorin tilarivi lukee pedaalin tilan noin neljästi sekunnissa. Ruudukon korostus on suuntaa antava. Pedaalin oma audiokello ajoittaa äänet.
+
+### Testaus laitteella
+
+Käynnistä komppi polkemalla, avaa Wi-Fi ja muuta yhden tulevan iskun ääntä, tempoa ja mikseriä. Kokeile molemmat fillit, presettivaihto, jalkakytkimet, radiotriggeri ja tallennus. Sulje Wi-Fi kesken tahdin. Tarkista ettei tule uutta alkulaskua, tahdin hyppäystä tai toistuvaa iskua. Vertaa H743:n sarjaportin `?`-komennon DMA-virheiden, pudotusten ja radioiskujen laskureita ennen testiä ja sen jälkeen.
 
 ## Jalkakytkimet
 
-FS1 ja FS2 vaihtavat oletuksena presettiä kiertäen kumpaankin suuntaan. FS3 ja FS4 ovat pois käytöstä. Jokaiselle voi valita kytkintyypin ja kaksi toimintoa. Avaa **Kytkimet** ja valitse **Tauko / pysäytetty** sekä **Soiton aikana**. Oletusarvo **Sama kuin tauolla** seuraa ensimmäistä valintaa. Valinnat koskevat kaikkia presettejä.
+FS1 ja FS2 vaihtavat oletuksena presettiä kiertäen kumpaankin suuntaan. FS3 ja FS4 ovat pois käytöstä. Jokaiselle voi valita kytkintyypin, kaksi tilakohtaista toimintoa ja yhteisen kaksoispainalluksen. Avaa **Switches** ja valitse **Paused / stopped** sekä **While playing**. Oletusarvo **Same as paused** seuraa ensimmäistä valintaa. Valinnat koskevat kaikkia presettejä.
 
-Käynnissä oleva groove, soiva sample tai keskeneräinen filli aktivoi soittotoiminnon. Myös samplen häntä lasketaan mukaan. Tauko on etusijalla. Kytkimen toiminto valitaan kosketuksen alussa ja suoritetaan 20 ms:n suodatuksen jälkeen. Kesken painalluksen tapahtuva tilanvaihto ei laukaise toista toimintoa.
+Pysäytetyn kompin loppucrash ja muut jälkisoinnit käyttävät pysäytetyn tilan valintoja. Käynnissä oleva komppi, erillinen sample sampletilassa tai aktiivinen filli käyttää soittotoimintoa. Tauko on etusijalla. Kytkimen toiminto valitaan kosketuksen alussa ja suoritetaan 20 ms:n suodatuksen jälkeen. Kesken painalluksen tapahtuva tilanvaihto ei laukaise toista toimintoa.
 
 | Esimerkki | Tauko / pysäytetty | Soiton aikana |
 |---|---|---|
@@ -47,7 +61,13 @@ Käynnissä oleva groove, soiva sample tai keskeneräinen filli aktivoi soittoto
 | FS3 | Soita / tauko | Sama kuin tauolla |
 | FS4 | Tap tempo | Pysäytä |
 
-Päivitä sekä vastaanotin että H743 versioon v32. Vanha v28–v31-pankki luetaan säilyttäen aiemmat valinnat. Ota kortista varmuuskopio ennen uuden pankin tallentamista.
+**Double press** valitaan erikseen jokaiselle kytkimelle. Sama kaksoistoiminto toimii kummassakin tilassa. Disabled ei lisää viivettä. Muulloin ensimmäinen painallus odottaa 280 ms. Toinen hyväksytty painallus ennen määräaikaa suorittaa vain kaksoistoiminnon. Lukittuvalla kytkimellä kaksi tilanvaihtoa vastaa kahta painallusta. Pidä Stop ja Tap tempo ilman kaksoistoimintoa, jos niiden pitää reagoida heti.
+
+**Foot mode → Tempo only** jättää kompin käyntiin pitkänkin tauon jälkeen. Ensimmäinen isku asettaa uuden lähtöajan, seuraavat määräävät tempon. Aseta ensin yhdelle kytkimelle Stop. Auto continue säilyttää vanhan pysäytysviiveen.
+
+**Long press → Repeat · finish bar** soittaa ensimmäisen fillin kokonaan ja lopettaa synkronoidun toiston tahdin lopussa. Vapaasti käynnistetty filli päättää oman kierroksensa. **Repeat · cut on release** katkaisee toiston seuraavalla ajoituspulssilla.
+
+Päivitä sekä vastaanotin että H743 versioon v34. Vanha v28–v33-pankki luetaan säilyttäen aiemmat valinnat. Ota kortista varmuuskopio ennen uuden pankin tallentamista.
 
 Palautuva kytkin laukeaa suljettaessa ja lukittuva kummallakin tilanvaihdolla. Käynnistyksessä luetaan nykytila ilman keinotekoista painallusta.
 
@@ -58,29 +78,31 @@ Palautuva kytkin laukeaa suljettaessa ja lukittuva kummallakin tilanvaihdolla. K
 
 ## Komppieditori
 
-Avaa **Komppi** ja valitse 6 askelta (3/4), 8 tai 16 askelta (4/4) tai 12 askelta (4/4-triolit). Jokaisella presetillä on yksi toistuva tahti ja kahdeksan raitaa. Napauta ruutua lisätäksesi tai poistaaksesi iskun. Samaan sarakkeeseen voi valita useita ääniä. Kapealla näytöllä ruudukko vierii vaakasuunnassa. Lyhyempi ruudukko piilottaa sen ulkopuoliset iskut.
+Avaa **Groove** ja valitse 6 askelta (3/4), 8 tai 16 askelta (4/4) tai 12 askelta (4/4-triolit). Jokaisella presetillä on yksi toistuva tahti ja kahdeksan raitaa. Napauta ruutua lisätäksesi tai poistaaksesi iskun. Samaan sarakkeeseen voi valita useita ääniä. Kapealla näytöllä ruudukko vierii vaakasuunnassa. Lyhyempi ruudukko piilottaa sen ulkopuoliset iskut.
 
-Muokkaus valitsee automaattisesti oman kompin ja Loop-tilan. **Kuuntele** siirtää nykyiset asetukset kokeilupankkiin ja käynnistää toiston. Paina pysäytystä ja käynnistä kuuntelu uudelleen muutosten jälkeen. Askelosoitin perustuu selaimen kelloon. **Tallenna** kirjoittaa pankin SD-kortille. Jos käytät muuta soittotapaa, voit palata ohjelmoituun kuvioon valitsemalla myöhemmin Oma komppi. Tom drive on toinen, valmiiksi ohjelmoitu tomikomppi.
+**Load groove** avaa tehtaan tai selaimen kirjaston kompin. Esimerkiksi **Factory · Rock** näyttää alkuperäisen kompin. Muokkaa ruudukkoa, anna nimi ja paina **Save groove**. Oma versio löytyy luettelosta kohdasta **Saved**. Alkuperäinen säilyy, vaikka käyttäisit samaa nimeä. **Transfer a groove** siirtää kuvion JSON-tiedostona toiseen selaimeen.
+
+Muokkaus valitsee **Custom groove** -kompin ja säilyttää poljentatilan, tempon ja rumpusetin. **Listen** siirtää nykyiset asetukset kokeilupankkiin ja käynnistää toiston. Paina pysäytystä ja käynnistä kuuntelu uudelleen muutosten jälkeen. Askelosoitin perustuu selaimen kelloon. **Save preset and switches** kirjoittaa pankin SD-kortille. Jos käytät muuta soittotapaa, voit palata ohjelmoituun kuvioon valitsemalla myöhemmin **Custom groove**. Tom drive on toinen, valmiiksi ohjelmoitu tomikomppi.
 
 ## Fillit ja presetin vaihto
 
-Jokaisella kahdeksalla presetillä on kaksi itsenäistä filliä. Avaa **Presets**, valitse paikka ja paina **Lataa** ennen muokkausta. Avaa sitten **Fillit**.
+Jokaisella kahdeksalla presetillä on kaksi itsenäistä filliä. Avaa **Presets**, valitse paikka ja paina **Load** ennen muokkausta. Avaa sitten **Fills**.
 
-1. Valitse **Filli A** tai **Filli B** ja pituus. Napauta ruutuja tai tuo virveli-, tomi- tai yhdistelmäfilli pohjaksi painamalla **Tuo valittu filli ruudukkoon**. Ensimmäinen muokkaus valitsee **Oma kuvio** -tilan. A ja B käyttävät presetin rumpusettiä.
+1. Valitse **Fill A** tai **Fill B**. Molemmat käyttävät presetin rumpusettiä. Oletuspituus on yksi tahti. A:n lähtökuvio käyttää virveliä ja B:n tomeja. Napauta ruutuja muokataksesi rytmiä.
 2. Yksi sarake on kuudestoistaosa. Nelijakoisessa tahdissa on pituuden mukaan 4, 8, 16 tai 32 saraketta, kolmijakoisessa 3, 6, 12 tai 24. Lyhentäminen piilottaa ylimenevät askeleet. Tyhjennys poistaa valitun fillin kaikki 32 askelta.
-3. **Kuuntele** kokeilee filliä heti. **Kopioi A → B** kopioi kuvion ja fillin asetukset aktiiviseen B-paikkaan. Valitse A kopioidaksesi toiseen suuntaan.
-4. Valitse **Soitossa FS1 → A ja FS2 → B** tai määritä kytkimet erikseen Kytkimet-välilehdellä. Oikotie säilyttää taukotoiminnot. Kytkinvalinnat ovat yhteiset, kuviot ja filliasetukset vaihtuvat presetin mukana. Simulaattorin oletuksena on tämä kytkinpari.
-5. Paina **Tallenna preset ja kytkimet** tallentaaksesi molemmat fillit SD-kortille. Kokeilu ja kuuntelu käyttävät RAM-pankkia. Uusi fillipyyntö korvaa soivan tai jonossa olevan fillin. Vanhassa pankissa alkuperäinen filli siirtyy A:ksi ja B saa tomit.
+3. **Listen** kokeilee filliä heti. **Copy A → B** kopioi kuvion ja fillin asetukset aktiiviseen B-paikkaan. Valitse A kopioidaksesi toiseen suuntaan.
+4. Valitse **While playing FS1 → A and FS2 → B** tai määritä kytkimet erikseen Switches-välilehdellä. Oikotie säilyttää taukotoiminnot. Kytkinvalinnat ovat yhteiset, kuviot ja filliasetukset vaihtuvat presetin mukana. Simulaattorin oletuksena on tämä kytkinpari.
+5. Paina **Save preset and switches** tallentaaksesi molemmat fillit SD-kortille. Kokeilu ja kuuntelu käyttävät RAM-pankkia. Uusi fillipyyntö korvaa soivan tai jonossa olevan fillin. Vanhassa pankissa alkuperäinen filli siirtyy A:ksi ja B saa tomit.
 
-- Fillit-sivulla valitaan aloitus heti, seuraavalla neljäsosalla, seuraavalla puolitahtirajalla, tahdin loppuun tai seuraavan tahdin alussa. Ilman käyvää komppikelloa filli alkaa heti. Tahdin loppuun odottaa ensimmäistä alkukohtaa, jossa koko filli ehtii päättyä tahtirajalle.
-- Pituus on ¼, ½, 1 tai 2 tahtia. Virveli käyttää setin snarea, tomit kiertävät korkeasta matalaan ja yhdistelmä vuorottelee virveliä ja tomeja. Sisäiset fillit käyttävät kuudestoistaosia. Taustakomppi voidaan korvata tai jättää alle. Lopun crash valitaan erikseen.
-- **Oma WAV** käyttää Samplet-sivulla ladattavaa yhteistä enintään sekunnin PCM16-ääntä. Se käynnistyy fillin alussa, ei veny tempon mukana ja katkeaa viimeistään fillin lopussa. Palautuvan kytkimen pitäminen pohjassa voi toistaa filliä. Lyhyt painallus soittaa vähintään valitun pituuden. Lukittuvalla kytkimellä tehdään yksi filli per tilanvaihto.
+- Fills-sivulla valitaan aloitus heti, seuraavalla neljäsosalla, seuraavalla puolitahtirajalla, tahdin loppuun tai seuraavan tahdin alussa. Ilman käyvää komppikelloa filli alkaa heti. Tahdin loppuun odottaa ensimmäistä alkukohtaa, jossa koko filli ehtii päättyä tahtirajalle.
+- Pituus on ¼, ½, 1 tai 2 tahtia. Taustakomppi voidaan korvata tai jättää alle. Lopun crash valitaan erikseen.
+- Vanhat erillistä WAV-ääntä käyttävät fillit säilyvät. Ruudukon muokkaus vaihtaa tällaisen fillin käyttämään rumpusettiä. Palautuvan kytkimen pitäminen pohjassa voi toistaa filliä. Lyhyt painallus soittaa vähintään valitun pituuden. Lukittuvalla kytkimellä tehdään yksi filli per tilanvaihto.
 - Presetinvaihto käyttää lähtöpresetin valintaa heti, seuraava isku, puolitahti tai tahti. Viimeinen pyyntö voittaa. Tauko ja pysäytys peruuttavat jonon. Uusi preset korvaa kesken olevan fillin. Suuri setti on valmisteltava [välimuistiin](../Prototype_2_STM32F405/audio_latency/H743.md#tahdistus-ja-tomit) ennen tahdistettua vaihtoa.
 
 ## Rumpusetit kappaleiden välillä
 
-1. Avaa **Samplet**, valitse tallennuspaikka 1 ja lähetä oma Rock-paketti. Avaa **Presets**, valitse preset 1 ja setti 1, kirjoita nimeksi Rock ja tallenna. Setin nimi on yhteinen kaikille sitä käyttäville preseteille. Käytä enintään 16 tulostuvaa ASCII-merkkiä ilman pystyviivaa.
-2. Lähetä toinen paketti paikkaan 5. Liitä se presettiin 2 nimellä 80's Pop. Numerot lisätään näyttönimiin automaattisesti. **Lataa** palauttaa tallennetun presetin, kun taas pelkkä preset-valikon valinta vaihtaa tallennuskohdetta.
+1. Avaa **Samples**, valitse tallennuspaikka 1 ja lähetä oma Rock-paketti. Avaa **Presets**, valitse preset 1 ja setti 1, kirjoita nimeksi Rock ja tallenna. Setin nimi on yhteinen kaikille sitä käyttäville preseteille. Käytä enintään 16 tulostuvaa ASCII-merkkiä ilman pystyviivaa.
+2. Lähetä toinen paketti paikkaan 5. Liitä se presettiin 2 nimellä 80's Pop. Numerot lisätään näyttönimiin automaattisesti. **Load** palauttaa tallennetun presetin, kun taas pelkkä preset-valikon valinta vaihtaa tallennuskohdetta.
 3. Sulje Wi-Fi ja kokeile FS1/FS2-vaihtoa molempiin suuntiin. Pysäytettynä vaihto tapahtuu heti. Tarkista nimi näytöltä ennen seuraavaa kappaletta. Testaa erityisesti [suurten settien välimuisti](../Prototype_2_STM32F405/audio_latency/H743.md#preset-ja-rumpusetti) ennen keikkaa.
 
 ## Samplet ja tiedostot
@@ -95,4 +117,11 @@ Paikallinen esikatselu syntyy projektin juuresta komennolla `python RemoteTrigge
 
 ## Jatka-tilan pysäytysviive
 
-Valitse **Soitto → Jatka · pysäytysviive** tai pedaalin **Auto stop delay**. Säätöalue on 1–10 sekuntia ja uusien presettien oletus 4 sekuntia. Aiemmin tallennettu arvo säilyy. Kun viimeisestä polkaisusta on kulunut vähintään asetettu viive ja 2,5 polkaisuväliä, näytölle tulee TAP TO STOP. Seuraava polkaisu pysäyttää kompin. Tallenna viive, alkulaskun pituus ja pysäytyksen crash presetin mukana. Päivitä H743 ja ESP32-vastaanotin yhdessä, koska asetusviestiin lisättiin kolme kenttää.
+Valitse **Presets → Auto stop delay** tai pedaalin **Auto stop delay**. Säätöalue on 1–10 sekuntia ja uusien presettien oletus 4 sekuntia. Aiemmin tallennettu arvo säilyy. Kun viimeisestä polkaisusta on kulunut vähintään asetettu viive ja 2,5 polkaisuväliä, näytölle tulee TAP TO STOP. Seuraava polkaisu pysäyttää kompin. Tallenna viive, alkulaskun pituus ja pysäytyksen crash presetin mukana. Päivitä H743 ja ESP32-vastaanotin yhdessä, koska asetusviestiin lisättiin kolme kenttää.
+
+
+## Fillikirjasto
+
+Avaa **Fills → Fill presets**, nimeä aktiivinen filli ja paina **Save fill**. Valitse toisesta presetistä Fill A tai Fill B ja lataa tallennettu kuvio asetuksineen valitsemalla **Load into A** tai **Load into B**. Tallenna muutos pedaalin SD-kortille painamalla **Save preset and switches**.
+
+Kirjasto on selain- ja sivustokohtainen. Siirrä fillit simulaattorista pedaalin Wi-Fi-editoriin painikkeilla **Export to file** ja **Import from file**. JSON-tiedosto sisältää kaikki 32 askelta ja kuusi filliasetusta. Kohteen rumpusetti, tahtilaji, tempo ja yhteinen WAV säilyvät. Uudet fillit alkavat seuraavan tahdin alussa ilman automaattista loppucrashia.

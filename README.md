@@ -10,17 +10,27 @@ Firmware and hardware prototypes for a busker-friendly foot-percussion device.
 
 **[Open the DigiStompBox simulator](https://paloj.github.io/digi_stompbox/)** · [Download the standalone HTML](https://github.com/paloj/digi_stompbox/raw/refs/heads/main/docs/simulator.html)
 
-Press **FS2** while stopped to switch presets. For a count-in, choose **Aloita alkulasku** and tap **Isku** four times at a steady tempo. The groove starts on the next beat. The simulator includes the project's five drum samples and resets on reload.
+**[Explore the 15-minute gig test](https://paloj.github.io/digi_stompbox/gig-test.html)** · [Download all events (CSV)](https://paloj.github.io/digi_stompbox/gig-events.csv) · **[Set up the H743 bench firmware without an ESP32](Prototype_2_STM32F405/audio_latency/H743.md#f405-prototyypistä-h743-kokeeseen-ilman-esp32ta)**
 
-In **Komppi**, tap cells to program a beat and press **Kuuntele** to hear it.
+The gig report compares three simulated performances, from soundcheck to the final crash. Select a song or jump to a missed cue, a fill or a medley transition to see how the firmware responded. The [test runner](Prototype_2_STM32F405/audio_latency/tests/run_show.py) uses the H743 playback code and the project samples. The report and bench guide are in Finnish.
 
-| Wi-Fi editor · Presets | Step editor · Komppi |
+Press **FS2** while stopped to switch presets. For a count-in, choose **Start count-in** and tap **Stomp** four times at a steady tempo. The groove starts on the next beat. The simulator includes the project's five drum samples and resets pedal settings on reload.
+
+While the simulator plays, edit hits, fills, tempo or mix without restarting the groove. The live controls trigger fills at the selected time. The H743 radio build and ESP32-C3 receiver also support live edits over Wi-Fi. Physical timing tests are pending.
+
+To change tempo mid-song, assign **Stop** to FS2 while playing and select **Tempo only**. Try **Fill A** on FS1 and **Fill B** on its **Double press**. Only switches with a double action wait 280 ms before triggering a single press. Choose **Repeat · finish bar** to end a repeating synchronized fill on the next bar line.
+
+In **Groove**, select **Factory · Rock** and press **Load groove** to edit a copy. Tap cells, press **Listen**, then name the variation and choose **Save groove** to keep it in this browser. Use **Save preset and switches** to store the custom groove with the pedal preset.
+
+| Wi-Fi editor · Presets | Step editor · Groove |
 |:---:|:---:|
-| [![Wi-Fi settings for the Rock kit and Tom drive groove at 120 BPM](docs/images/wifi.png)](docs/images/wifi.png) | [![Eight drum tracks on a 16-step grid with three tom voices](docs/images/step-editor.png)](docs/images/step-editor.png) |
+| [![Wi-Fi settings for the Rock kit and Rock groove at 120 BPM](docs/images/wifi.png)](docs/images/wifi.png) | [![Rock groove on an eight-step grid with three tom tracks](docs/images/step-editor.png)](docs/images/step-editor.png) |
 
-### Fill editor · Fillit
+### Fill editor · Fills
 
-Each preset has two independent fills. Choose **Filli A** or **Filli B**, tap the grid to place hits and press **Kuuntele** to audition the pattern. Use **Kopioi A → B** to make a variation. During playback, **FS1** triggers A and **FS2** triggers B in the simulator's default setup.
+Each preset has two independent fills. Choose **Fill A** or **Fill B**, tap the grid to place hits and press **Listen** to audition the pattern. Use **Copy A → B** to make a variation. During playback, **FS1** triggers A and **FS2** triggers B in the simulator's default setup.
+
+New fills use the preset’s drum kit, last one bar and start on the next bar with no automatic crash at the end. Open **Fills → Fill presets** to save a named pattern and its settings in this browser. Load it into A or B in any preset, or export a JSON file for another device.
 
 [![Fill B in the Wi-Fi editor with an eight-step tom roll, kick and crash](docs/images/fill-editor.png)](docs/images/fill-editor.png)
 
@@ -39,7 +49,7 @@ Four lines are shared with the footswitch headers and three with the wireless re
 |---|---|
 | KiCad 11 design | [ERC](DigiStompBox_Mainboard_V1/review/erc.txt) and [DRC](DigiStompBox_Mainboard_V1/review/drc.txt) passed. No unrouted connections or schematic-to-board differences. |
 | Hardware validation | Pending. Check socket fit, enclosure clearance and supply voltages under load before ordering the board. |
-| Firmware | [Prototype 2](Prototype_2_STM32F405/audio_latency/README.md) runs on the STM32F405. [H743 v32](Prototype_2_STM32F405/audio_latency/H743.md) builds with SD kit loading, QSPI cache, SPI settings and a second display. Bench validation is pending. |
+| Firmware | [Prototype 2](Prototype_2_STM32F405/audio_latency/README.md) runs on the STM32F405. [H743 v34](Prototype_2_STM32F405/audio_latency/H743.md) builds with SD kit loading, QSPI cache, SPI settings and a second display. Bench validation is pending. |
 | Remote trigger | [Optional ESP32-C3 transmitter and receiver](RemoteTrigger/README.md) use J2 pins 37–40 for trigger, ground and UART. Both builds still need radio and latency tests. |
 
 [KiCad project](DigiStompBox_Mainboard_V1/DigiStompBox_Mainboard_V1_1.kicad_pro) · [Component list and connections (CSV)](DigiStompBox_Mainboard_V1/components.csv) · [WeAct pin assignments](DigiStompBox_Mainboard_V1/PINS.md) · [Expansion headers (CSV)](DigiStompBox_Mainboard_V1/expansion.csv)
@@ -62,7 +72,7 @@ Front copper is red and back copper is blue. The internal ground and 3.3 V plane
 
 ### Wi-Fi editor and footswitches
 
-Hold BOOT on the running ESP32-C3 receiver for 1.5 seconds. Join **DigiStompBox** using the password on the H743 display and open http://192.168.4.1 on your phone. The [setup guide](RemoteTrigger/README.md) covers eight presets with independent selection of eight named SD kits, an eight-track step editor, two programmable fills per preset, synchronized preset changes, the mixer, switch assignments and WAV or KIT.DSB uploads. Close Wi-Fi to resume live triggering.
+Hold BOOT on the running ESP32-C3 receiver for 1.5 seconds. Join **DigiStompBox** using the password on the H743 display and open http://192.168.4.1 on your phone. The [setup guide](RemoteTrigger/README.md) covers eight presets with independent selection of eight named SD kits, an eight-track step editor, two programmable fills per preset, synchronized preset changes, the mixer, switch assignments and WAV or KIT.DSB uploads. Live edit updates the playing preset in RAM. Save the bank to the SD card to keep changes. Closing Wi-Fi leaves playback running.
 
 J6 and J7 select the previous and next preset by default. J8 and J9 are optional. All four accept momentary or latching contacts. Each switch can have separate actions for playback and pause/stop. The [power proposal](DigiStompBox_Mainboard_V1/README.md#virransyöttö) uses a separate USB-C charging module with a protected 1S battery.
 

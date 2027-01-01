@@ -4,9 +4,9 @@ namespace Timing {
 // All supported groove grids (6, 8, 12, 16 steps) divide a 48-pulse bar.
 enum When : uint8_t { Now, Beat, Half, End, Bar };
 struct Options {
-    uint8_t start=End, length=0, type=0, crash=1, overlay=0, hold=0, change=Bar, spare=0;
+    uint8_t start=Bar, length=2, type=0, crash=0, overlay=0, hold=0, change=Bar, spare=0;
     bool valid() const {
-        return start<=Bar && length<4 && type<=4 && crash<2 && overlay<2 && hold<2 &&
+        return start<=Bar && length<4 && type<=4 && crash<2 && overlay<2 && hold<3 &&
                change<=Bar && change!=End && !spare;
     }
     unsigned duration() const {return 12u<<length;}
@@ -65,7 +65,11 @@ struct Roll {
             remainder+=barFrames%48;
             if(remainder>=48){++origin;remainder-=48;}
         } else if(!pulse) return Silent;
-        if(elapsed>=option.duration() && !held) {
+        // Always play the first fill. Once repeating, finish on the groove
+        // downbeat, or complete the repeat for an unsynchronised one-shot.
+        const bool finish=freeRun ? elapsed%option.duration()==0 : position==0;
+        if(elapsed>=option.duration() && !held &&
+           (option.hold!=1 || elapsed==option.duration() || finish)) {
             cancel();return option.crash?Crash:Silent;
         }
         unsigned index=elapsed++%option.duration();

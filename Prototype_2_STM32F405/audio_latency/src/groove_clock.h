@@ -1,7 +1,7 @@
 #pragma once
 #include <stdint.h>
 
-enum class FootMode : uint8_t { Manual, Follow, Continue, Loop, Count };
+enum class FootMode : uint8_t { Manual, Follow, Continue, Loop, Tempo, Count };
 enum class FootRate : uint8_t { Eighth, Quarter, Half, Whole, Count };
 struct ClockSettings {
     FootMode mode = FootMode::Manual;
@@ -14,7 +14,7 @@ struct ClockSettings {
 };
 constexpr const char *footModeName(FootMode mode) {
     return mode == FootMode::Follow ? "Foot follow" : mode == FootMode::Continue ? "Auto continue" :
-           mode == FootMode::Loop ? "Loop start/stop" : "Manual step";
+           mode == FootMode::Tempo ? "Tempo only" : mode == FootMode::Loop ? "Loop start/stop" : "Manual step";
 }
 constexpr const char *footRateName(FootRate rate) {
     return rate == FootRate::Eighth ? "1/8" : rate == FootRate::Half ? "1/2" : rate == FootRate::Whole ? "1/1" : "1/4";
@@ -47,6 +47,50 @@ public:
         countTaps_ = 0;
         phase_ = intervals_ = 0;
     }
+    // Called with audio interrupts masked. Keep both the learned tempo and
+    // the fractional position in the bar across unrelated editor changes.
+    constexpr void edit(ClockSettings settings, uint8_t steps, uint8_t quarters,
+                        uint32_t now, bool tempoChanged) {
+        if (settings.mode == FootMode::Manual || settings_.mode == FootMode::Manual) {
+            const auto previous = phase_;
+            const bool manual = settings_.mode == settings.mode;
+            configure(settings,steps,quarters);
+            if (manual) phase_ = previous;
+            return;
+        }
+        const uint32_t oldPeriod = stepPeriod(), oldQuarter = quarter_;
+        const unsigned oldSteps = steps_;
+        if (settings.mode != settings_.mode && running_) {
+            lastFoot_ = now;
+            haveFoot_ = true;
+        }
+        if (settings.rate != settings_.rate || tempoChanged) intervals_ = 0;
+        if (settings.startCounter != settings_.startCounter) nextCounter_ = settings.startCounter;
+        settings_ = settings;
+        if (tempoChanged) quarter_ = 2880000U / settings.bpm;
+        steps_ = steps;
+        quarters_ = quarters;
+        if (!running_) return;
+        const int32_t delta = static_cast<int32_t>(deadline_ - now);
+        const uint32_t left = delta > 0 ? uint32_t(delta) : 0;
+        if (counting_) {
+            if (tempoChanged) deadline_ = now + uint64_t(left) * quarter_ / oldQuarter;
+            return;
+        }
+        if (!phase_ || (oldSteps == steps && oldPeriod == stepPeriod())) return;
+        // The next deadline can fall exactly on a bar boundary, including
+        // across the 32-bit audio frame counter wrap.
+        const uint32_t last = phase_ - 1;
+        const uint32_t width = oldSteps * oldPeriod;
+        const uint32_t pos = (last % oldSteps) * oldPeriod + (left < oldPeriod ? oldPeriod - left : 0);
+        const uint32_t scaled = pos * steps;
+        const uint32_t index = (scaled - (left == 0 ? 1u : 0u)) / width;
+        const uint32_t elapsed = uint64_t(scaled - index * width) * stepPeriod() / width;
+        phase_ = (last / oldSteps) * steps + index + 1;
+        lastStep_ = now - elapsed;
+        deadline_ = lastStep_ + stepPeriod();
+    }
+    constexpr uint32_t lastStep() const { return lastStep_; }
     constexpr void beginTap() {
         counting_ = countHitPending_ = false;
         countTaps_ = 0;
@@ -171,6 +215,12 @@ public:
         }
         const uint32_t oldStep = stepPeriod(), oldFoot = footPeriod();
         const uint32_t gap = now - lastFoot_;
+        // First tap after a rest is a reference, never a very slow beat.
+        if (settings_.mode == FootMode::Tempo && gap >= stopArmPeriod()) {
+            intervals_ = 0;
+            lastFoot_ = now;
+            return;
+        }
         if (estimate(gap, false)) {
             // Preserve remaining fraction when changing tempo, then softly
             // correct phase. Never reset phase or emit the same step twice.
@@ -205,6 +255,10 @@ public:
         lastStep_ = now;
         ++phase_;
         return true;
+    }
+    constexpr void stopFromSwitch() {
+        counting_ = countHitPending_ = false;
+        stop();
     }
 private:
     constexpr void start(uint32_t now) { phase_ = 0; deadline_ = now; running_ = true; pending_ = false; }

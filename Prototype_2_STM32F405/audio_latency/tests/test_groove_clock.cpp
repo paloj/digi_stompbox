@@ -356,3 +356,28 @@ constexpr bool backToggleRestartsPartialCountAndRestoresDefault() {
 }
 static_assert(backCountToggleIsOneShot(), "Repeated reset BACK must toggle only the next count-in without changing the menu default");
 static_assert(backToggleRestartsPartialCountAndRestoresDefault(), "Count toggle must clear partial progress and restore the configured default after the start");
+
+constexpr bool editInFlight() {
+    GrooveClock c;
+    ClockSettings s{FootMode::Continue,FootRate::Quarter,120,true,4,true,4};
+    c.configure(s,8,4);
+    c.foot(0);
+    if(!c.tick(0)||!c.tick(12000))return false;
+    c.edit(s,16,4,15000,false);
+    if(!c.running()||c.phase()!=3||c.tick(17999)||!c.tick(18000))return false;
+    s.bpm=60;
+    c.edit(s,16,4,21000,true);
+    if(c.phase()!=4||c.tick(26999)||!c.tick(27000))return false;
+    c.edit(s,8,4,27000,false);
+    if(c.phase()!=3||c.tick(50999)||!c.tick(51000))return false;
+    c.resetTempo();
+    for(unsigned t=0;t<64000;t+=16000){c.foot(t);if(!c.takeCountHit())return false;}
+    c.edit(s,8,4,50000,false);
+    if(!c.counting()||c.tick(63999)||!c.tick(64000)||c.bpm()!=180)return false;
+    s.crashOnStop=false;
+    c.edit(s,8,4,65000,false);
+    if(c.bpm()!=180||c.tick(71999)||!c.tick(72000))return false;
+    c.foot(256000);
+    return !c.running()&&!c.takeStopCrash();
+}
+static_assert(editInFlight(), "Edits must preserve count, learned tempo and fractional bar phase");

@@ -64,6 +64,25 @@ bool loadPreset(unsigned i) {
     return true;
 }
 #include "transition.inc"
+// Called with audio interrupts masked. Align subsequent sub-step pulses
+// without emitting hits a second time when the grid or tempo changes.
+void editClock(unsigned oldSteps,uint32_t oldPeriod,bool explicitTempo) {
+    grooveClock.edit(clockSettings,barSteps(),barQuarters(),audioFrameClock,explicitTempo);
+    if(!grooveClock.running()) grid={};
+    else if(grooveClock.phase() && (oldSteps!=barSteps() || oldPeriod!=grooveClock.stepPeriod())){
+        grid.advance(true,grooveClock.phase(),barSteps(),grooveClock.lastStep(),grooveClock.stepPeriod());
+        while(grid.advance(false,0,barSteps(),audioFrameClock,grooveClock.stepPeriod())){}
+    }
+    if(roll.pending||roll.active){
+        auto &o=roll.slot?bank.second[bank.selected]:bank.options[bank.selected];
+        roll.option=o;
+        roll.pattern=bank.fills[bank.selected][roll.slot];
+        roll.quarters=barQuarters();
+        roll.barFrames=grooveClock.stepPeriod()*barSteps();
+        if(roll.pending)roll.freeRun=!grooveClock.running()||o.start==Timing::Now;
+        if(!o.hold)roll.held=false;
+    }
+}
 void action(unsigned a,unsigned key=4) {
     using namespace Pedal;
     if(!a || a>=Count) return;
@@ -75,6 +94,13 @@ void action(unsigned a,unsigned key=4) {
         return;
     }
     if(a==Stop || a==Panic) {
+        if(a==Stop && clockSettings.mode==FootMode::Tempo && grooveClock.running() && !paused){
+            noInterrupts();
+            clearSequence();liveRead=liveWrite;
+            grooveClock.stopFromSwitch();
+            interrupts();
+            return;
+        }
         bool mute=a==Panic && !paused;
         selectMode(true);
         if(mute) {noInterrupts(); paused=true; interrupts();}
@@ -88,8 +114,10 @@ void action(unsigned a,unsigned key=4) {
         static uint32_t last=0;
         uint32_t now=millis(), gap=now-last;
         if(last && gap>=200 && gap<=3000) {
+            noInterrupts();
             clockSettings.bpm=(60000+gap/2)/gap;
-            selectMode(true);
+            editClock(barSteps(),grooveClock.stepPeriod(),true);
+            interrupts();
         }
         last=now;
         return;
@@ -99,7 +127,7 @@ void action(unsigned a,unsigned key=4) {
         if(paused) paused=false;
         else if(grooveClock.running()) {paused=true; mixer.stop(); clearSequence(); liveRead=liveWrite;}
         else {
-            clockSettings.mode=FootMode::Loop;
+            if(clockSettings.mode!=FootMode::Tempo) clockSettings.mode=FootMode::Loop;
             grooveClock.configure(clockSettings,barSteps(),barQuarters());
             grooveClock.foot(audioFrameClock);
         }
@@ -119,15 +147,22 @@ void action(unsigned a,unsigned key=4) {
 }
 void scanSwitches(bool reset=false) {
     noInterrupts();
-    const bool playing=Pedal::isPlaying(paused,grooveClock.running(),mixer.activeMask()!=0 || fillVoice.busy(),roll.active);
+    // A stopped groove may still have long cymbal and drum tails.
+    const bool sampleMode=playbackPattern!=PlayPattern::Groove || clockSettings.mode==FootMode::Manual;
+    const bool playing=Pedal::isPlaying(paused,grooveClock.running(),
+        sampleMode && (mixer.activeMask()!=0 || fillVoice.busy()),roll.active);
     interrupts();
     const auto now=millis();
     for(unsigned i=0;i<4;i++) {
         if(reset) pinMode(inputs[i],INPUT_PULLUP);
         bool down=digitalRead(inputs[i])==LOW;
-        if(reset || setupMode) buttons[i].reset(down);
-        else if(buttons[i].edge(down,now,bank.latch&(1<<i),playing))
-            action(bank.binding(i,buttons[i].playingAtEdge),i);
+        if(reset) buttons[i].reset(down);
+        else {
+            auto &button=buttons[i];
+            action(button.expire(now),i);
+            if(button.edge(down,now,bank.latch&(1<<i),playing))
+                action(button.press(now,bank.binding(i,button.playingAtEdge),bank.doubles[i]),i);
+        }
         if(!buttons[i].stable) {
             noInterrupts();
             if(roll.owner==i) roll.held=false;

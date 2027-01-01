@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DigiStompBox | Virtuaalikeikka</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1160px;padding:4vw 3vw;background:#101920;color:#f3f6f7;font:16px/1.5 system-ui}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+small,a,b,summary{color:#7ee6c4}small{font-weight:700;letter-spacing:2px}h1{font-size:clamp(28px,5vw,52px);letter-spacing:-.04em;margin:8px 0}
+p,details{color:#bfcfd6}button,select,input{font:inherit;background:#20313d;color:inherit;border:1px solid #425561;border-radius:8px;padding:10px;cursor:pointer}
+input{max-width:100%;cursor:text}button:hover,select:hover{border-color:#7ee6c4}button[aria-pressed=true]{background:#82eac9;color:#10232b}
+nav button{flex:auto;text-align:left;font-size:14px}nav span{display:block;font:13px monospace;margin-bottom:6px}
+#marks{display:flex;gap:6px;flex-wrap:wrap;margin:15px 0}#marks button{font-size:14px;color:#ffd69c;padding:6px 10px}#marks button[aria-pressed=true]{color:#10232b;background:#ffd69c}
+section{padding:16px;background:#1a2934;border-radius:10px;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}th,td{padding:9px;border-bottom:1px solid #30404c}
+th{position:sticky;top:0;background:#233643}td:first-child{font-family:monospace}td:nth-child(2){font-weight:700}
+.auto{color:#b1c3ce}.action td:nth-child(2){color:#82eac9}.warn{color:#ffcb86}
+#log{max-height:62vh;overflow:auto;margin:12px 0 22px;background:#14212a;border-radius:8px}summary{cursor:pointer}details{margin-top:16px}
+@media(max-width:650px){nav button{flex:1 1 30%}td,th{padding:6px 3px;font-size:12px}td:nth-child(3){overflow-wrap:anywhere}td:nth-child(6),th:nth-child(6){display:none}section{font-size:14px;padding:12px}body{font-size:14px}input{width:100%}}
+</style>
+<header><small>DIGISTOMPBOX &nbsp; / &nbsp; H743</small><a href="gig-events.csv">Kaikki ajot CSV-tiedostona ↓</a></header>
+<header><h1>15 minuutin keikka</h1><select id="config" aria-label="Kytkinkokoonpano"></select></header>
+<div id="stats"></div>
+<section id="info"></section>
+<nav id="songs" aria-label="Keikan vaihe siirtymineen"></nav>
+<div id="marks" aria-label="Koetilanteet"></div>
+<div class="row"><input type="search" id="query" placeholder="Hae lokista…" aria-label="Hae lokista"><label><input type="checkbox" id="only" style="width:auto"> Vain painallukset ja iskut</label><b id="total" aria-live="polite"></b></div>
+<div id="log" tabindex="0"><table><thead><tr><th>Aika</th><th>Lähde</th><th>Tapahtuma</th><th>Tila</th><th>BPM</th><th>Jono</th></tr></thead><tbody id="entries"></tbody></table></div>
+<details open><summary>Näin luet lokia</summary>
+<p>FS1–4 ja STOMP näyttävät tilanteen ennen toimintoa. EDGE kertoo kytkimen hyväksytyn toiminnon 20 ms vakaan kosketuksen jälkeen. BACK on paneelin käsitelty komento. AUTO kertoo vasteen, TEST kosketinhäiriön ja RISK havaitun ongelmakohdan. Stop tarkoittaa pysäytettyä komppia. Sample voi vielä soida.</p>
+<p>Aika on minuutteina, sekunteina ja millisekunteina. Saman millisekunnin tapahtumat ovat suoritusjärjestyksessä. CSV sisältää myös tarkan 48 kHz:n äänikehyksen. Painallusmäärästä on jätetty pois vapautukset ja 8 ms:n ylimääräinen anturipulssi.</p></details>
+<details><summary>Koejärjestely ja rajaukset</summary>
+<p>Kolme erillistä 900 sekunnin ajoa tietokoneella. Jokaisessa oli sama viiden presetin pankki, sama rumpusetti ja projektin viisi WAV-ääntä. H743:n kytkinlogiikka, komppikello, fillit, presetin vaihto ja mikseri ajettiin virtuaaliajassa. Kytkimet luettiin millisekunnin välein. Tavallinen painallus kesti 110 ms. Pysäytysviive oli 4 s.</p>
+<p>Aluksi tarkistettiin presetit ja ääni. Kappaleet käynnistettiin neljällä laskuiskulla medleyn jälkipuoliskoa lukuun ottamatta. Lopuksi seurattiin vaimenemista seitsemän sekuntia. Jokainen ajo päättyi ilman soivia ääniä tai jonossa olevia vaihtoja.</p>
+<p>Ei radiolähetintä. Valmiit asetukset ladattiin testimuistiin. Paneelin sähköisiä reunoja, anturin analogista vastetta, SD-korttiviiveitä, eri rumpusettien vaihtoa, näyttöä, Wi-Fiä ja fyysisen laitteen suorituskykyä ei mitattu. Palautumisajat perustuvat ohjelmoituihin painalluksiin.</p>
+<p>Aja testi projektin juuresta komennolla <code>python Prototype_2_STM32F405/audio_latency/tests/run_show.py</code>. Tarvitset Python 3:n ja Zig- tai g++-kääntäjän. Testi tarkistaa myös korjatut virhetilanteet. Päivitä vastaavat odotukset, jos toimintalogiikka muuttuu.</p></details>
+<script>
+const runs=__RUNS__, $=id=>document.getElementById(id);
+let start=0,end=901;
+runs.forEach((r,i)=>$('config').add(new Option(r.name,i)));
+function buttons(id,items){
+ $(id).replaceChildren(...items.map(([a,z,title,time])=>{
+ const el=document.createElement('button');
+ el.innerHTML=(time?'<span>'+time+'</span>':'')+title;
+ el.dataset.start=a;el.dataset.end=z;
+ el.onclick=()=>{start=a;end=z;$('query').value='';$('only').checked=false;draw()};
+ return el;
+ }));
+}
+function setup(){
+ const i=+$('config').value, r=runs[i], tap=i===0, ab=i===1, m=(tap?25698240:25697721)/48000;
+ $('stats').innerHTML='<b>'+r.hits+' painallusta ja polkaisua</b> · '+r.stats[2]+' filliä · '+r.stats[7]+' leikkautunutta äänikehystä';
+ $('info').innerHTML='<b>Levossa</b> &nbsp; FS1 edellinen, FS2 seuraava preset. &nbsp; <b>Soitossa</b> &nbsp; FS1 filli A, FS2 '+(ab?'filli B':'seuraava preset')+'. '+(i===2?'FS1:n kaksoispainallus testattiin Rockin toisessa kertosäkeessä. Tauko tehdään pysäyttämällä. Uusi isku aloittaa tahdin alusta.':'FS3 tauko ja jatko, FS4 '+(tap?'Tap tempo.':'seuraava preset.'))+
+ '<p>'+('FS2 vaihtoi presetin myös loppucrashin aikana. ')+(tap?'Kolme FS4-painallusta 480 ms välein nosti tempon 120 → 125 BPM soiton jatkuessa.':'Popin Tempo only -tilassa kolme polkaisua 480 ms välein nosti tempon 120 → 125 BPM ilman pysähdystä.')+'</p>'+
+ 'Medley vaihtui tahdin alussa. Neljä iskua 417 ms välein nosti tempon 132 → 144 BPM. Balladissa pitkä filli soi toisen tahdin loppuun.';
+ buttons('songs',[[0,901,'Koko keikka','15 min'],[0,18,'Äänikoe','00:00'],[18,183,'Rock · 100','00:18'],[183,357,'Balladi · 80','03:03'],[357,m,'Pop · 120','05:57'],[m,701,'Disco · 132','08:55'],[701,901,'Funk · 96','11:41']]);
+ buttons('marks',[[0,19,'Häiriöt'],[61,67,ab?'Väärä filli':'Fillijono'],[81,87,'Laulutauko'],[118,124,i===2?'FS1 × 2':'Kertosäe'],[183,185,'Crash + FS2'],[214,220,'Pitkä filli'],[295,298,'Vahinkotauko'],[359,362,'Väärä preset'],[375,378,'Tempoisku'],[533,538,'Medley'],[706,714,'Väärä lähtö'],[888,901,'Lopetus']]);
+ start=0;end=901;$('query').value='';$('only').checked=false;draw();
+}
+function draw(){
+ const body=$('entries'),q=$('query').value.toLowerCase();
+ body.replaceChildren();
+ document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.start===start&&+b.dataset.end===end));
+ for(const row of runs[$('config').value].rows){
+ const [t,k,l,p,b,s,j,f]=row, sec=f/48000, action=/^(FS|BACK|STOMP)/.test(k)&&l!=='Vapautus'&&l!=='Kaksoisisku';
+ if(sec<start||sec>=end||($('only').checked&&!action)||!(row.slice(0,6).join(' ')+' P'+p).toLowerCase().includes(q))continue;
+ const tr=body.insertRow();tr.className=action?'action':k==='RISK'?'warn':'auto';
+ for(const value of [t,k,l,'P'+p+' '+s,b||'–',+j?'P'+j:'–'])tr.insertCell().textContent=value;
+ }
+ $('total').textContent=body.rows.length+' tapahtumaa';$('log').scrollTop=0;
+}
+$('config').onchange=setup;$('query').oninput=draw;$('only').onchange=draw;setup();
+</script></html>

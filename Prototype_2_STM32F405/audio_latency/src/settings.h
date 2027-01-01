@@ -1,9 +1,9 @@
 #pragma once
 #include "panel_ui.h"
 struct DeviceSettings {
-    PlayPattern pattern = PlayPattern::Alternating;
+    PlayPattern pattern = PlayPattern::Groove;
     GrooveSettings groove;
-    ClockSettings clock;
+    ClockSettings clock{FootMode::Continue, FootRate::Quarter, 120, true, 4, true, 4};
     PanelPreferences panel;
     VolumeSettings volumes;
     bool live = true;

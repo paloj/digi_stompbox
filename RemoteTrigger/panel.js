@@ -1,8 +1,10 @@
 let menu=-1,editing=false,playing=false,hits=0,previousTap=0
 let phase=0,lastFoot=null,lastEvent=-Infinity,footQuarter=0,historyMs=[]
-const footOptions=Array.from({length:8},()=>({stopDelay:4,countBeats:4,stopCrash:0}))
-function footSettings(){return footOptions[demo[0]]}
+const footOptions=Array.from({length:8},()=>({stopDelay:4,countBeats:4,stopCrash:1}))
+let activeFoot={...footOptions[0]}
+function footSettings(){return activeFoot}
 function loadFootOptions(){
+ activeFoot={...footOptions[demo[0]]}
  for(let [key,value] of Object.entries(footSettings()))$(key).value=value
 }
 for(let key of Object.keys(footSettings()))$(key).onchange=()=>{
@@ -50,7 +52,7 @@ function stopFoot(){
  let crash=footSettings().stopCrash
  stopDemo(true)
  if(crash){hitSound(4);sound(1200)}
- $('event').textContent='Komppi pysähtyi'+(crash?' · Crash':'')
+ $('event').textContent='Groove stopped'+(crash?' · Crash':'')
  drawPanel()
 }
 function stopReady(now){
@@ -74,7 +76,7 @@ function adjustTempo(now){
  cycleStart=now-(now-cycleStart)*footQuarter/old+Math.max(-limit,Math.min(limit,(gap-period)/2))
 }
 let paused=false,sounding=false,sampleTimer
-function inPlay(){return !paused && (playing||sounding||fillJob&&performance.now()>=fillJob.start)}
+function inPlay(){return !paused && (playing||(demo[6]!==5||demo[8]===0)&&sounding||fillJob&&performance.now()>=fillJob.start)}
 function binding(i){return inPlay() && playBindings[i]!==25?playBindings[i]:demo[i+2]}
 function sound(ms){
  clearTimeout(sampleTimer);sounding=true
@@ -96,8 +98,9 @@ function transport(){
   else {let delay=performance.now()-pausedAt;cycleStart+=delay;if(lastFoot!==null)lastFoot+=delay}
  }
  else{
-  stopDemo();demo[6]=5;demo[8]=3;playing=true;cycleStart=performance.now()
-  $('v6').value=5;$('v8').value=3
+  stopDemo()
+  if(demo[6]!==5||demo[8]===0){demo[8]=3;$('v8').value=3}
+  demo[6]=5;$('v6').value=5;playing=true;cycleStart=performance.now()
  }
  drawPanel()
 }
@@ -109,10 +112,10 @@ const fields=[['Play mode',6],['Groove',7],['Hihat / Ride',10],['Crash every',11
  ['Input test'],['Output mode',12],['Info']]
 const prefs={indicator:0,backAction:0}
 const choices={indicator:['Circle','Line','Off'],backAction:['Tempo reset','None','Groove menu','Input test'],
- 8:['Manual step','Foot follow','Auto continue','Loop start/stop'],23:['Off','On (hihat)'],stopCrash:['Off','On']}
+ 8:['Manual step','Foot follow','Auto continue','Loop start/stop','Tempo only'],23:['Off','On (hihat)'],stopCrash:['Off','On']}
 const channels=[...voices,'Count','Master']
 const pans=Array.from({length:8},()=>Array(6).fill(0))
-const infoLines=['FW: v32-h7 preview','WeAct STM32H743VI','DAC: PCM5102A I2S','OLED: SH1106','Encoder: EC11 + keys','Audio: 48kHz PCM16','Samples: 5 + 3 toms']
+const infoLines=['FW: v34-h7 preview','WeAct STM32H743VI','DAC: PCM5102A I2S','OLED: SH1106','Encoder: EC11 + keys','Audio: 48kHz PCM16','Samples: 5 + 3 toms']
 let selection=0,mixEdit=false,draft=0,tapTime=null,gaps=0,position=0,confirms=0,backs=0,lastStrike=-Infinity
 function panelField(i){return $(typeof i==='string'?i:'v'+(i>=22?i-2:i))}
 function setting(i){return typeof i==='number'?demo[i]:prefs[i]??footSettings()[i]}
@@ -125,17 +128,16 @@ function labelFor(i,v){
 }
 function setPanelValue(i,v){
  if(i in prefs){prefs[i]=v;return}
- if([6,7,8,9,22,23].includes(i))stopDemo()
- if(typeof i==='number')demo[i]=v
- else footSettings()[i]=v
  let el=panelField(i);el.value=v;if(el.oninput)el.oninput()
- if(i===7){demo[6]=5;$('v6').value=5}
+ if(i===7){$('v6').value=5;showSelectedGroove()}
+ if(i===10&&viewingFactory)showSelectedGroove()
+ editLive(i===9)
 }
 function menuRows(){
  let title='STOMPBOX MENU',items=fields.map(f=>f[0]),index=menu
  if(editing){
   let [name,i]=fields[menu];title=name.toUpperCase();index=selection
-  if(menu===7)return [title,'Tap quarter notes',demo[9]+' BPM  gaps:'+gaps,'Use Isku']
+  if(menu===7)return [title,'Tap quarter notes',demo[9]+' BPM  gaps:'+gaps,'Tap Stomp']
   if(menu===16)return [title,'Encoder pos: '+position,'OK: '+confirms+' BACK: '+backs,'Hits: '+hits]
   if(menu===18)items=infoLines
   else if(menu===14){
@@ -153,22 +155,22 @@ function menuRows(){
 }
 const modes=['Kick','Snare','Kick / Snare','Kick+Snare /2','Kick+Snare','Groove']
 function drawPanel(){
- let id=sets[demo[0]],title=id?id+'. '+(labels[id-1]||'K0'+id+'.DSB'):'Default'
- $('kitSource').textContent=localKits[id]?'Oma rumpusetti':'Projektin WAV-äänet · Tomit ilman samplea soivat synteettisesti'
+ let id=currentKit,title=id?id+'. '+(labels[id-1]||'K0'+id+'.DSB'):'Default'
+ $('kitSource').textContent=localKits[id]?'Custom drum kit':'Project WAV samples · Missing toms use synthesized sounds'
  let bpm=footQuarter?Math.round(60000/footQuarter):demo[9]
- let hint=demo[6]===5?['Seuraava askel','Seuraa poljentaa','Jatka omassa tempossa',playing?'Pysäytä loop':'Käynnistä loop'][demo[8]]:modes[demo[6]]
- if(demo[6]!==5)hint+=' · Valitse Groove poljentaan'
+ let hint=demo[6]===5?['Next step','Follow your taps','Auto continue',playing?'Stop loop':'Start loop','Tap tempo · FS stop'][demo[8]]:modes[demo[6]]
+ if(demo[6]!==5)hint+=' · Choose Groove for foot control'
  else if(learning||countReady()){
   let counting=learning?countIn:true,total=counting?footSettings().countBeats:2
-  hint=(counting?'Alkulasku ':'Anna tempo ')+Math.min(taps,total)+'/'+total
-  hint+=taps>=total?' · Anna vielä yksi isku tempossa':' · Naputa Iskua'
+  hint=(counting?'Count-in ':'Set tempo ')+Math.min(taps,total)+'/'+total
+  hint+=taps>=total?' · Tap once more in time':' · Tap Stomp'
  }
- else if(downbeat!==null)hint='Odotetaan ykköstä'
- else if(restartReady)hint='Käynnistä tahdin alusta'
- else if(armed)hint='Seuraava isku pysäyttää'
- else if(demo[6]===5&&demo[8]===1)hint+=' · automaattipysäytys '+(2.5*footPeriod()/1000).toFixed(2)+' s'
- $('startCount').textContent=learning||downbeat!==null?'Aloita alusta':'Aloita alkulasku'
- $('hitHint').textContent=paused?'Isku pois käytöstä tauolla':'Isku · '+hint+(learning||countReady()?'':' · '+bpm+' BPM')
+ else if(downbeat!==null)hint='Waiting for downbeat'
+ else if(restartReady)hint='Restart from beat one'
+ else if(armed)hint='Tap to stop'
+ else if(demo[6]===5&&demo[8]===1)hint+=' · auto stop '+(2.5*footPeriod()/1000).toFixed(2)+' s'
+ $('startCount').textContent=learning||downbeat!==null?'Restart':'Start count-in'
+ $('hitHint').textContent=paused?'Stomp disabled while paused':'Stomp · '+hint+(learning||countReady()?'':' · '+bpm+' BPM')
  let p='P'+(demo[0]+1)
  let rows=[(p+' '+title).slice(0,20)]
  if(menu>=0)rows=menuRows()
@@ -185,8 +187,9 @@ function drawPanel(){
   return row
  }))
  $('tft').textContent=[bpm+' BPM   '+p,'','HITS '+hits+'    RF 0','KIT DEMO  SD OK SPI OK',nextPreset?'NEXT P'+(nextPreset.id+1):fillJob?(fillJob.name.toUpperCase()+(performance.now()<fillJob.start?' QUEUED':'')):title,'DROP:0000'].join('\n')
- $('context').textContent=learning?(countIn?'ALKULASKU':'TEMPO'):downbeat!==null?'ODOTETAAN YKKÖSTÄ':paused?'TAUKO':playing?'SOITTO · Loop':inPlay()?'SOITTO · Sample / filli':'PYSÄYTETTY'
- $('transport').textContent=learning||countReady()||downbeat!==null?'Soita heti':paused?'Jatka':playing?'Tauko':'Käynnistä loop'
+ $('context').textContent=learning?(countIn?'COUNT-IN':'TEMPO'):downbeat!==null?'WAITING FOR DOWNBEAT':paused?'PAUSED':playing?'PLAYING · Loop':inPlay()?'PLAYING · Sample / fill':'STOPPED'
+ $('transport').textContent=learning||countReady()||downbeat!==null?'Play now':paused?'Resume':playing?'Pause':'Start loop'
+ if($('liveBeat'))drawLive()
  for(let i=0;i<4;i++)$('fs'+i).lastChild.textContent=actions[binding(i)]
 }
 function turn(delta){
@@ -206,7 +209,7 @@ function turn(delta){
 }
 function enterMenu(){
  selection=0;mixEdit=false;editing=true
- if(menu===7){stopDemo();tapTime=null;gaps=0}
+ if(menu===7){tapTime=null;gaps=0}
  if(menu===15){menu=-1;editing=false;apply(true);return}
  draft=setting(fields[menu][1])
 }
@@ -240,15 +243,6 @@ voices.forEach((name,i)=>{
  b.textContent=name;b.onclick=()=>hitSound(i)
  $('audition').append(b)
 })
-// Apply clock and play-mode edits immediately to the simulated pedal.
-for(let i of [6,7,8,9,10,11,20,21]){
- let el=$('v'+i)
- el.addEventListener('change',()=>{
-  if(!el.value||!el.checkValidity())return
-  if(i!==10&&i!==11)stopDemo()
-  demo[i>=20?i+2:i]=+el.value;drawPanel()
- })
-}
 function stomp(now=performance.now()){
  if(editing&&menu===7){
   if(tapTime!==null&&now-tapTime>=200&&now-tapTime<=3000){setPanelValue(9,Math.round(60000/(now-tapTime)));gaps++}
@@ -263,7 +257,7 @@ function stomp(now=performance.now()){
   for(let i=0;i<2;i++)if(mask&(1<<i)){hitSound(i);names.push(voices[i])}
   phase++
  }else if(mode===0){
-  detail='Askel '+(phase%grooveGrid()[0]+1)+' · '
+  detail='Step '+(phase%grooveGrid()[0]+1)+' · '
   names=playStep(phase++)
  }else{
   if(downbeat!==null||now-lastEvent<(mode===3&&!learning?200:80))return
@@ -273,14 +267,15 @@ function stomp(now=performance.now()){
    hits++;lastEvent=now;learnTap(now);drawPanel();return
   }
   if(playing&&(mode===3||stopReady(now))){
-   stopFoot();detail='Komppi pysäytetty'
+   stopFoot();detail='Groove stopped'
   }else{
    if(!playing){
     restartReady=false;playing=true;cycleStart=now;previewBeat=-1;soundGrid(0)
-    detail='Komppi käynnistyi'
+    detail='Groove started'
    }else{
-    if(lastFoot!==null)adjustTempo(now)
-    detail='Tempo seurannassa'
+    if(mode===4&&lastFoot!==null&&now-lastFoot>=Math.max(footSettings().stopDelay*1000,2.5*footPeriod()))historyMs=[]
+    else if(lastFoot!==null)adjustTempo(now)
+    detail='Tracking tempo'
    }
    lastFoot=now;armed=false
   }
@@ -288,7 +283,7 @@ function stomp(now=performance.now()){
  }
  if(names.length)sound(1200)
  hits++
- $('event').textContent='Isku '+hits+' · '+detail+(names.join(' + ')||(mode===0?'Tauko':''))
+ $('event').textContent='Stomp '+hits+' · '+detail+(names.join(' + ')||(mode===0?'Pause':''))
  drawPanel()
 }
 $('hit').onpointerdown=e=>{if(e.isPrimary&&e.button===0){unlock();stomp()}}
@@ -296,15 +291,37 @@ $('hit').onclick=e=>{if(e.detail===0){unlock();stomp()}}
 for(let i=0;i<4;i++){
  let b=document.createElement('button');b.id='fs'+i;b.textContent='FS'+(i+1)
  b.append(document.createElement('span'));$('pedals').append(b)
- let pressed=false
- b.onpointerdown=e=>{
-  if(![5,24].includes(binding(i))||busy)return
-  pressed=true;b.setPointerCapture(e.pointerId);queueFill(i,true);drawPanel()
+ let pressed=false,pending=null
+ function press(){
+  let a=binding(i),two=doubleBindings[i],now=performance.now()
+  if(pending){
+   clearTimeout(pending.timer)
+   let first=pending;pending=null
+   if(now-first.time<280)return execute(first.two)
+   execute(first.one)
+  }
+  if(!two)return execute(a)
+  pending={time:now,one:a,two,timer:setTimeout(()=>{pending=null;execute(a)},280)}
+  $('event').textContent='FS'+(i+1)+' · waiting for second press'
  }
- b.onlostpointercapture=()=>{if(fillJob?.key===i)fillJob.held=false}
- b.onclick=()=>run(async()=>{
-  if(pressed){pressed=false;return}
-  let a=binding(i)
+ b.onpointerdown=e=>{
+  if(busy||!e.isPrimary||e.button!==0)return
+  pressed=true;b.setPointerCapture(e.pointerId);press()
+ }
+ b.onlostpointercapture=()=>{
+  pressed=false
+  const f=fillJob
+  if(f?.key===i&&f.held){
+   const now=performance.now()
+   if(f.a[5]===1&&now>f.start+f.span){
+    const end=playing&&!paused&&f.a[0]?due(4):f.start+Math.ceil((now-f.start)/f.span)*f.span
+    f.cycles=(end-f.start)/f.span
+   }
+   f.held=false
+  }
+ }
+ b.onclick=e=>{if(e.detail===0)press()}
+ const execute=a=>run(async()=>{
   $('event').textContent='FS'+(i+1)+' · '+actions[a]
   if(a===1||a===2||(a>=16&&a<24)){
    let id=a>=16?a-16:((nextPreset?.id??demo[0])+(a===1?7:1))%8
@@ -313,12 +330,13 @@ for(let i=0;i<4;i++){
    else {nextPreset={id,at};drawPanel()}
    return
   }else if(a===3)transport()
+  else if(a===4&&demo[8]===4&&playing&&!paused)stopFoot()
   else if(a===4||a===10)stopPlayback()
-  else if(a===5||a===24)queueFill(i,false)
+  else if(a===5||a===24)queueFill(i,pressed,a===24?1:0)
   else if(a>=11&&a<=15){hitSound(a-11);sound(1200)}
-  else if(a===6)demo[10]^=1
-  else if(a===7||a===8)demo[19]=Math.max(0,Math.min(100,demo[19]+(a===7?-5:5)))
-  else if(a===9){let now=Date.now(),gap=now-previousTap;if(gap>=200&&gap<=3000)demo[9]=Math.round(60000/gap);previousTap=now}
+  else if(a===6)setPanelValue(10,demo[10]^1)
+  else if(a===7||a===8)setPanelValue(19,Math.max(0,Math.min(100,demo[19]+(a===7?-5:5))))
+  else if(a===9){let now=Date.now(),gap=now-previousTap;if(gap>=200&&gap<=3000)setPanelValue(9,Math.round(60000/gap));previousTap=now}
   drawPanel()
  })
 }

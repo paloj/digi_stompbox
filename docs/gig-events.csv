@@ -1,0 +1,624 @@
+﻿Kokoonpano;Aika;Lähde;Tapahtuma;Preset;BPM;Tila;Jonossa (0 = ei);Äänikehys;Vaihe;Äänimaski
+4 FS · Tap tempo;00:00.000;BOOT;Valmis viiden presetin pankki, sama rumpusetti;1;100;Stop;0;0;0;0
+4 FS · Tap tempo;00:01.200;FS2;Tarkista seuraava preset;1;100;Stop;0;57600;0;0
+4 FS · Tap tempo;00:01.203;TEST;Kosketin aukesi 3 ms jälkeen;1;100;Stop;0;57744;0;0
+4 FS · Tap tempo;00:01.207;TEST;Kosketin sulkeutui vakaasti;1;100;Stop;0;57936;0;0
+4 FS · Tap tempo;00:01.227;EDGE;Next preset;2;80;Stop;0;58896;0;0
+4 FS · Tap tempo;00:01.310;FS2;Vapautus;2;80;Stop;0;62880;0;0
+4 FS · Tap tempo;00:02.000;FS1;Takaisin ensimmäiseen;2;80;Stop;0;96000;0;0
+4 FS · Tap tempo;00:02.020;EDGE;Previous preset;1;100;Stop;0;96960;0;0
+4 FS · Tap tempo;00:02.110;FS1;Vapautus;1;100;Stop;0;101280;0;0
+4 FS · Tap tempo;00:03.000;STOMP;Äänikoe;1;100;Stop;0;144000;0;0
+4 FS · Tap tempo;00:03.000;AUTO;Kompin ykkönen;1;100;Play;0;144000;1;5
+4 FS · Tap tempo;00:03.000;AUTO;Polkaisun jälkeinen tempo;1;100;Play;0;144001;1;5
+4 FS · Tap tempo;00:08.000;STOMP;Lopeta kappale;1;100;Play;0;384000;17;7
+4 FS · Tap tempo;00:08.000;AUTO;Pysähdys ja crash;1;100;Stop;0;384001;0;23
+4 FS · Tap tempo;00:11.000;FS2;Liian lyhyt hipaisu;1;100;Stop;0;528000;0;0
+4 FS · Tap tempo;00:11.010;FS2;Vapautus;1;100;Stop;0;528480;0;0
+4 FS · Tap tempo;00:15.200;BACK;Valmistele alkulasku;1;;Learn;0;729600;0;0
+4 FS · Tap tempo;00:15.600;STOMP;Alkulasku;1;;Learn;0;748800;0;0
+4 FS · Tap tempo;00:15.600;AUTO;Alkulaskun hi-hat;1;;Learn;0;748801;0;4
+4 FS · Tap tempo;00:15.608;STOMP;Kaksoisisku;1;;Learn;0;749184;0;4
+4 FS · Tap tempo;00:15.608;AUTO;15 ms portti hylkäsi kaksoisiskun;1;;Learn;0;749184;0;4
+4 FS · Tap tempo;00:16.200;STOMP;Alkulasku;1;;Learn;0;777600;0;0
+4 FS · Tap tempo;00:16.200;AUTO;Alkulaskun hi-hat;1;;Learn;0;777601;0;4
+4 FS · Tap tempo;00:16.800;STOMP;Alkulasku;1;;Learn;0;806400;0;0
+4 FS · Tap tempo;00:16.800;AUTO;Alkulaskun hi-hat;1;;Learn;0;806401;0;4
+4 FS · Tap tempo;00:17.400;STOMP;Alkulasku;1;;Learn;0;835200;0;0
+4 FS · Tap tempo;00:17.400;AUTO;Alkulaskun hi-hat;1;100;Count;0;835201;0;4
+4 FS · Tap tempo;00:18.000;AUTO;Kompin ykkönen;1;100;Play;0;864000;1;5
+4 FS · Tap tempo;00:42.000;FS1;Filli säkeistön jälkeen;1;100;Play;0;2016000;80;7
+4 FS · Tap tempo;00:42.020;EDGE;Fill A;1;100;Play;0;2016960;81;7
+4 FS · Tap tempo;00:42.110;FS1;Vapautus;1;100;Play;0;2021280;81;7
+4 FS · Tap tempo;00:44.400;AUTO;Filli A soi;1;100;Play;0;2131200;89;7
+4 FS · Tap tempo;00:46.800;AUTO;Filli päättyi;1;100;Play;0;2246400;97;7
+4 FS · Tap tempo;01:01.800;FS1;Filli kertosäkeeseen;1;100;Play;0;2966400;146;7
+4 FS · Tap tempo;01:01.820;EDGE;Fill A;1;100;Play;0;2967360;147;7
+4 FS · Tap tempo;01:01.910;FS1;Vapautus;1;100;Play;0;2971680;147;7
+4 FS · Tap tempo;01:03.600;AUTO;Filli A soi;1;100;Play;0;3052800;153;7
+4 FS · Tap tempo;01:06.000;AUTO;Filli päättyi;1;100;Play;0;3168000;161;7
+4 FS · Tap tempo;01:22.000;FS3;Tauko laulun ajaksi;1;100;Play;0;3936000;214;7
+4 FS · Tap tempo;01:22.020;EDGE;Play / pause;1;100;Pause;0;3936960;214;0
+4 FS · Tap tempo;01:22.110;FS3;Vapautus;1;100;Pause;0;3941280;214;0
+4 FS · Tap tempo;01:22.500;STOMP;Tahaton polkaisu tauolla;1;100;Pause;0;3960000;214;0
+4 FS · Tap tempo;01:22.500;AUTO;Tauko ohitti polkaisun;1;100;Pause;0;3960000;214;0
+4 FS · Tap tempo;01:26.000;FS3;Jatka samasta kohdasta;1;100;Pause;0;4128000;214;0
+4 FS · Tap tempo;01:26.020;EDGE;Play / pause;1;100;Play;0;4128960;214;0
+4 FS · Tap tempo;01:26.110;FS3;Vapautus;1;100;Play;0;4133280;214;0
+4 FS · Tap tempo;01:59.000;FS1;Toinen kertosäe;1;100;Play;0;5712000;324;7
+4 FS · Tap tempo;01:59.020;EDGE;Fill A;1;100;Play;0;5712960;324;7
+4 FS · Tap tempo;01:59.110;FS1;Vapautus;1;100;Play;0;5717280;324;7
+4 FS · Tap tempo;02:00.400;AUTO;Filli A soi;1;100;Play;0;5779200;329;7
+4 FS · Tap tempo;02:02.800;AUTO;Filli päättyi;1;100;Play;0;5894400;337;7
+4 FS · Tap tempo;02:52.500;FS1;Loppufilli;1;100;Play;0;8280000;502;7
+4 FS · Tap tempo;02:52.520;EDGE;Fill A;1;100;Play;0;8280960;502;7
+4 FS · Tap tempo;02:52.610;FS1;Vapautus;1;100;Play;0;8285280;503;7
+4 FS · Tap tempo;02:53.200;AUTO;Filli A soi;1;100;Play;0;8313600;505;7
+4 FS · Tap tempo;02:55.600;AUTO;Filli päättyi;1;100;Play;0;8428800;513;7
+4 FS · Tap tempo;03:03.000;STOMP;Lopeta kappale;1;100;Play;0;8784000;537;7
+4 FS · Tap tempo;03:03.000;AUTO;Pysähdys ja crash;1;100;Stop;0;8784001;0;23
+4 FS · Tap tempo;03:03.300;FS2;Vaihda nopeasti seuraavaan crashin soidessa;1;100;Stop;0;8798400;0;19
+4 FS · Tap tempo;03:03.320;EDGE;Next preset;2;80;Stop;0;8799360;0;0
+4 FS · Tap tempo;03:03.410;FS2;Vapautus;2;80;Stop;0;8803680;0;0
+4 FS · Tap tempo;03:08.600;BACK;Valmistele alkulasku;2;;Learn;0;9052800;0;0
+4 FS · Tap tempo;03:09.000;STOMP;Alkulasku;2;;Learn;0;9072000;0;0
+4 FS · Tap tempo;03:09.000;AUTO;Alkulaskun hi-hat;2;;Learn;0;9072001;0;4
+4 FS · Tap tempo;03:09.750;STOMP;Alkulasku;2;;Learn;0;9108000;0;0
+4 FS · Tap tempo;03:09.750;AUTO;Alkulaskun hi-hat;2;;Learn;0;9108001;0;4
+4 FS · Tap tempo;03:10.500;STOMP;Alkulasku;2;;Learn;0;9144000;0;0
+4 FS · Tap tempo;03:10.500;AUTO;Alkulaskun hi-hat;2;;Learn;0;9144001;0;4
+4 FS · Tap tempo;03:11.250;STOMP;Alkulasku;2;;Learn;0;9180000;0;0
+4 FS · Tap tempo;03:11.250;AUTO;Alkulaskun hi-hat;2;80;Count;0;9180001;0;4
+4 FS · Tap tempo;03:12.000;AUTO;Kompin ykkönen;2;80;Play;0;9216000;1;5
+4 FS · Tap tempo;03:34.000;FS1;Pidä filliä pohjassa;2;80;Play;0;10272000;59;7
+4 FS · Tap tempo;03:34.020;EDGE;Fill A;2;80;Play;0;10272960;59;7
+4 FS · Tap tempo;03:34.500;AUTO;Filli A soi;2;80;Play;0;10296000;61;6
+4 FS · Tap tempo;03:38.200;FS1;Vapautus;2;80;Play;0;10473600;70;2
+4 FS · Tap tempo;03:39.000;AUTO;Filli päättyi;2;80;Play;0;10512000;73;7
+4 FS · Tap tempo;04:20.000;FS1;Filli ennen väliosaa;2;80;Play;0;12480000;182;7
+4 FS · Tap tempo;04:20.020;EDGE;Fill A;2;80;Play;0;12480960;182;7
+4 FS · Tap tempo;04:20.110;FS1;Vapautus;2;80;Play;0;12485280;182;7
+4 FS · Tap tempo;04:21.750;AUTO;Filli A soi;2;80;Play;0;12564000;187;6
+4 FS · Tap tempo;04:24.000;AUTO;Filli päättyi;2;80;Play;0;12672000;193;7
+4 FS · Tap tempo;04:56.000;FS3;Vahinkotauko;2;80;Play;0;14208000;278;7
+4 FS · Tap tempo;04:56.020;EDGE;Play / pause;2;80;Pause;0;14208960;278;0
+4 FS · Tap tempo;04:56.110;FS3;Vapautus;2;80;Pause;0;14213280;278;0
+4 FS · Tap tempo;04:56.600;FS3;Jatka samasta kohdasta;2;80;Pause;0;14236800;278;0
+4 FS · Tap tempo;04:56.620;EDGE;Play / pause;2;80;Play;0;14237760;278;0
+4 FS · Tap tempo;04:56.710;FS3;Vapautus;2;80;Play;0;14242080;278;0
+4 FS · Tap tempo;05:40.000;FS1;Päätösfilli;2;80;Play;0;16320000;394;7
+4 FS · Tap tempo;05:40.020;EDGE;Fill A;2;80;Play;0;16320960;394;7
+4 FS · Tap tempo;05:40.110;FS1;Vapautus;2;80;Play;0;16325280;394;7
+4 FS · Tap tempo;05:41.100;AUTO;Filli A soi;2;80;Play;0;16372800;397;6
+4 FS · Tap tempo;05:43.350;AUTO;Filli päättyi;2;80;Play;0;16480800;403;7
+4 FS · Tap tempo;05:57.000;STOMP;Lopeta kappale;2;80;Play;0;17136000;439;7
+4 FS · Tap tempo;05:57.000;AUTO;Pysähdys ja crash;2;80;Stop;0;17136001;0;23
+4 FS · Tap tempo;05:59.500;FS2;Valitse P3;2;80;Stop;0;17256000;0;0
+4 FS · Tap tempo;05:59.520;EDGE;Next preset;3;120;Stop;0;17256960;0;0
+4 FS · Tap tempo;05:59.610;FS2;Vapautus;3;120;Stop;0;17261280;0;0
+4 FS · Tap tempo;06:00.000;FS2;Ylimääräinen painallus vie P4:ään;3;120;Stop;0;17280000;0;0
+4 FS · Tap tempo;06:00.020;EDGE;Next preset;4;132;Stop;0;17280960;0;0
+4 FS · Tap tempo;06:00.110;FS2;Vapautus;4;132;Stop;0;17285280;0;0
+4 FS · Tap tempo;06:00.500;FS1;Korjaa valinta P3:een;4;132;Stop;0;17304000;0;0
+4 FS · Tap tempo;06:00.520;EDGE;Previous preset;3;120;Stop;0;17304960;0;0
+4 FS · Tap tempo;06:00.610;FS1;Vapautus;3;120;Stop;0;17309280;0;0
+4 FS · Tap tempo;06:03.600;BACK;Valmistele alkulasku;3;;Learn;0;17452800;0;0
+4 FS · Tap tempo;06:04.000;STOMP;Alkulasku;3;;Learn;0;17472000;0;0
+4 FS · Tap tempo;06:04.000;AUTO;Alkulaskun hi-hat;3;;Learn;0;17472001;0;4
+4 FS · Tap tempo;06:04.500;STOMP;Alkulasku;3;;Learn;0;17496000;0;0
+4 FS · Tap tempo;06:04.500;AUTO;Alkulaskun hi-hat;3;;Learn;0;17496001;0;4
+4 FS · Tap tempo;06:05.000;STOMP;Alkulasku;3;;Learn;0;17520000;0;0
+4 FS · Tap tempo;06:05.000;AUTO;Alkulaskun hi-hat;3;;Learn;0;17520001;0;4
+4 FS · Tap tempo;06:05.500;STOMP;Alkulasku;3;;Learn;0;17544000;0;0
+4 FS · Tap tempo;06:05.500;AUTO;Alkulaskun hi-hat;3;120;Count;0;17544001;0;4
+4 FS · Tap tempo;06:06.000;AUTO;Kompin ykkönen;3;120;Play;0;17568000;1;5
+4 FS · Tap tempo;06:16.000;FS4;Aloita tap tempo kesken soiton;3;120;Play;0;18048000;40;7
+4 FS · Tap tempo;06:16.020;EDGE;Tap tempo;3;120;Play;0;18048960;41;7
+4 FS · Tap tempo;06:16.110;FS4;Vapautus;3;120;Play;0;18053280;41;7
+4 FS · Tap tempo;06:16.480;FS4;Kiihdytä 125 BPM:ään;3;120;Play;0;18071040;42;7
+4 FS · Tap tempo;06:16.500;EDGE;Tap tempo;3;125;Play;0;18072000;42;7
+4 FS · Tap tempo;06:16.590;FS4;Vapautus;3;125;Play;0;18076320;43;7
+4 FS · Tap tempo;06:16.960;FS4;Vahvista uusi tempo;3;125;Play;0;18094080;44;7
+4 FS · Tap tempo;06:16.980;EDGE;Tap tempo;3;125;Play;0;18095040;44;7
+4 FS · Tap tempo;06:17.070;FS4;Vapautus;3;125;Play;0;18099360;45;7
+4 FS · Tap tempo;06:49.000;FS1;Filli ennen kertosäettä;3;125;Play;0;19632000;178;7
+4 FS · Tap tempo;06:49.020;EDGE;Fill A;3;125;Play;0;19632960;178;7
+4 FS · Tap tempo;06:49.110;FS1;Vapautus;3;125;Play;0;19637280;178;7
+4 FS · Tap tempo;06:50.580;AUTO;Filli A soi;3;125;Play;0;19707840;185;7
+4 FS · Tap tempo;06:52.500;AUTO;Filli päättyi;3;125;Play;0;19800000;193;7
+4 FS · Tap tempo;08:10.000;FS1;Väliosa;3;125;Play;0;23520000;515;7
+4 FS · Tap tempo;08:10.020;EDGE;Fill A;3;125;Play;0;23520960;515;7
+4 FS · Tap tempo;08:10.110;FS1;Vapautus;3;125;Play;0;23525280;516;7
+4 FS · Tap tempo;08:11.220;AUTO;Filli A soi;3;125;Play;0;23578560;521;7
+4 FS · Tap tempo;08:13.140;AUTO;Filli päättyi;3;125;Play;0;23670720;529;7
+4 FS · Tap tempo;08:53.650;FS2;Medley · P4 seuraavan tahdin alussa;3;125;Play;0;25615200;697;7
+4 FS · Tap tempo;08:53.670;EDGE;Next preset;3;125;Play;4;25616160;697;7
+4 FS · Tap tempo;08:53.760;FS2;Vapautus;3;125;Play;4;25620480;698;7
+4 FS · Tap tempo;08:55.380;AUTO;Medley · uusi preset tahdin ykkösellä;4;132;Play;0;25698240;1;1
+4 FS · Tap tempo;08:55.380;AUTO;Kompin ykkönen;4;132;Play;0;25698240;1;1
+4 FS · Tap tempo;08:55.797;STOMP;Nosta tempoa 144 BPM:ään;4;132;Play;0;25718256;2;5
+4 FS · Tap tempo;08:55.797;AUTO;Polkaisun jälkeinen tempo;4;144;Play;0;25718257;2;5
+4 FS · Tap tempo;08:56.214;STOMP;Nosta tempoa 144 BPM:ään;4;144;Play;0;25738272;4;7
+4 FS · Tap tempo;08:56.214;AUTO;Polkaisun jälkeinen tempo;4;144;Play;0;25738273;4;7
+4 FS · Tap tempo;08:56.631;STOMP;Nosta tempoa 144 BPM:ään;4;144;Play;0;25758288;6;7
+4 FS · Tap tempo;08:56.631;AUTO;Polkaisun jälkeinen tempo;4;144;Play;0;25758289;6;7
+4 FS · Tap tempo;08:57.048;STOMP;Nosta tempoa 144 BPM:ään;4;144;Play;0;25778304;8;7
+4 FS · Tap tempo;08:57.048;AUTO;Polkaisun jälkeinen tempo;4;144;Play;0;25778305;8;7
+4 FS · Tap tempo;09:14.000;FS1;Filli nopeassa osassa;4;144;Play;0;26592000;90;7
+4 FS · Tap tempo;09:14.020;EDGE;Fill A;4;144;Play;0;26592960;90;7
+4 FS · Tap tempo;09:14.110;FS1;Vapautus;4;144;Play;0;26597280;90;7
+4 FS · Tap tempo;09:15.411;AUTO;Filli A soi;4;144;Play;0;26659760;97;7
+4 FS · Tap tempo;09:17.079;AUTO;Filli päättyi;4;144;Play;0;26739824;105;3
+4 FS · Tap tempo;10:22.000;FS1;Filli ennen breikkiä;4;144;Play;0;29856000;416;7
+4 FS · Tap tempo;10:22.020;EDGE;Fill A;4;144;Play;0;29856960;416;7
+4 FS · Tap tempo;10:22.110;FS1;Vapautus;4;144;Play;0;29861280;416;7
+4 FS · Tap tempo;10:22.131;AUTO;Filli A soi;4;144;Play;0;29862320;417;7
+4 FS · Tap tempo;10:23.799;AUTO;Filli päättyi;4;144;Play;0;29942384;425;3
+4 FS · Tap tempo;10:41.000;FS3;Tauko laulun ajaksi;4;144;Play;0;30768000;507;7
+4 FS · Tap tempo;10:41.020;EDGE;Play / pause;4;144;Pause;0;30768960;507;0
+4 FS · Tap tempo;10:41.110;FS3;Vapautus;4;144;Pause;0;30773280;507;0
+4 FS · Tap tempo;10:41.500;STOMP;Tahaton polkaisu tauolla;4;144;Pause;0;30792000;507;0
+4 FS · Tap tempo;10:41.500;AUTO;Tauko ohitti polkaisun;4;144;Pause;0;30792000;507;0
+4 FS · Tap tempo;10:44.000;FS3;Jatka samasta kohdasta;4;144;Pause;0;30912000;507;0
+4 FS · Tap tempo;10:44.020;EDGE;Play / pause;4;144;Play;0;30912960;507;0
+4 FS · Tap tempo;10:44.110;FS3;Vapautus;4;144;Play;0;30917280;508;4
+4 FS · Tap tempo;11:25.000;FS1;Medleyn loppufilli;4;144;Play;0;32880000;704;7
+4 FS · Tap tempo;11:25.020;EDGE;Fill A;4;144;Play;0;32880960;704;7
+4 FS · Tap tempo;11:25.110;FS1;Vapautus;4;144;Play;0;32885280;704;7
+4 FS · Tap tempo;11:25.179;AUTO;Filli A soi;4;144;Play;0;32888624;705;7
+4 FS · Tap tempo;11:26.847;AUTO;Filli päättyi;4;144;Play;0;32968688;713;3
+4 FS · Tap tempo;11:41.000;STOMP;Lopeta kappale;4;144;Play;0;33648000;780;7
+4 FS · Tap tempo;11:41.000;AUTO;Pysähdys ja crash;4;144;Stop;0;33648001;0;23
+4 FS · Tap tempo;11:43.500;FS2;Valitse P5;4;144;Stop;0;33768000;0;0
+4 FS · Tap tempo;11:43.520;EDGE;Next preset;5;96;Stop;0;33768960;0;0
+4 FS · Tap tempo;11:43.610;FS2;Vapautus;5;96;Stop;0;33773280;0;0
+4 FS · Tap tempo;11:46.000;BACK;Aloita laskenta;5;;Learn;0;33888000;0;0
+4 FS · Tap tempo;11:46.500;STOMP;Keskeytyvä alkulasku;5;;Learn;0;33912000;0;0
+4 FS · Tap tempo;11:46.500;AUTO;Alkulaskun hi-hat;5;;Learn;0;33912001;0;4
+4 FS · Tap tempo;11:47.000;BACK;Peru aloitus · seuraava laskenta pois;5;;Learn;0;33936000;0;0
+4 FS · Tap tempo;11:50.100;BACK;Valmistele alkulasku;5;;Learn;0;34084800;0;0
+4 FS · Tap tempo;11:50.500;STOMP;Alkulasku;5;;Learn;0;34104000;0;0
+4 FS · Tap tempo;11:50.500;AUTO;Alkulaskun hi-hat;5;;Learn;0;34104001;0;4
+4 FS · Tap tempo;11:51.125;STOMP;Alkulasku;5;;Learn;0;34134000;0;0
+4 FS · Tap tempo;11:51.125;AUTO;Alkulaskun hi-hat;5;;Learn;0;34134001;0;4
+4 FS · Tap tempo;11:51.750;STOMP;Alkulasku;5;;Learn;0;34164000;0;0
+4 FS · Tap tempo;11:51.750;AUTO;Alkulaskun hi-hat;5;;Learn;0;34164001;0;4
+4 FS · Tap tempo;11:52.375;STOMP;Alkulasku;5;;Learn;0;34194000;0;0
+4 FS · Tap tempo;11:52.375;AUTO;Alkulaskun hi-hat;5;96;Count;0;34194001;0;4
+4 FS · Tap tempo;11:53.000;AUTO;Kompin ykkönen;5;96;Play;0;34224000;1;5
+4 FS · Tap tempo;12:13.000;FS1;Ensimmäinen kertosäe;5;96;Play;0;35184000;128;7
+4 FS · Tap tempo;12:13.020;EDGE;Fill A;5;96;Play;0;35184960;129;7
+4 FS · Tap tempo;12:13.110;FS1;Vapautus;5;96;Play;0;35189280;129;7
+4 FS · Tap tempo;12:15.500;AUTO;Filli A soi;5;96;Play;0;35304000;145;7
+4 FS · Tap tempo;12:18.000;AUTO;Filli päättyi;5;96;Play;0;35424000;161;7
+4 FS · Tap tempo;13:06.000;FS1;Soolon alku;5;96;Play;0;37728000;468;7
+4 FS · Tap tempo;13:06.020;EDGE;Fill A;5;96;Play;0;37728960;468;7
+4 FS · Tap tempo;13:06.110;FS1;Vapautus;5;96;Play;0;37733280;468;7
+4 FS · Tap tempo;13:08.000;AUTO;Filli A soi;5;96;Play;0;37824000;481;7
+4 FS · Tap tempo;13:10.500;AUTO;Filli päättyi;5;96;Play;0;37944000;497;7
+4 FS · Tap tempo;14:20.000;FS1;Viimeinen kertosäe;5;96;Play;0;41280000;941;7
+4 FS · Tap tempo;14:20.020;EDGE;Fill A;5;96;Play;0;41280960;941;7
+4 FS · Tap tempo;14:20.110;FS1;Vapautus;5;96;Play;0;41285280;942;7
+4 FS · Tap tempo;14:20.500;AUTO;Filli A soi;5;96;Play;0;41304000;945;7
+4 FS · Tap tempo;14:23.000;AUTO;Filli päättyi;5;96;Play;0;41424000;961;7
+4 FS · Tap tempo;14:48.500;FS1;Viimeinen filli;5;96;Play;0;42648000;1124;7
+4 FS · Tap tempo;14:48.520;EDGE;Fill A;5;96;Play;0;42648960;1124;7
+4 FS · Tap tempo;14:48.610;FS1;Vapautus;5;96;Play;0;42653280;1124;7
+4 FS · Tap tempo;14:50.500;AUTO;Filli A soi;5;96;Play;0;42744000;1137;7
+4 FS · Tap tempo;14:53.000;STOMP;Lopeta kappale;5;96;Play;0;42864000;1152;2
+4 FS · Tap tempo;14:53.000;AUTO;Filli päättyi;5;96;Stop;0;42864000;0;18
+4 FS · Tap tempo;14:53.000;AUTO;Pysähdys ja crash;5;96;Stop;0;42864001;0;18
+4 FS · Tap tempo;15:00.000;END;Keikka päättyi · äänet vaimentuneet;5;96;Stop;0;43200000;0;0
+4 FS · A + B;00:00.000;BOOT;Valmis viiden presetin pankki, sama rumpusetti;1;100;Stop;0;0;0;0
+4 FS · A + B;00:01.200;FS2;Tarkista seuraava preset;1;100;Stop;0;57600;0;0
+4 FS · A + B;00:01.203;TEST;Kosketin aukesi 3 ms jälkeen;1;100;Stop;0;57744;0;0
+4 FS · A + B;00:01.207;TEST;Kosketin sulkeutui vakaasti;1;100;Stop;0;57936;0;0
+4 FS · A + B;00:01.227;EDGE;Next preset;2;80;Stop;0;58896;0;0
+4 FS · A + B;00:01.310;FS2;Vapautus;2;80;Stop;0;62880;0;0
+4 FS · A + B;00:02.000;FS1;Takaisin ensimmäiseen;2;80;Stop;0;96000;0;0
+4 FS · A + B;00:02.020;EDGE;Previous preset;1;100;Stop;0;96960;0;0
+4 FS · A + B;00:02.110;FS1;Vapautus;1;100;Stop;0;101280;0;0
+4 FS · A + B;00:03.000;STOMP;Äänikoe;1;100;Stop;0;144000;0;0
+4 FS · A + B;00:03.000;AUTO;Kompin ykkönen;1;100;Play;0;144000;1;5
+4 FS · A + B;00:03.000;AUTO;Polkaisun jälkeinen tempo;1;100;Play;0;144001;1;5
+4 FS · A + B;00:08.000;STOMP;Lopeta kappale;1;100;Play;0;384000;17;7
+4 FS · A + B;00:08.000;AUTO;Pysähdys ja crash;1;100;Stop;0;384001;0;23
+4 FS · A + B;00:11.000;FS2;Liian lyhyt hipaisu;1;100;Stop;0;528000;0;0
+4 FS · A + B;00:11.010;FS2;Vapautus;1;100;Stop;0;528480;0;0
+4 FS · A + B;00:15.200;BACK;Valmistele alkulasku;1;;Learn;0;729600;0;0
+4 FS · A + B;00:15.600;STOMP;Alkulasku;1;;Learn;0;748800;0;0
+4 FS · A + B;00:15.600;AUTO;Alkulaskun hi-hat;1;;Learn;0;748801;0;4
+4 FS · A + B;00:15.608;STOMP;Kaksoisisku;1;;Learn;0;749184;0;4
+4 FS · A + B;00:15.608;AUTO;15 ms portti hylkäsi kaksoisiskun;1;;Learn;0;749184;0;4
+4 FS · A + B;00:16.200;STOMP;Alkulasku;1;;Learn;0;777600;0;0
+4 FS · A + B;00:16.200;AUTO;Alkulaskun hi-hat;1;;Learn;0;777601;0;4
+4 FS · A + B;00:16.800;STOMP;Alkulasku;1;;Learn;0;806400;0;0
+4 FS · A + B;00:16.800;AUTO;Alkulaskun hi-hat;1;;Learn;0;806401;0;4
+4 FS · A + B;00:17.400;STOMP;Alkulasku;1;;Learn;0;835200;0;0
+4 FS · A + B;00:17.400;AUTO;Alkulaskun hi-hat;1;100;Count;0;835201;0;4
+4 FS · A + B;00:18.000;AUTO;Kompin ykkönen;1;100;Play;0;864000;1;5
+4 FS · A + B;00:42.000;FS1;Filli säkeistön jälkeen;1;100;Play;0;2016000;80;7
+4 FS · A + B;00:42.020;EDGE;Fill A;1;100;Play;0;2016960;81;7
+4 FS · A + B;00:42.110;FS1;Vapautus;1;100;Play;0;2021280;81;7
+4 FS · A + B;00:44.400;AUTO;Filli A soi;1;100;Play;0;2131200;89;7
+4 FS · A + B;00:46.800;AUTO;Filli päättyi;1;100;Play;0;2246400;97;7
+4 FS · A + B;01:01.500;FS2;Väärä filli B jonoon;1;100;Play;0;2952000;145;7
+4 FS · A + B;01:01.520;EDGE;Fill B;1;100;Play;0;2952960;146;7
+4 FS · A + B;01:01.610;FS2;Vapautus;1;100;Play;0;2957280;146;7
+4 FS · A + B;01:01.800;FS1;Korvaa jonossa oleva B fillillä A;1;100;Play;0;2966400;146;7
+4 FS · A + B;01:01.820;EDGE;Fill A;1;100;Play;0;2967360;147;7
+4 FS · A + B;01:01.910;FS1;Vapautus;1;100;Play;0;2971680;147;7
+4 FS · A + B;01:03.600;AUTO;Filli A soi;1;100;Play;0;3052800;153;7
+4 FS · A + B;01:06.000;AUTO;Filli päättyi;1;100;Play;0;3168000;161;7
+4 FS · A + B;01:22.000;FS3;Tauko laulun ajaksi;1;100;Play;0;3936000;214;7
+4 FS · A + B;01:22.020;EDGE;Play / pause;1;100;Pause;0;3936960;214;0
+4 FS · A + B;01:22.110;FS3;Vapautus;1;100;Pause;0;3941280;214;0
+4 FS · A + B;01:22.500;STOMP;Tahaton polkaisu tauolla;1;100;Pause;0;3960000;214;0
+4 FS · A + B;01:22.500;AUTO;Tauko ohitti polkaisun;1;100;Pause;0;3960000;214;0
+4 FS · A + B;01:26.000;FS3;Jatka samasta kohdasta;1;100;Pause;0;4128000;214;0
+4 FS · A + B;01:26.020;EDGE;Play / pause;1;100;Play;0;4128960;214;0
+4 FS · A + B;01:26.110;FS3;Vapautus;1;100;Play;0;4133280;214;0
+4 FS · A + B;01:59.000;FS2;Toinen kertosäe;1;100;Play;0;5712000;324;7
+4 FS · A + B;01:59.020;EDGE;Fill B;1;100;Play;0;5712960;324;7
+4 FS · A + B;01:59.110;FS2;Vapautus;1;100;Play;0;5717280;324;7
+4 FS · A + B;02:00.400;AUTO;Filli B soi;1;100;Play;0;5779200;329;7
+4 FS · A + B;02:02.800;AUTO;Filli päättyi;1;100;Play;0;5894400;337;5
+4 FS · A + B;02:52.500;FS1;Loppufilli;1;100;Play;0;8280000;502;7
+4 FS · A + B;02:52.520;EDGE;Fill A;1;100;Play;0;8280960;502;7
+4 FS · A + B;02:52.610;FS1;Vapautus;1;100;Play;0;8285280;503;7
+4 FS · A + B;02:53.200;AUTO;Filli A soi;1;100;Play;0;8313600;505;7
+4 FS · A + B;02:55.600;AUTO;Filli päättyi;1;100;Play;0;8428800;513;7
+4 FS · A + B;03:03.000;STOMP;Lopeta kappale;1;100;Play;0;8784000;537;7
+4 FS · A + B;03:03.000;AUTO;Pysähdys ja crash;1;100;Stop;0;8784001;0;23
+4 FS · A + B;03:03.300;FS2;Vaihda nopeasti seuraavaan crashin soidessa;1;100;Stop;0;8798400;0;19
+4 FS · A + B;03:03.320;EDGE;Next preset;2;80;Stop;0;8799360;0;0
+4 FS · A + B;03:03.410;FS2;Vapautus;2;80;Stop;0;8803680;0;0
+4 FS · A + B;03:08.600;BACK;Valmistele alkulasku;2;;Learn;0;9052800;0;0
+4 FS · A + B;03:09.000;STOMP;Alkulasku;2;;Learn;0;9072000;0;0
+4 FS · A + B;03:09.000;AUTO;Alkulaskun hi-hat;2;;Learn;0;9072001;0;4
+4 FS · A + B;03:09.750;STOMP;Alkulasku;2;;Learn;0;9108000;0;0
+4 FS · A + B;03:09.750;AUTO;Alkulaskun hi-hat;2;;Learn;0;9108001;0;4
+4 FS · A + B;03:10.500;STOMP;Alkulasku;2;;Learn;0;9144000;0;0
+4 FS · A + B;03:10.500;AUTO;Alkulaskun hi-hat;2;;Learn;0;9144001;0;4
+4 FS · A + B;03:11.250;STOMP;Alkulasku;2;;Learn;0;9180000;0;0
+4 FS · A + B;03:11.250;AUTO;Alkulaskun hi-hat;2;80;Count;0;9180001;0;4
+4 FS · A + B;03:12.000;AUTO;Kompin ykkönen;2;80;Play;0;9216000;1;5
+4 FS · A + B;03:34.000;FS1;Pidä filliä pohjassa;2;80;Play;0;10272000;59;7
+4 FS · A + B;03:34.020;EDGE;Fill A;2;80;Play;0;10272960;59;7
+4 FS · A + B;03:34.500;AUTO;Filli A soi;2;80;Play;0;10296000;61;6
+4 FS · A + B;03:38.200;FS1;Vapautus;2;80;Play;0;10473600;70;2
+4 FS · A + B;03:39.000;AUTO;Filli päättyi;2;80;Play;0;10512000;73;7
+4 FS · A + B;04:20.000;FS2;Filli ennen väliosaa;2;80;Play;0;12480000;182;7
+4 FS · A + B;04:20.020;EDGE;Fill B;2;80;Play;0;12480960;182;7
+4 FS · A + B;04:20.110;FS2;Vapautus;2;80;Play;0;12485280;182;7
+4 FS · A + B;04:21.750;AUTO;Filli B soi;2;80;Play;0;12564000;187;6
+4 FS · A + B;04:24.000;AUTO;Filli päättyi;2;80;Play;0;12672000;193;5
+4 FS · A + B;04:56.000;FS3;Vahinkotauko;2;80;Play;0;14208000;278;7
+4 FS · A + B;04:56.020;EDGE;Play / pause;2;80;Pause;0;14208960;278;0
+4 FS · A + B;04:56.110;FS3;Vapautus;2;80;Pause;0;14213280;278;0
+4 FS · A + B;04:56.600;FS3;Jatka samasta kohdasta;2;80;Pause;0;14236800;278;0
+4 FS · A + B;04:56.620;EDGE;Play / pause;2;80;Play;0;14237760;278;0
+4 FS · A + B;04:56.710;FS3;Vapautus;2;80;Play;0;14242080;278;0
+4 FS · A + B;05:40.000;FS1;Päätösfilli;2;80;Play;0;16320000;394;7
+4 FS · A + B;05:40.020;EDGE;Fill A;2;80;Play;0;16320960;394;7
+4 FS · A + B;05:40.110;FS1;Vapautus;2;80;Play;0;16325280;394;7
+4 FS · A + B;05:41.100;AUTO;Filli A soi;2;80;Play;0;16372800;397;6
+4 FS · A + B;05:43.350;AUTO;Filli päättyi;2;80;Play;0;16480800;403;7
+4 FS · A + B;05:57.000;STOMP;Lopeta kappale;2;80;Play;0;17136000;439;7
+4 FS · A + B;05:57.000;AUTO;Pysähdys ja crash;2;80;Stop;0;17136001;0;23
+4 FS · A + B;05:59.500;FS2;Valitse P3;2;80;Stop;0;17256000;0;0
+4 FS · A + B;05:59.520;EDGE;Next preset;3;120;Stop;0;17256960;0;0
+4 FS · A + B;05:59.610;FS2;Vapautus;3;120;Stop;0;17261280;0;0
+4 FS · A + B;06:00.000;FS2;Ylimääräinen painallus vie P4:ään;3;120;Stop;0;17280000;0;0
+4 FS · A + B;06:00.020;EDGE;Next preset;4;132;Stop;0;17280960;0;0
+4 FS · A + B;06:00.110;FS2;Vapautus;4;132;Stop;0;17285280;0;0
+4 FS · A + B;06:00.500;FS1;Korjaa valinta P3:een;4;132;Stop;0;17304000;0;0
+4 FS · A + B;06:00.520;EDGE;Previous preset;3;120;Stop;0;17304960;0;0
+4 FS · A + B;06:00.610;FS1;Vapautus;3;120;Stop;0;17309280;0;0
+4 FS · A + B;06:03.600;BACK;Valmistele alkulasku;3;;Learn;0;17452800;0;0
+4 FS · A + B;06:04.000;STOMP;Alkulasku;3;;Learn;0;17472000;0;0
+4 FS · A + B;06:04.000;AUTO;Alkulaskun hi-hat;3;;Learn;0;17472001;0;4
+4 FS · A + B;06:04.500;STOMP;Alkulasku;3;;Learn;0;17496000;0;0
+4 FS · A + B;06:04.500;AUTO;Alkulaskun hi-hat;3;;Learn;0;17496001;0;4
+4 FS · A + B;06:05.000;STOMP;Alkulasku;3;;Learn;0;17520000;0;0
+4 FS · A + B;06:05.000;AUTO;Alkulaskun hi-hat;3;;Learn;0;17520001;0;4
+4 FS · A + B;06:05.500;STOMP;Alkulasku;3;;Learn;0;17544000;0;0
+4 FS · A + B;06:05.500;AUTO;Alkulaskun hi-hat;3;120;Count;0;17544001;0;4
+4 FS · A + B;06:06.000;AUTO;Kompin ykkönen;3;120;Play;0;17568000;1;5
+4 FS · A + B;06:16.000;STOMP;Uusi tempo pitkän tauon jälkeen;3;120;Play;0;18048000;40;7
+4 FS · A + B;06:16.000;AUTO;Polkaisun jälkeinen tempo;3;120;Play;0;18048001;41;7
+4 FS · A + B;06:16.480;STOMP;Kiihdytä 125 BPM:ään;3;120;Play;0;18071040;42;7
+4 FS · A + B;06:16.480;AUTO;Polkaisun jälkeinen tempo;3;125;Play;0;18071041;42;7
+4 FS · A + B;06:16.960;STOMP;Vahvista uusi tempo;3;125;Play;0;18094080;44;7
+4 FS · A + B;06:16.960;AUTO;Polkaisun jälkeinen tempo;3;125;Play;0;18094081;44;7
+4 FS · A + B;06:49.000;FS1;Filli ennen kertosäettä;3;125;Play;0;19632000;178;7
+4 FS · A + B;06:49.020;EDGE;Fill A;3;125;Play;0;19632960;178;7
+4 FS · A + B;06:49.110;FS1;Vapautus;3;125;Play;0;19637280;178;7
+4 FS · A + B;06:50.569;AUTO;Filli A soi;3;125;Play;0;19707321;185;7
+4 FS · A + B;06:52.489;AUTO;Filli päättyi;3;125;Play;0;19799481;193;7
+4 FS · A + B;08:10.000;FS2;Väliosa;3;125;Play;0;23520000;515;7
+4 FS · A + B;08:10.020;EDGE;Fill B;3;125;Play;0;23520960;516;7
+4 FS · A + B;08:10.110;FS2;Vapautus;3;125;Play;0;23525280;516;7
+4 FS · A + B;08:11.209;AUTO;Filli B soi;3;125;Play;0;23578041;521;7
+4 FS · A + B;08:13.129;AUTO;Filli päättyi;3;125;Play;0;23670201;529;5
+4 FS · A + B;08:53.650;FS4;Medley · P4 seuraavan tahdin alussa;3;125;Play;0;25615200;697;7
+4 FS · A + B;08:53.670;EDGE;Next preset;3;125;Play;4;25616160;697;7
+4 FS · A + B;08:53.760;FS4;Vapautus;3;125;Play;4;25620480;698;7
+4 FS · A + B;08:55.369;AUTO;Medley · uusi preset tahdin ykkösellä;4;132;Play;0;25697721;1;1
+4 FS · A + B;08:55.369;AUTO;Kompin ykkönen;4;132;Play;0;25697721;1;1
+4 FS · A + B;08:55.786;STOMP;Nosta tempoa 144 BPM:ään;4;132;Play;0;25717728;2;5
+4 FS · A + B;08:55.786;AUTO;Polkaisun jälkeinen tempo;4;144;Play;0;25717729;2;5
+4 FS · A + B;08:56.203;STOMP;Nosta tempoa 144 BPM:ään;4;144;Play;0;25737744;4;7
+4 FS · A + B;08:56.203;AUTO;Polkaisun jälkeinen tempo;4;144;Play;0;25737745;4;7
+4 FS · A + B;08:56.620;STOMP;Nosta tempoa 144 BPM:ään;4;144;Play;0;25757760;6;7
+4 FS · A + B;08:56.620;AUTO;Polkaisun jälkeinen tempo;4;144;Play;0;25757761;6;7
+4 FS · A + B;08:57.037;STOMP;Nosta tempoa 144 BPM:ään;4;144;Play;0;25777776;8;7
+4 FS · A + B;08:57.037;AUTO;Polkaisun jälkeinen tempo;4;144;Play;0;25777777;8;7
+4 FS · A + B;09:14.000;FS1;Filli nopeassa osassa;4;144;Play;0;26592000;90;7
+4 FS · A + B;09:14.020;EDGE;Fill A;4;144;Play;0;26592960;90;7
+4 FS · A + B;09:14.110;FS1;Vapautus;4;144;Play;0;26597280;90;7
+4 FS · A + B;09:15.394;AUTO;Filli A soi;4;144;Play;0;26658957;97;7
+4 FS · A + B;09:17.062;AUTO;Filli päättyi;4;144;Play;0;26738997;105;3
+4 FS · A + B;10:22.000;FS2;Filli ennen breikkiä;4;144;Play;0;29856000;416;7
+4 FS · A + B;10:22.020;EDGE;Fill B;4;144;Play;0;29856960;416;7
+4 FS · A + B;10:22.094;AUTO;Filli B soi;4;144;Play;0;29860557;417;7
+4 FS · A + B;10:22.110;FS2;Vapautus;4;144;Play;0;29861280;417;7
+4 FS · A + B;10:23.762;AUTO;Filli päättyi;4;144;Play;0;29940597;425;1
+4 FS · A + B;10:41.000;FS3;Tauko laulun ajaksi;4;144;Play;0;30768000;507;7
+4 FS · A + B;10:41.020;EDGE;Play / pause;4;144;Pause;0;30768960;507;0
+4 FS · A + B;10:41.110;FS3;Vapautus;4;144;Pause;0;30773280;507;0
+4 FS · A + B;10:41.500;STOMP;Tahaton polkaisu tauolla;4;144;Pause;0;30792000;507;0
+4 FS · A + B;10:41.500;AUTO;Tauko ohitti polkaisun;4;144;Pause;0;30792000;507;0
+4 FS · A + B;10:44.000;FS3;Jatka samasta kohdasta;4;144;Pause;0;30912000;507;0
+4 FS · A + B;10:44.020;EDGE;Play / pause;4;144;Play;0;30912960;507;0
+4 FS · A + B;10:44.110;FS3;Vapautus;4;144;Play;0;30917280;508;4
+4 FS · A + B;11:25.000;FS1;Medleyn loppufilli;4;144;Play;0;32880000;704;7
+4 FS · A + B;11:25.020;EDGE;Fill A;4;144;Play;0;32880960;704;7
+4 FS · A + B;11:25.110;FS1;Vapautus;4;144;Play;0;32885280;704;7
+4 FS · A + B;11:25.124;AUTO;Filli A soi;4;144;Play;0;32885997;705;7
+4 FS · A + B;11:26.792;AUTO;Filli päättyi;4;144;Play;0;32966037;713;3
+4 FS · A + B;11:41.000;STOMP;Lopeta kappale;4;144;Play;0;33648000;781;7
+4 FS · A + B;11:41.000;AUTO;Pysähdys ja crash;4;144;Stop;0;33648001;0;23
+4 FS · A + B;11:43.500;FS2;Valitse P5;4;144;Stop;0;33768000;0;0
+4 FS · A + B;11:43.520;EDGE;Next preset;5;96;Stop;0;33768960;0;0
+4 FS · A + B;11:43.610;FS2;Vapautus;5;96;Stop;0;33773280;0;0
+4 FS · A + B;11:46.000;BACK;Aloita laskenta;5;;Learn;0;33888000;0;0
+4 FS · A + B;11:46.500;STOMP;Keskeytyvä alkulasku;5;;Learn;0;33912000;0;0
+4 FS · A + B;11:46.500;AUTO;Alkulaskun hi-hat;5;;Learn;0;33912001;0;4
+4 FS · A + B;11:47.000;BACK;Peru aloitus · seuraava laskenta pois;5;;Learn;0;33936000;0;0
+4 FS · A + B;11:50.100;BACK;Valmistele alkulasku;5;;Learn;0;34084800;0;0
+4 FS · A + B;11:50.500;STOMP;Alkulasku;5;;Learn;0;34104000;0;0
+4 FS · A + B;11:50.500;AUTO;Alkulaskun hi-hat;5;;Learn;0;34104001;0;4
+4 FS · A + B;11:51.125;STOMP;Alkulasku;5;;Learn;0;34134000;0;0
+4 FS · A + B;11:51.125;AUTO;Alkulaskun hi-hat;5;;Learn;0;34134001;0;4
+4 FS · A + B;11:51.750;STOMP;Alkulasku;5;;Learn;0;34164000;0;0
+4 FS · A + B;11:51.750;AUTO;Alkulaskun hi-hat;5;;Learn;0;34164001;0;4
+4 FS · A + B;11:52.375;STOMP;Alkulasku;5;;Learn;0;34194000;0;0
+4 FS · A + B;11:52.375;AUTO;Alkulaskun hi-hat;5;96;Count;0;34194001;0;4
+4 FS · A + B;11:53.000;AUTO;Kompin ykkönen;5;96;Play;0;34224000;1;5
+4 FS · A + B;12:13.000;FS1;Ensimmäinen kertosäe;5;96;Play;0;35184000;128;7
+4 FS · A + B;12:13.020;EDGE;Fill A;5;96;Play;0;35184960;129;7
+4 FS · A + B;12:13.110;FS1;Vapautus;5;96;Play;0;35189280;129;7
+4 FS · A + B;12:15.500;AUTO;Filli A soi;5;96;Play;0;35304000;145;7
+4 FS · A + B;12:18.000;AUTO;Filli päättyi;5;96;Play;0;35424000;161;7
+4 FS · A + B;13:06.000;FS2;Soolon alku;5;96;Play;0;37728000;468;7
+4 FS · A + B;13:06.020;EDGE;Fill B;5;96;Play;0;37728960;468;7
+4 FS · A + B;13:06.110;FS2;Vapautus;5;96;Play;0;37733280;468;7
+4 FS · A + B;13:08.000;AUTO;Filli B soi;5;96;Play;0;37824000;481;7
+4 FS · A + B;13:10.500;AUTO;Filli päättyi;5;96;Play;0;37944000;497;5
+4 FS · A + B;14:20.000;FS1;Viimeinen kertosäe;5;96;Play;0;41280000;941;7
+4 FS · A + B;14:20.020;EDGE;Fill A;5;96;Play;0;41280960;941;7
+4 FS · A + B;14:20.110;FS1;Vapautus;5;96;Play;0;41285280;942;7
+4 FS · A + B;14:20.500;AUTO;Filli A soi;5;96;Play;0;41304000;945;7
+4 FS · A + B;14:23.000;AUTO;Filli päättyi;5;96;Play;0;41424000;961;7
+4 FS · A + B;14:48.500;FS2;Viimeinen filli;5;96;Play;0;42648000;1124;7
+4 FS · A + B;14:48.520;EDGE;Fill B;5;96;Play;0;42648960;1124;7
+4 FS · A + B;14:48.610;FS2;Vapautus;5;96;Play;0;42653280;1124;7
+4 FS · A + B;14:50.500;AUTO;Filli B soi;5;96;Play;0;42744000;1137;7
+4 FS · A + B;14:53.000;STOMP;Lopeta kappale;5;96;Play;0;42864000;1152;0
+4 FS · A + B;14:53.000;AUTO;Filli päättyi;5;96;Stop;0;42864000;0;16
+4 FS · A + B;14:53.000;AUTO;Pysähdys ja crash;5;96;Stop;0;42864001;0;16
+4 FS · A + B;15:00.000;END;Keikka päättyi · äänet vaimentuneet;5;96;Stop;0;43200000;0;0
+2 FS;00:00.000;BOOT;Valmis viiden presetin pankki, sama rumpusetti;1;100;Stop;0;0;0;0
+2 FS;00:01.200;FS2;Tarkista seuraava preset;1;100;Stop;0;57600;0;0
+2 FS;00:01.203;TEST;Kosketin aukesi 3 ms jälkeen;1;100;Stop;0;57744;0;0
+2 FS;00:01.207;TEST;Kosketin sulkeutui vakaasti;1;100;Stop;0;57936;0;0
+2 FS;00:01.227;EDGE;Next preset;2;80;Stop;0;58896;0;0
+2 FS;00:01.310;FS2;Vapautus;2;80;Stop;0;62880;0;0
+2 FS;00:02.000;FS1;Takaisin ensimmäiseen;2;80;Stop;0;96000;0;0
+2 FS;00:02.020;EDGE;Previous preset;1;100;Stop;0;96960;0;0
+2 FS;00:02.110;FS1;Vapautus;1;100;Stop;0;101280;0;0
+2 FS;00:03.000;STOMP;Äänikoe;1;100;Stop;0;144000;0;0
+2 FS;00:03.000;AUTO;Kompin ykkönen;1;100;Play;0;144000;1;5
+2 FS;00:03.000;AUTO;Polkaisun jälkeinen tempo;1;100;Play;0;144001;1;5
+2 FS;00:08.000;STOMP;Lopeta kappale;1;100;Play;0;384000;17;7
+2 FS;00:08.000;AUTO;Pysähdys ja crash;1;100;Stop;0;384001;0;23
+2 FS;00:11.000;FS2;Liian lyhyt hipaisu;1;100;Stop;0;528000;0;0
+2 FS;00:11.010;FS2;Vapautus;1;100;Stop;0;528480;0;0
+2 FS;00:15.200;BACK;Valmistele alkulasku;1;;Learn;0;729600;0;0
+2 FS;00:15.600;STOMP;Alkulasku;1;;Learn;0;748800;0;0
+2 FS;00:15.600;AUTO;Alkulaskun hi-hat;1;;Learn;0;748801;0;4
+2 FS;00:15.608;STOMP;Kaksoisisku;1;;Learn;0;749184;0;4
+2 FS;00:15.608;AUTO;15 ms portti hylkäsi kaksoisiskun;1;;Learn;0;749184;0;4
+2 FS;00:16.200;STOMP;Alkulasku;1;;Learn;0;777600;0;0
+2 FS;00:16.200;AUTO;Alkulaskun hi-hat;1;;Learn;0;777601;0;4
+2 FS;00:16.800;STOMP;Alkulasku;1;;Learn;0;806400;0;0
+2 FS;00:16.800;AUTO;Alkulaskun hi-hat;1;;Learn;0;806401;0;4
+2 FS;00:17.400;STOMP;Alkulasku;1;;Learn;0;835200;0;0
+2 FS;00:17.400;AUTO;Alkulaskun hi-hat;1;100;Count;0;835201;0;4
+2 FS;00:18.000;AUTO;Kompin ykkönen;1;100;Play;0;864000;1;5
+2 FS;00:42.000;FS1;Filli säkeistön jälkeen;1;100;Play;0;2016000;80;7
+2 FS;00:42.020;EDGE;Fill A;1;100;Play;0;2016960;81;7
+2 FS;00:42.110;FS1;Vapautus;1;100;Play;0;2021280;81;7
+2 FS;00:44.400;AUTO;Filli A soi;1;100;Play;0;2131200;89;7
+2 FS;00:46.800;AUTO;Filli päättyi;1;100;Play;0;2246400;97;7
+2 FS;01:01.800;FS1;Filli kertosäkeeseen;1;100;Play;0;2966400;146;7
+2 FS;01:01.820;EDGE;Fill A;1;100;Play;0;2967360;147;7
+2 FS;01:01.910;FS1;Vapautus;1;100;Play;0;2971680;147;7
+2 FS;01:03.600;AUTO;Filli A soi;1;100;Play;0;3052800;153;7
+2 FS;01:06.000;AUTO;Filli päättyi;1;100;Play;0;3168000;161;7
+2 FS;01:22.000;STOMP;Tauko laulun ajaksi;1;100;Play;0;3936000;214;7
+2 FS;01:22.000;AUTO;Pysähdys ja crash;1;100;Stop;0;3936001;0;23
+2 FS;01:26.000;STOMP;Jatka tahdin alusta;1;100;Stop;0;4128000;0;0
+2 FS;01:26.000;AUTO;Kompin ykkönen;1;100;Play;0;4128000;1;5
+2 FS;01:26.000;AUTO;Polkaisun jälkeinen tempo;1;100;Play;0;4128001;1;5
+2 FS;01:59.000;FS1;Kaksoispainalluksen ensimmäinen isku;1;100;Play;0;5712000;110;7
+2 FS;01:59.020;EDGE;Odota toista painallusta;1;100;Play;0;5712960;111;7
+2 FS;01:59.110;FS1;Vapautus;1;100;Play;0;5717280;111;7
+2 FS;01:59.190;FS1;Kaksoispainalluksen toinen isku;1;100;Play;0;5721120;111;7
+2 FS;01:59.210;EDGE;Fill B;1;100;Play;0;5722080;111;7
+2 FS;01:59.300;FS1;Vapautus;1;100;Play;0;5726400;111;7
+2 FS;01:59.600;AUTO;Filli B soi;1;100;Play;0;5740800;113;7
+2 FS;02:02.000;AUTO;Filli päättyi;1;100;Play;0;5856000;121;5
+2 FS;02:52.500;FS1;Loppufilli;1;100;Play;0;8280000;289;7
+2 FS;02:52.520;EDGE;Fill A;1;100;Play;0;8280960;289;7
+2 FS;02:52.610;FS1;Vapautus;1;100;Play;0;8285280;289;7
+2 FS;02:54.800;AUTO;Filli A soi;1;100;Play;0;8390400;297;7
+2 FS;02:57.200;AUTO;Filli päättyi;1;100;Play;0;8505600;305;7
+2 FS;03:03.000;STOMP;Lopeta kappale;1;100;Play;0;8784000;324;7
+2 FS;03:03.000;AUTO;Pysähdys ja crash;1;100;Stop;0;8784001;0;23
+2 FS;03:03.300;FS2;Vaihda nopeasti seuraavaan crashin soidessa;1;100;Stop;0;8798400;0;23
+2 FS;03:03.320;EDGE;Next preset;2;80;Stop;0;8799360;0;0
+2 FS;03:03.410;FS2;Vapautus;2;80;Stop;0;8803680;0;0
+2 FS;03:08.600;BACK;Valmistele alkulasku;2;;Learn;0;9052800;0;0
+2 FS;03:09.000;STOMP;Alkulasku;2;;Learn;0;9072000;0;0
+2 FS;03:09.000;AUTO;Alkulaskun hi-hat;2;;Learn;0;9072001;0;4
+2 FS;03:09.750;STOMP;Alkulasku;2;;Learn;0;9108000;0;0
+2 FS;03:09.750;AUTO;Alkulaskun hi-hat;2;;Learn;0;9108001;0;4
+2 FS;03:10.500;STOMP;Alkulasku;2;;Learn;0;9144000;0;0
+2 FS;03:10.500;AUTO;Alkulaskun hi-hat;2;;Learn;0;9144001;0;4
+2 FS;03:11.250;STOMP;Alkulasku;2;;Learn;0;9180000;0;0
+2 FS;03:11.250;AUTO;Alkulaskun hi-hat;2;80;Count;0;9180001;0;4
+2 FS;03:12.000;AUTO;Kompin ykkönen;2;80;Play;0;9216000;1;5
+2 FS;03:34.000;FS1;Pidä filliä pohjassa;2;80;Play;0;10272000;59;7
+2 FS;03:34.020;EDGE;Fill A;2;80;Play;0;10272960;59;7
+2 FS;03:34.500;AUTO;Filli A soi;2;80;Play;0;10296000;61;6
+2 FS;03:38.200;FS1;Vapautus;2;80;Play;0;10473600;70;2
+2 FS;03:39.000;AUTO;Filli päättyi;2;80;Play;0;10512000;73;7
+2 FS;04:20.000;FS1;Filli ennen väliosaa;2;80;Play;0;12480000;182;7
+2 FS;04:20.020;EDGE;Fill A;2;80;Play;0;12480960;182;7
+2 FS;04:20.110;FS1;Vapautus;2;80;Play;0;12485280;182;7
+2 FS;04:21.750;AUTO;Filli A soi;2;80;Play;0;12564000;187;6
+2 FS;04:24.000;AUTO;Filli päättyi;2;80;Play;0;12672000;193;7
+2 FS;04:56.000;STOMP;Tahaton pysäytys;2;80;Play;0;14208000;278;7
+2 FS;04:56.000;AUTO;Pysähdys ja crash;2;80;Stop;0;14208001;0;23
+2 FS;04:56.600;STOMP;Jatka tahdin alusta;2;80;Stop;0;14236800;0;17
+2 FS;04:56.600;AUTO;Kompin ykkönen;2;80;Play;0;14236800;1;21
+2 FS;04:56.600;AUTO;Polkaisun jälkeinen tempo;2;80;Play;0;14236801;1;21
+2 FS;05:40.000;FS1;Päätösfilli;2;80;Play;0;16320000;116;7
+2 FS;05:40.020;EDGE;Fill A;2;80;Play;0;16320960;116;7
+2 FS;05:40.110;FS1;Vapautus;2;80;Play;0;16325280;117;7
+2 FS;05:41.600;AUTO;Filli A soi;2;80;Play;0;16396800;121;6
+2 FS;05:43.850;AUTO;Filli päättyi;2;80;Play;0;16504800;127;7
+2 FS;05:57.000;STOMP;Lopeta kappale;2;80;Play;0;17136000;162;7
+2 FS;05:57.000;AUTO;Pysähdys ja crash;2;80;Stop;0;17136001;0;23
+2 FS;05:59.500;FS2;Valitse P3;2;80;Stop;0;17256000;0;0
+2 FS;05:59.520;EDGE;Next preset;3;120;Stop;0;17256960;0;0
+2 FS;05:59.610;FS2;Vapautus;3;120;Stop;0;17261280;0;0
+2 FS;06:00.000;FS2;Ylimääräinen painallus vie P4:ään;3;120;Stop;0;17280000;0;0
+2 FS;06:00.020;EDGE;Next preset;4;132;Stop;0;17280960;0;0
+2 FS;06:00.110;FS2;Vapautus;4;132;Stop;0;17285280;0;0
+2 FS;06:00.500;FS1;Korjaa valinta P3:een;4;132;Stop;0;17304000;0;0
+2 FS;06:00.520;EDGE;Previous preset;3;120;Stop;0;17304960;0;0
+2 FS;06:00.610;FS1;Vapautus;3;120;Stop;0;17309280;0;0
+2 FS;06:03.600;BACK;Valmistele alkulasku;3;;Learn;0;17452800;0;0
+2 FS;06:04.000;STOMP;Alkulasku;3;;Learn;0;17472000;0;0
+2 FS;06:04.000;AUTO;Alkulaskun hi-hat;3;;Learn;0;17472001;0;4
+2 FS;06:04.500;STOMP;Alkulasku;3;;Learn;0;17496000;0;0
+2 FS;06:04.500;AUTO;Alkulaskun hi-hat;3;;Learn;0;17496001;0;4
+2 FS;06:05.000;STOMP;Alkulasku;3;;Learn;0;17520000;0;0
+2 FS;06:05.000;AUTO;Alkulaskun hi-hat;3;;Learn;0;17520001;0;4
+2 FS;06:05.500;STOMP;Alkulasku;3;;Learn;0;17544000;0;0
+2 FS;06:05.500;AUTO;Alkulaskun hi-hat;3;120;Count;0;17544001;0;4
+2 FS;06:06.000;AUTO;Kompin ykkönen;3;120;Play;0;17568000;1;5
+2 FS;06:16.000;STOMP;Uusi tempo pitkän tauon jälkeen;3;120;Play;0;18048000;40;7
+2 FS;06:16.000;AUTO;Polkaisun jälkeinen tempo;3;120;Play;0;18048001;41;7
+2 FS;06:16.480;STOMP;Kiihdytä 125 BPM:ään;3;120;Play;0;18071040;42;7
+2 FS;06:16.480;AUTO;Polkaisun jälkeinen tempo;3;125;Play;0;18071041;42;7
+2 FS;06:16.960;STOMP;Vahvista uusi tempo;3;125;Play;0;18094080;44;7
+2 FS;06:16.960;AUTO;Polkaisun jälkeinen tempo;3;125;Play;0;18094081;44;7
+2 FS;06:49.000;FS1;Filli ennen kertosäettä;3;125;Play;0;19632000;178;7
+2 FS;06:49.020;EDGE;Fill A;3;125;Play;0;19632960;178;7
+2 FS;06:49.110;FS1;Vapautus;3;125;Play;0;19637280;178;7
+2 FS;06:50.569;AUTO;Filli A soi;3;125;Play;0;19707321;185;7
+2 FS;06:52.489;AUTO;Filli päättyi;3;125;Play;0;19799481;193;7
+2 FS;08:10.000;FS1;Väliosa;3;125;Play;0;23520000;515;7
+2 FS;08:10.020;EDGE;Fill A;3;125;Play;0;23520960;516;7
+2 FS;08:10.110;FS1;Vapautus;3;125;Play;0;23525280;516;7
+2 FS;08:11.209;AUTO;Filli A soi;3;125;Play;0;23578041;521;7
+2 FS;08:13.129;AUTO;Filli päättyi;3;125;Play;0;23670201;529;7
+2 FS;08:53.650;FS2;Medley · P4 seuraavan tahdin alussa;3;125;Play;0;25615200;697;7
+2 FS;08:53.670;EDGE;Next preset;3;125;Play;4;25616160;697;7
+2 FS;08:53.760;FS2;Vapautus;3;125;Play;4;25620480;698;7
+2 FS;08:55.369;AUTO;Medley · uusi preset tahdin ykkösellä;4;132;Play;0;25697721;1;1
+2 FS;08:55.369;AUTO;Kompin ykkönen;4;132;Play;0;25697721;1;1
+2 FS;08:55.786;STOMP;Nosta tempoa 144 BPM:ään;4;132;Play;0;25717728;2;5
+2 FS;08:55.786;AUTO;Polkaisun jälkeinen tempo;4;144;Play;0;25717729;2;5
+2 FS;08:56.203;STOMP;Nosta tempoa 144 BPM:ään;4;144;Play;0;25737744;4;7
+2 FS;08:56.203;AUTO;Polkaisun jälkeinen tempo;4;144;Play;0;25737745;4;7
+2 FS;08:56.620;STOMP;Nosta tempoa 144 BPM:ään;4;144;Play;0;25757760;6;7
+2 FS;08:56.620;AUTO;Polkaisun jälkeinen tempo;4;144;Play;0;25757761;6;7
+2 FS;08:57.037;STOMP;Nosta tempoa 144 BPM:ään;4;144;Play;0;25777776;8;7
+2 FS;08:57.037;AUTO;Polkaisun jälkeinen tempo;4;144;Play;0;25777777;8;7
+2 FS;09:14.000;FS1;Filli nopeassa osassa;4;144;Play;0;26592000;90;7
+2 FS;09:14.020;EDGE;Fill A;4;144;Play;0;26592960;90;7
+2 FS;09:14.110;FS1;Vapautus;4;144;Play;0;26597280;90;7
+2 FS;09:15.394;AUTO;Filli A soi;4;144;Play;0;26658957;97;7
+2 FS;09:17.062;AUTO;Filli päättyi;4;144;Play;0;26738997;105;3
+2 FS;10:22.000;FS1;Filli ennen breikkiä;4;144;Play;0;29856000;416;7
+2 FS;10:22.020;EDGE;Fill A;4;144;Play;0;29856960;416;7
+2 FS;10:22.094;AUTO;Filli A soi;4;144;Play;0;29860557;417;7
+2 FS;10:22.110;FS1;Vapautus;4;144;Play;0;29861280;417;7
+2 FS;10:23.762;AUTO;Filli päättyi;4;144;Play;0;29940597;425;3
+2 FS;10:41.000;STOMP;Tauko laulun ajaksi;4;144;Play;0;30768000;507;7
+2 FS;10:41.000;AUTO;Pysähdys ja crash;4;144;Stop;0;30768001;0;23
+2 FS;10:44.000;STOMP;Jatka tahdin alusta;4;144;Stop;0;30912000;0;0
+2 FS;10:44.000;AUTO;Kompin ykkönen;4;144;Play;0;30912000;1;1
+2 FS;10:44.000;AUTO;Polkaisun jälkeinen tempo;4;144;Play;0;30912001;1;1
+2 FS;11:25.000;FS1;Medleyn loppufilli;4;144;Play;0;32880000;197;7
+2 FS;11:25.020;EDGE;Fill A;4;144;Play;0;32880960;197;7
+2 FS;11:25.110;FS1;Vapautus;4;144;Play;0;32885280;198;7
+2 FS;11:25.687;AUTO;Filli A soi;4;144;Play;0;32913000;201;7
+2 FS;11:27.355;AUTO;Filli päättyi;4;144;Play;0;32993040;209;3
+2 FS;11:41.000;STOMP;Lopeta kappale;4;144;Play;0;33648000;274;7
+2 FS;11:41.000;AUTO;Pysähdys ja crash;4;144;Stop;0;33648001;0;23
+2 FS;11:43.500;FS2;Valitse P5;4;144;Stop;0;33768000;0;0
+2 FS;11:43.520;EDGE;Next preset;5;96;Stop;0;33768960;0;0
+2 FS;11:43.610;FS2;Vapautus;5;96;Stop;0;33773280;0;0
+2 FS;11:46.000;BACK;Aloita laskenta;5;;Learn;0;33888000;0;0
+2 FS;11:46.500;STOMP;Keskeytyvä alkulasku;5;;Learn;0;33912000;0;0
+2 FS;11:46.500;AUTO;Alkulaskun hi-hat;5;;Learn;0;33912001;0;4
+2 FS;11:47.000;BACK;Peru aloitus · seuraava laskenta pois;5;;Learn;0;33936000;0;0
+2 FS;11:50.100;BACK;Valmistele alkulasku;5;;Learn;0;34084800;0;0
+2 FS;11:50.500;STOMP;Alkulasku;5;;Learn;0;34104000;0;0
+2 FS;11:50.500;AUTO;Alkulaskun hi-hat;5;;Learn;0;34104001;0;4
+2 FS;11:51.125;STOMP;Alkulasku;5;;Learn;0;34134000;0;0
+2 FS;11:51.125;AUTO;Alkulaskun hi-hat;5;;Learn;0;34134001;0;4
+2 FS;11:51.750;STOMP;Alkulasku;5;;Learn;0;34164000;0;0
+2 FS;11:51.750;AUTO;Alkulaskun hi-hat;5;;Learn;0;34164001;0;4
+2 FS;11:52.375;STOMP;Alkulasku;5;;Learn;0;34194000;0;0
+2 FS;11:52.375;AUTO;Alkulaskun hi-hat;5;96;Count;0;34194001;0;4
+2 FS;11:53.000;AUTO;Kompin ykkönen;5;96;Play;0;34224000;1;5
+2 FS;12:13.000;FS1;Ensimmäinen kertosäe;5;96;Play;0;35184000;128;7
+2 FS;12:13.020;EDGE;Fill A;5;96;Play;0;35184960;129;7
+2 FS;12:13.110;FS1;Vapautus;5;96;Play;0;35189280;129;7
+2 FS;12:15.500;AUTO;Filli A soi;5;96;Play;0;35304000;145;7
+2 FS;12:18.000;AUTO;Filli päättyi;5;96;Play;0;35424000;161;7
+2 FS;13:06.000;FS1;Soolon alku;5;96;Play;0;37728000;468;7
+2 FS;13:06.020;EDGE;Fill A;5;96;Play;0;37728960;468;7
+2 FS;13:06.110;FS1;Vapautus;5;96;Play;0;37733280;468;7
+2 FS;13:08.000;AUTO;Filli A soi;5;96;Play;0;37824000;481;7
+2 FS;13:10.500;AUTO;Filli päättyi;5;96;Play;0;37944000;497;7
+2 FS;14:20.000;FS1;Viimeinen kertosäe;5;96;Play;0;41280000;941;7
+2 FS;14:20.020;EDGE;Fill A;5;96;Play;0;41280960;941;7
+2 FS;14:20.110;FS1;Vapautus;5;96;Play;0;41285280;942;7
+2 FS;14:20.500;AUTO;Filli A soi;5;96;Play;0;41304000;945;7
+2 FS;14:23.000;AUTO;Filli päättyi;5;96;Play;0;41424000;961;7
+2 FS;14:48.500;FS1;Viimeinen filli;5;96;Play;0;42648000;1124;7
+2 FS;14:48.520;EDGE;Fill A;5;96;Play;0;42648960;1124;7
+2 FS;14:48.610;FS1;Vapautus;5;96;Play;0;42653280;1124;7
+2 FS;14:50.500;AUTO;Filli A soi;5;96;Play;0;42744000;1137;7
+2 FS;14:53.000;STOMP;Lopeta kappale;5;96;Play;0;42864000;1152;2
+2 FS;14:53.000;AUTO;Filli päättyi;5;96;Stop;0;42864000;0;18
+2 FS;14:53.000;AUTO;Pysähdys ja crash;5;96;Stop;0;42864001;0;18
+2 FS;15:00.000;END;Keikka päättyi · äänet vaimentuneet;5;96;Stop;0;43200000;0;0

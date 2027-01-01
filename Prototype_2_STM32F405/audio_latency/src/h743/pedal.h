@@ -17,7 +17,25 @@ struct Switch {
     bool playingAtEdge=false;
     bool stable=false, candidate=false;
     uint32_t since=0;
-    void reset(bool down) { stable=candidate=down; }
+    static constexpr uint32_t doubleMs=280;
+    uint32_t first=0;
+    uint8_t single=Off, twice=Off;
+    void reset(bool down) { stable=candidate=down; twice=Off; }
+    uint8_t expire(uint32_t now) {
+        if(!twice || now-first<doubleMs) return Off;
+        twice=Off;
+        return single;
+    }
+    uint8_t press(uint32_t now,uint8_t one,uint8_t two) {
+        if(twice) {
+            uint8_t result=twice;
+            twice=Off;
+            return result;
+        }
+        if(!two) return one;
+        first=now;single=one;twice=two;
+        return Off;
+    }
     bool edge(bool down,uint32_t now,bool latch,bool playing=false) {
         if(candidate!=down) {candidate=down; since=now; playingAtEdge=playing;}
         if(candidate==stable || now-since<20) return false;
@@ -48,8 +66,10 @@ struct Bank {
     Pattern patterns[8]{};
     Timing::Options second[8]{};
     Timing::FillPattern fills[8][2]{};
+    uint8_t doubles[4]={};
     uint32_t checksum=0;
     bool validActions() const {
+        for(auto a:doubles) if(a>=Count) return false;
         for(auto a:actions) if(a>=Count) return false;
         for(auto a:playing) if(a>SameAsIdle) return false;
         return true;
@@ -59,9 +79,14 @@ struct Bank {
     }
     bool migrate(size_t offset=offsetof(Bank,kit)) {
         uint32_t old;
-        if(offset!=offsetof(Bank,kit) && offset!=offsetof(Bank,playing) && offset!=offsetof(Bank,options) && offset!=offsetof(Bank,second)) return false;
+        if(offset!=offsetof(Bank,doubles) && offset!=offsetof(Bank,kit) && offset!=offsetof(Bank,playing) && offset!=offsetof(Bank,options) && offset!=offsetof(Bank,second)) return false;
         memcpy(&old,reinterpret_cast<const uint8_t*>(this)+offset,sizeof old);
         if(old!=~Kit::update(~0u,reinterpret_cast<const uint8_t*>(this),offset)) return false;
+        memset(doubles,0,sizeof doubles);
+        if(offset==offsetof(Bank,doubles)) {
+            checksum=crc();
+            return valid();
+        }
         if(offset==offsetof(Bank,kit)) {
             memset(kit,0,sizeof kit);
             memset(names,0,sizeof names);
@@ -100,11 +125,12 @@ struct Bank {
     }
     void defaults() {
         for(int i=0;i<8;i++) {
-            second[i].type=1;
+            options[i].type=second[i].type=4;
+            for(unsigned step=0;step<16;step++){
+                fills[i][0].notes[step]=2; // Snare
+                fills[i][1].notes[step]=1u<<(5+step%3); // High, mid, low tom
+            }
             DeviceSettings s;
-            s.pattern=PlayPattern(i<5?i:5);
-            s.clock.mode=FootMode::Loop;
-            s.groove.groove=Groove(i<5?0:i-5);
             presets[i]=SettingsCodec::encode(s,1);
         }
     }
